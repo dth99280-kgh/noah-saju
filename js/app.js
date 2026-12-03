@@ -1,0 +1,3357 @@
+/* NOAH SAJU — 화면(앱) 스크립트
+ * ------------------------------------------------------------------
+ * 입력 폼 · 검증 · 결과 대시보드 · 테마 · 화면 전환
+ * 계산은 전부 NOAH.Manseryeok 등 엔진 모듈에서 수행한다(이 파일은 표시만 담당).
+ */
+(function (global) {
+  'use strict';
+
+  var Lunar = global.NOAH.Lunar;
+  var SolarTerms = global.NOAH.SolarTerms;
+  var Timezone = global.NOAH.Timezone;
+  var MR = global.NOAH.Manseryeok;
+  var SA = global.NOAH.SajuAnalysis;
+  var CH = global.NOAH.Character;
+  var SI = global.NOAH.SajuInterpretation;
+  var AIBridge = global.NOAH.SajuAI;
+  var TL = global.NOAH.SajuTimeline;
+  var BL = global.NOAH.SajuBlind;
+  var CP = global.NOAH.SajuCompatibility;
+
+  var STORE_KEY = 'noah.saju.settings.v2';
+  var LEGACY_KEY = 'noah.saju.settings.v1';
+  var settings = { theme: 'dark', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
+  var lastResult = null;
+  var lastAnalysis = null;
+  var lastInterp = null;
+  var lastTimeline = null;
+  var todayResult = null;
+  var todayAnalysis = null;
+  var todaySource = null;
+  var blindSession = null;
+  var blindPure = null;
+  var blindActual = null;
+  var blindComparison = null;
+  var compatReady = false;
+  var blindQuestionsReady = false;
+  var lastPersona = 'assi';
+  var currentView = 'home';
+  var currentPanel = 'summary';
+  var currentCat = 'personality';
+  var currentRoast = 5;
+
+  /* ---------- 저장소 ---------- */
+  function loadSettings() {
+    try {
+      var raw = global.localStorage.getItem(STORE_KEY) || global.localStorage.getItem(LEGACY_KEY);
+      if (raw) {
+        var o = JSON.parse(raw);
+        if (o && typeof o === 'object') {
+          if (o.theme === 'light' || o.theme === 'dark') settings.theme = o.theme;
+          settings.defaultTST = !!o.defaultTST;
+          settings.defaultJaSi = o.defaultJaSi === 'ya' ? 'ya' : 'jo';
+          settings.persona = ['auto', 'assi', 'doryeong'].indexOf(o.persona) >= 0 ? o.persona : 'auto';
+          var ri = parseInt(o.roastIntensity, 10);
+          settings.roastIntensity = [0, 3, 5, 8, 10].indexOf(ri) >= 0 ? ri : 5;
+          settings.autoSave = !!o.autoSave;
+        }
+      }
+    } catch (e) { /* 저장소를 쓸 수 없으면 기본값 */ }
+  }
+  function saveSettings() {
+    try { global.localStorage.setItem(STORE_KEY, JSON.stringify(settings)); } catch (e) { }
+  }
+
+  /* ---------- 유틸 ---------- */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function elClass(el) {
+    return { 목: 'el-mok', 화: 'el-hwa', 토: 'el-to', 금: 'el-geum', 수: 'el-su' }[el] || '';
+  }
+  function tc(el) {
+    return { 목: 't-el-mok', 화: 't-el-hwa', 토: 't-el-to', 금: 't-el-geum', 수: 't-el-su' }[el] || '';
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function todayStr() {
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function toast(msg) {
+    var t = $('#toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { t.classList.remove('show'); }, 3200);
+  }
+
+  /* ---------- 캐릭터 ---------- */
+  function personaFor(result) {
+    if (settings.persona === 'assi' || settings.persona === 'doryeong') return settings.persona;
+    if (result && result.input) return CH.resolve('auto', result.input.gender);
+    return lastPersona;
+  }
+
+  function renderHomeCharacter() {
+    var id = settings.persona === 'auto' ? lastPersona : settings.persona;
+    var meta = CH.meta(id);
+    var pose = 'base';
+    var arch = $('#homeArch');
+    if (!arch) return;
+    arch.setAttribute('data-persona', id);
+    arch.setAttribute('data-pose', pose);
+    var img = $('#homeCharacter');
+    img.src = CH.src(id, pose);
+    img.alt = meta.alt;
+    $('#homeCharName').textContent = meta.name;
+    $('#homeCharRoman').textContent = meta.roman;
+    $('#homeCharTitle').textContent = meta.title;
+    $('#homeGreeting').textContent = meta.greeting;
+  }
+
+  function renderPersonaPreview() {
+    var id = settings.persona === 'auto' ? 'assi' : settings.persona;
+    var meta = CH.meta(id);
+    var img = $('#personaPreview');
+    if (!img) return;
+    img.src = CH.src(id, 'base');
+    img.alt = meta.alt;
+    $('#personaName').textContent = meta.name + (settings.persona === 'auto' ? ' (자동)' : ' 고정');
+    $('#personaRole').textContent = settings.persona === 'auto'
+      ? '남성이면 아씨 · 여성이면 도령'
+      : meta.title;
+  }
+
+  /* ---------- 테마 ---------- */
+  function applyTheme() {
+    document.documentElement.setAttribute('data-theme', settings.theme);
+    var meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', settings.theme === 'light' ? '#f4f1e9' : '#080b12');
+    $('#themeIcon').textContent = settings.theme === 'light' ? '☀' : '☾';
+    $('#themeLabel').textContent = settings.theme === 'light' ? '다크' : '라이트';
+    $$('input[name="themeChoice"]').forEach(function (r) { r.checked = r.value === settings.theme; });
+  }
+
+  /* ---------- 화면 전환 ---------- */
+  function setView(name, opts) {
+    var target = name;
+    if (name === 'result' && !lastResult) target = 'form';
+    if (target === 'today') openTodayView();
+    else if (target === 'blind') initBlindView();
+    else if (target === 'compat') initCompatView();
+    else if (target === 'records' && ST) renderRecords();
+    $$('.view').forEach(function (v) { v.classList.remove('active'); });
+    var node = $('#view-' + target);
+    if (node) node.classList.add('active');
+    $$('.nav-btn').forEach(function (b) {
+      var v = b.getAttribute('data-view');
+      b.classList.toggle('active', v === target || (v === 'form' && target === 'result'));
+    });
+    currentView = target;
+    var back = $('#backToResult');
+    if (back) back.hidden = !lastResult;
+    if (global.location.hash !== '#' + target) {
+      try { history.replaceState(null, '', '#' + target); } catch (e) { }
+    }
+    if (!opts || !opts.noScroll) global.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- 폼 초기화 ---------- */
+  function fillSelect(sel, items, selected) {
+    sel.innerHTML = items.map(function (it) {
+      return '<option value="' + it.v + '"' + (String(it.v) === String(selected) ? ' selected' : '') + '>' + esc(it.t) + '</option>';
+    }).join('');
+  }
+
+  function buildStaticSelects() {
+    var months = [];
+    for (var m = 1; m <= 12; m++) months.push({ v: m, t: m + '월' });
+    fillSelect($('#birthMonth'), months, 4);
+
+    var hours = [];
+    for (var h = 0; h <= 23; h++) hours.push({ v: h, t: pad2(h) + '시' });
+    fillSelect($('#birthHour'), hours, 12);
+
+    var mins = [];
+    for (var i = 0; i < 60; i++) mins.push({ v: i, t: pad2(i) + '분' });
+    fillSelect($('#birthMinute'), mins, 0);
+
+    var countries = Timezone.COUNTRIES.map(function (c) { return { v: c.id, t: c.name }; });
+    fillSelect($('#country'), countries, 'KR');
+    refreshCities('KR', 'seoul');
+  }
+
+  function refreshCities(countryId, selectedCity) {
+    var c = Timezone.findCountry(countryId);
+    if (!c) return;
+    var cities = c.cities.map(function (x) { return { v: x.id, t: x.name }; });
+    fillSelect($('#city'), cities, selectedCity || c.cities[0].id);
+    var custom = c.kind === 'custom';
+    $('#customRegionFields').hidden = !custom;
+    var korea = c.kind === 'korea';
+    $('#dstField').hidden = korea;
+  }
+
+  function currentCalendar() {
+    var r = document.querySelector('input[name="calendar"]:checked');
+    return r ? r.value : 'solar';
+  }
+
+  function refreshDayOptions(keepValue) {
+    var cal = currentCalendar();
+    var y = parseInt($('#birthYear').value, 10);
+    var m = parseInt($('#birthMonth').value, 10);
+    var leap = $('#leap').checked && cal === 'lunar';
+    var days = 31;
+    if (cal === 'lunar') {
+      if (y >= 1900 && y <= 2050) {
+        var d = Lunar.lunarMonthDays(y, m, leap);
+        days = d > 0 ? d : Lunar.lunarMonthDays(y, m, false) || 29;
+      }
+    } else if (y && m) {
+      if (y >= 1900 && y <= 2050) days = Lunar.gregorianMonthDays(y, m);
+      else days = new Date(y, m, 0).getDate();
+    }
+    // 지원 범위 밖으로 나가는 날짜는 목록에서 제외한다
+    var minDay = 1;
+    if (cal === 'lunar') {
+      if (y === 2050 && m === 11) days = Math.min(days, 18);
+    } else if (y === 1900 && m === 1) {
+      minDay = 31;
+    }
+    var list = [];
+    for (var i = minDay; i <= days; i++) list.push({ v: i, t: i + '일' });
+    var prev = keepValue != null ? keepValue : parseInt($('#birthDay').value, 10);
+    if (!(prev >= minDay && prev <= days)) prev = Math.min(Math.max(prev || minDay, minDay), days);
+    fillSelect($('#birthDay'), list, prev);
+
+    // 음력 안내 (윤달 목록)
+    var hint = $('#calendarHint');
+    if (cal === 'lunar') {
+      var lm = (y >= 1900 && y <= 2050) ? Lunar.leapMonthOf(y) : 0;
+      hint.textContent = '음력 1900-01-01 ~ 2050-11-18 지원' + (lm ? ' · ' + y + '년 윤' + lm + '월이 있습니다.' : ' · ' + (y ? y + '년에는 윤달이 없습니다.' : ''));
+    } else {
+      hint.textContent = '양력 1900-01-31 ~ 2050-12-31 지원';
+    }
+  }
+
+  function syncFormMode() {
+    var cal = currentCalendar();
+    $('#leapField').hidden = cal !== 'lunar';
+    var unknown = $('#unknownTime').checked;
+    $('#timeFields').style.opacity = unknown ? '0.4' : '1';
+    $('#timeFields').style.pointerEvents = unknown ? 'none' : '';
+  }
+
+  /* ---------- 검증 ---------- */
+  function collectInput() {
+    var errors = [];
+    var cal = currentCalendar();
+    var y = parseInt($('#birthYear').value, 10);
+    var m = parseInt($('#birthMonth').value, 10);
+    var d = parseInt($('#birthDay').value, 10);
+    var h = parseInt($('#birthHour').value, 10);
+    var mi = parseInt($('#birthMinute').value, 10);
+    var unknown = $('#unknownTime').checked;
+    var leap = cal === 'lunar' && $('#leap').checked;
+
+    if (!y) errors.push('출생 연도를 입력해 주세요.');
+    else if (y < 1900 || y > 2050) errors.push('출생 연도는 1900~2050년 사이만 지원합니다.');
+    if (!m || m < 1 || m > 12) errors.push('출생 월을 선택해 주세요.');
+    if (!d) errors.push('출생 일을 선택해 주세요.');
+
+    if (!errors.length) {
+      var code = cal === 'lunar' ? Lunar.checkLunar(y, m, d, leap) : Lunar.checkSolar(y, m, d);
+      if (code === 'INVALID_LEAP_MONTH') errors.push(y + '년에는 윤' + m + '월이 없습니다. 윤달 선택을 해제하거나 다른 달을 선택해 주세요.');
+      else if (code === 'INVALID_DAY') {
+        errors.push(cal === 'lunar'
+          ? '음력 ' + y + '년 ' + (leap ? '윤' : '') + m + '월에는 ' + d + '일이 없습니다.'
+          : y + '년 ' + m + '월에는 ' + d + '일이 없습니다.');
+      } else if (code === 'OUT_OF_RANGE') errors.push(Lunar.ERRORS.OUT_OF_RANGE);
+      else if (code) errors.push(Lunar.ERRORS[code] || '날짜를 확인해 주세요.');
+    }
+
+    if (!unknown) {
+      if (isNaN(h) || h < 0 || h > 23) errors.push('출생 시(0~23)를 선택해 주세요.');
+      if (isNaN(mi) || mi < 0 || mi > 59) errors.push('출생 분(0~59)을 선택해 주세요.');
+    }
+
+    var countryId = $('#country').value;
+    var custom = countryId === 'CUSTOM';
+    var manualOffset = custom ? parseInt($('#manualOffset').value, 10) : undefined;
+    var manualLon = custom ? parseFloat($('#manualLon').value) : undefined;
+    if (custom) {
+      if (isNaN(manualOffset) || manualOffset < -720 || manualOffset > 840) errors.push('표준시(분)를 -720 ~ 840 사이로 입력해 주세요.');
+      if (isNaN(manualLon) || manualLon < -180 || manualLon > 180) errors.push('경도를 -180 ~ 180 사이로 입력해 주세요.');
+    }
+
+    var refRaw = $('#refDate').value || todayStr();
+    var rp = refRaw.split('-').map(function (x) { return parseInt(x, 10); });
+    if (rp.length !== 3 || isNaN(rp[0])) { rp = todayStr().split('-').map(Number); }
+    if (rp[0] < 1900 || rp[0] > 2050) { errors.push('분석 기준 날짜는 1900~2050년 사이여야 합니다.'); }
+
+    var input = {
+      name: $('#name').value,
+      gender: document.querySelector('input[name="gender"]:checked').value,
+      calendar: cal,
+      leap: leap,
+      year: y, month: m, day: d,
+      hour: h, minute: mi,
+      unknownTime: unknown,
+      regionId: countryId,
+      cityId: $('#city').value,
+      manualOffset: manualOffset,
+      manualLon: manualLon,
+      useDst: !$('#dstField').hidden && $('#useDst').checked,
+      applyTST: $('#applyTST').checked,
+      jaSiMode: document.querySelector('input[name="jaSiMode"]:checked').value,
+      refDate: { year: rp[0], month: rp[1], day: rp[2] }
+    };
+    return { input: input, errors: errors };
+  }
+
+  function showErrors(errors) {
+    var box = $('#formError');
+    if (!errors || !errors.length) {
+      box.classList.remove('show');
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = '<ul>' + errors.map(function (e) { return '<li>' + esc(e) + '</li>'; }).join('') + '</ul>';
+    box.classList.add('show');
+    box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ---------- 결과 렌더 (PHASE 1 + PHASE 2) ---------- */
+  var ELS = ['목', '화', '토', '금', '수'];
+  var EL_HANJA = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
+  var REL_STYLE = {
+    합: { key: 'hap', label: '합' }, 천간합: { key: 'hap', label: '천간합' },
+    삼합: { key: 'hap', label: '삼합' }, 반합: { key: 'hap', label: '반합' },
+    방합: { key: 'hap', label: '방합' }, 육합: { key: 'hap', label: '육합' }, 가합: { key: 'hap', label: '가합' },
+    충: { key: 'chung', label: '충' }, 형: { key: 'hyeong', label: '형' },
+    파: { key: 'pa', label: '파' }, 해: { key: 'hae', label: '해' }
+  };
+
+  function pct1(v) { return (Math.round(v * 10) / 10) + '%'; }
+  function gradeBadge(s) {
+    var cls = s === '높음' ? 'high' : s === '보통' ? 'mid' : 'low';
+    return '<span class="grade ' + cls + '">근거 ' + esc(s) + '</span>';
+  }
+  function elementChip(el, label) {
+    return '<span class="chip ' + elClass(el) + '">' + esc(label || (EL_HANJA[el] + ' ' + el)) + '</span>';
+  }
+  function miniTile(k, v, s) {
+    return '<div class="mini"><div class="k">' + esc(k) + '</div><div class="v">' + v + '</div>' +
+      (s ? '<div class="s">' + s + '</div>' : '') + '</div>';
+  }
+  function relBadge(type) {
+    var st = REL_STYLE[type] || { key: 'hap', label: type };
+    return '<span class="rel rel-' + st.key + '">' + esc(type) + '</span>';
+  }
+
+  /* 요약 카드 */
+  function summaryCard(r) {
+    var hasName = !!(r.input.name && r.input.name.trim());
+    var name = hasName ? esc(r.input.name.trim()) + ' 님' : '';
+    var html = '<div class="card">';
+    html += '<div class="summary-head"><h2 id="resultTitle">' + (hasName ? name + '의 사주' : '사주 분석 결과') + '</h2>';
+    html += '<span class="badge done">PHASE 3 해석 완료</span>';
+    if (r.input.unknownTime) html += '<span class="badge soon">시주 미상 · 삼주</span>';
+    html += '</div>';
+    html += '<div class="summary-meta">';
+    html += '<span><b>양력</b> ' + r.solar.year + '-' + pad2(r.solar.month) + '-' + pad2(r.solar.day) + '</span>';
+    if (r.lunar) html += '<span><b>음력</b> ' + r.lunar.year + '-' + pad2(r.lunar.month) + '-' + pad2(r.lunar.day) + (r.lunar.leap ? ' (윤달)' : '') + '</span>';
+    html += '<span><b>시각</b> ' + (r.input.unknownTime ? '모름' : pad2(r.input.hour) + ':' + pad2(r.input.minute)) + '</span>';
+    html += '<span><b>출생지</b> ' + esc(r.timezone.countryName + ' ' + r.timezone.cityName) + '</span>';
+    html += '<span><b>성별</b> ' + (r.input.gender === 'female' ? '여성' : '남성') + '</span>';
+    html += '<span><b>기준</b> ' + esc(r.basis.timezoneLabel) + (r.basis.dstApplied ? ' + 서머타임' : '') + '</span>';
+    html += '</div>';
+    if (r.warnings.length) {
+      html += '<ul class="warn-list" style="margin-top:14px">' + r.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  /* 결과 탭 */
+  function resultTabs() {
+    return '<div class="result-tabs" role="tablist" aria-label="결과 구분">' +
+      '<button class="rtab active" data-panel="summary" type="button" role="tab" aria-selected="true">종합</button>' +
+      '<button class="rtab" data-panel="won" type="button" role="tab" aria-selected="false">원국 구조</button>' +
+      '<button class="rtab" data-panel="detail" type="button" role="tab" aria-selected="false">상세 해석</button>' +
+      '<button class="rtab" data-panel="roast" type="button" role="tab" aria-selected="false">HARD ROAST</button>' +
+      '<button class="rtab" data-panel="fortune" type="button" role="tab" aria-selected="false">운세</button>' +
+      '</div>';
+  }
+
+  /* 구조 요약 */
+  function structureSummaryCard(a) {
+    var st = a.strength;
+    var g = a.gyeokguk;
+    var eb = a.yongsin.eokbu;
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>구조 요약</h2><span class="hint">PHASE 2 · 확정값이 아닌 후보</span></div>';
+    html += '<div class="mini-grid">';
+    html += miniTile('신강 · 신약',
+      esc(st.traditional.label) + ' <small>정통 ' + st.traditional.score + '</small>',
+      '현대 세력 ' + pct1(st.modern.ratio) + ' → ' + esc(st.modern.label));
+    html += miniTile('격국', esc(g.name) + ' <small>' + esc(g.hanja) + '</small>', esc(g.basis));
+    html += miniTile('억부용신', elementChip(eb.element, EL_HANJA[eb.element] + ' ' + eb.element) + ' <small>' + esc(eb.tenGod) + '</small>', '근거 강도 ' + esc(eb.strength));
+    html += miniTile('조후 · 통관',
+      elementChip(a.yongsin.johu.element, EL_HANJA[a.yongsin.johu.element] + ' ' + a.yongsin.johu.element) +
+      (a.yongsin.tonggwan.element ? ' ' + elementChip(a.yongsin.tonggwan.element, EL_HANJA[a.yongsin.tonggwan.element] + ' ' + a.yongsin.tonggwan.element) : ''),
+      a.yongsin.tonggwan.element ? '조후 ' + a.yongsin.johu.strength + ' · 통관 ' + a.yongsin.tonggwan.strength : '조후 ' + a.yongsin.johu.strength + ' · 통관 해당 없음');
+    html += '</div>';
+    html += '<p class="notice">' + esc(a.yongsin.consensus.note) + '</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 사주팔자 — 오행 색 세로 족자 */
+  function pillarCard(r, a) {
+    var p = r.pillars;
+    var godByPos = {};
+    r.tenGods.forEach(function (t) { godByPos[t.pos] = t; });
+    var stageByPos = {};
+    r.stages.forEach(function (s) { stageByPos[s.pos] = s; });
+    var hiddenByPos = {};
+    r.hiddenStems.forEach(function (h) { hiddenByPos[h.pos] = h; });
+    var rootByPos = {};
+    if (a) a.stems.forEach(function (s) { rootByPos[s.pos] = s; });
+
+    var hiddenMini = function (pos) {
+      var h = hiddenByPos[pos];
+      if (!h) return '';
+      return h.items.map(function (it) { return it.stemKo; }).join('·');
+    };
+    function colorKey(el) { return MR.ELEMENT_COLOR[el] || 'geum'; }
+
+    function column(label, pl) {
+      var isDay = label === '일';
+      if (!pl) {
+        return '<div class="pillar-col scroll is-missing">' +
+          '<span class="rod top" aria-hidden="true"></span>' +
+          '<div class="pos">' + label + '주</div>' +
+          '<div class="char empty"><span class="ko">시주 미상</span></div>' +
+          '<div class="god">출생시간 모름</div>' +
+          '<span class="rod bottom" aria-hidden="true"></span></div>';
+      }
+      var g = godByPos[label] || {};
+      var html = '<div class="pillar-col scroll el-' + colorKey(pl.branchElement) + (isDay ? ' is-day' : '') + '"' +
+        ' data-el="' + esc(pl.branchElement) + '" data-hanja="' + esc(EL_HANJA[pl.branchElement] || '') + '">';
+      html += '<span class="rod top" aria-hidden="true"></span>';
+      html += '<div class="pos">' + label + '주</div>';
+      html += '<div class="god" title="천간 십성">' + esc(isDay ? '일간(我)' : g.stemGod) + '</div>';
+      html += '<div class="char ' + elClass(pl.stemElement) + '" data-el="' + esc(pl.stemElement) + '">' +
+        '<span class="hanja">' + esc(pl.stemHanja) + '</span><span class="ko">' + esc(pl.stemKo) + ' ' + esc(pl.stemElement) + '</span></div>';
+      html += '<div class="char ' + elClass(pl.branchElement) + '" data-el="' + esc(pl.branchElement) + '">' +
+        '<span class="hanja">' + esc(pl.branchHanja) + '</span><span class="ko">' + esc(pl.branchKo) + ' ' + esc(pl.branchElement) + '</span></div>';
+      html += '<div class="god" title="지지 십성(정기)">' + esc(g.branchGod) + '</div>';
+      if (stageByPos[label]) html += '<div class="stage">' + esc(stageByPos[label].stage) + '</div>';
+      if (rootByPos[label]) {
+        html += '<div class="root-tag ' + (rootByPos[label].rootDepth === '무근' ? 'no-root' : '') + '">' +
+          (rootByPos[label].rootDepth === '무근' ? '무근' : rootByPos[label].rootDepth + ' 통근') + '</div>';
+      }
+      html += '<div class="hidden-mini">' + hiddenMini(label) + '</div>';
+      html += '<span class="rod bottom" aria-hidden="true"></span>';
+      html += '</div>';
+      return html;
+    }
+
+    var html = '<div class="card pillar-card">';
+    html += '<div class="card-title"><h2>사주팔자</h2><span class="hint">시 · 일 · 월 · 년 · 오행 색 족자</span></div>';
+    html += '<div class="pillar-board">';
+    html += column('시', p.hour);
+    html += column('일', p.day);
+    html += column('월', p.month);
+    html += column('년', p.year);
+    html += '</div>';
+    html += '<div class="chip-row" style="margin-top:14px">';
+    html += '<span class="chip ' + elClass(r.dayMaster.element) + '">일간 ' + esc(r.dayMaster.stemHanja) + ' ' + esc(r.dayMaster.stemKo) + ' · ' + esc(r.dayMaster.element) + ' · ' + esc(r.dayMaster.yinYang) + '</span>';
+    html += '<span class="chip">' + esc(p.day.hanja) + ' 일주</span>';
+    html += '<span class="chip">' + esc(r.basis.daeunDirection) + ' 대운</span>';
+    if (a) html += '<span class="chip">월령 ' + esc(a.season.branchKo) + '월 · ' + esc(a.season.label) + '</span>';
+    html += '</div>';
+    html += '<div class="ohaeng-legend" aria-label="오행 색 범례">' +
+      '<span class="ol-mok"><b>木</b> 목</span><span class="ol-hwa"><b>火</b> 화</span><span class="ol-to"><b>土</b> 토</span>' +
+      '<span class="ol-geum"><b>金</b> 금</span><span class="ol-su"><b>水</b> 수</span></div>';
+    html += '<p class="notice" style="margin-top:10px">' + esc(r.basis.stageNote) + ' · 지장간은 여기→중기→정기 순으로 표시했습니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 오행 개수 vs 실제 세력 */
+  function elementCard(r, a) {
+    var total = r.counts.total;
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>오행 · 음양 분포</h2><span class="hint">단순 개수 vs 실제 세력</span></div>';
+
+    if (a) {
+      html += '<div class="power-legend"><span><i class="lg-thin"></i>글자 단순 개수</span><span><i class="lg-thick"></i>실제 세력(월령·통근·합충 반영)</span></div>';
+      html += '<div class="power-bars">';
+      a.elementPower.forEach(function (e) {
+        var c = r.counts.elements[e.element] || 0;
+        html += '<div class="power-row">';
+        html += '<span class="name ' + tc(e.element) + '">' + e.element + ' ' + e.hanja + '<small>' + esc(e.state) + '</small></span>';
+        html += '<span class="pbar thin bar-' + MR.ELEMENT_COLOR[e.element] + '"><span style="width:' + (total ? c / total * 100 : 0) + '%"></span></span>';
+        html += '<span class="pval">' + c + '자 · ' + pct1(e.countPct) + '</span>';
+        html += '<span class="pbar bar-' + MR.ELEMENT_COLOR[e.element] + '"><span style="width:' + e.ratio + '%"></span></span>';
+        html += '<span class="pval strong">' + pct1(e.ratio) + '</span>';
+        html += '</div>';
+      });
+      html += '</div>';
+      html += '<div class="state-row">';
+      ELS.forEach(function (el) {
+        html += '<span class="state-chip ' + elClass(el) + '">' + el + ' ' + EL_HANJA[el] + ' · ' + a.season.states[el] + '</span>';
+      });
+      html += '</div>';
+      html += '<p class="notice">계절(월지 ' + esc(a.season.branchKo) + '월, ' + esc(a.season.label) + ') 기준 왕상휴수사 → ' + esc(a.basis.powerModel) + '.</p>';
+    } else {
+      html += '<div class="element-bars">';
+      MR.ELEMENTS.forEach(function (el) {
+        var c = r.counts.elements[el];
+        var pct = total ? Math.round(c / total * 100) : 0;
+        html += '<div class="elem-row"><span class="name ' + tc(el) + '">' + el + ' ' + MR.ELEMENT_HANJA[el] + '</span>' +
+          '<span class="bar bar-' + MR.ELEMENT_COLOR[el] + '"><span style="width:' + (total ? (c / total * 100) : 0) + '%"></span></span>' +
+          '<span class="count">' + c + ' <small style="color:var(--muted)">(' + pct + '%)</small></span></div>';
+      });
+      html += '</div>';
+    }
+
+    html += '<div class="yy-split">';
+    html += '<div class="seg-box">양(陽) <b>' + r.counts.yinYang['양'] + '</b>개</div>';
+    html += '<div class="seg-box">음(陰) <b>' + r.counts.yinYang['음'] + '</b>개</div>';
+    html += '<div class="seg-box">글자 합계 <b>' + total + '</b>자</div>';
+    html += '</div>';
+    html += '<p class="notice">세력 점수는 이 앱이 정의한 상대 지수입니다. 운세 점수나 과학적 확률이 아니며, 학파에 따라 배점이 달라질 수 있습니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 오행 상생·상극 관계도 */
+  function ohaengDiagram(a) {
+    var ratio = {};
+    a.elementPower.forEach(function (e) { ratio[e.element] = e.ratio; });
+    var cx = 168, cy = 152, R = 98;
+    var angles = { 목: -90, 화: -18, 토: 54, 금: 126, 수: 198 };
+    var pos = {};
+    ELS.forEach(function (el) {
+      var rad = angles[el] * Math.PI / 180;
+      pos[el] = { x: cx + R * Math.cos(rad), y: cy + R * Math.sin(rad) };
+    });
+    function trim(a1, b1, ra, rb) {
+      var dx = b1.x - a1.x, dy = b1.y - a1.y;
+      var d = Math.sqrt(dx * dx + dy * dy) || 1;
+      return { x1: a1.x + dx / d * ra, y1: a1.y + dy / d * ra, x2: b1.x - dx / d * rb, y2: b1.y - dy / d * rb };
+    }
+    var svg = '<svg viewBox="0 0 336 300" class="ohaeng-svg" role="img" aria-label="오행 상생상극 관계도">';
+    svg += '<defs>';
+    ELS.forEach(function (el) {
+      svg += '<marker id="arw-' + MR.ELEMENT_COLOR[el] + '" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="4.5" markerHeight="4.5" orient="auto">' +
+        '<path d="M0,0 L10,5 L0,10 z" class="arw arw-' + MR.ELEMENT_COLOR[el] + '"/></marker>';
+    });
+    svg += '</defs>';
+
+    /* 상생: 오행 순환(실선) */
+    ELS.forEach(function (el) {
+      var next = { 목: '화', 화: '토', 토: '금', 금: '수', 수: '목' }[el];
+      var t = trim(pos[el], pos[next], 27, 29);
+      svg += '<line x1="' + t.x1.toFixed(1) + '" y1="' + t.y1.toFixed(1) + '" x2="' + t.x2.toFixed(1) + '" y2="' + t.y2.toFixed(1) +
+        '" class="edge-gen t-el-' + MR.ELEMENT_COLOR[el] + '" stroke-width="' + (1.2 + Math.min(ratio[el], 40) / 18).toFixed(1) + '" marker-end="url(#arw-' + MR.ELEMENT_COLOR[el] + ')"><title>' + el + ' → ' + next + ' 상생</title></line>';
+    });
+    /* 상극: 별 모양(점선) */
+    var ctl = { 목: '토', 토: '수', 수: '화', 화: '금', 금: '목' };
+    ELS.forEach(function (el) {
+      var to = ctl[el];
+      var t = trim(pos[el], pos[to], 27, 29);
+      svg += '<line x1="' + t.x1.toFixed(1) + '" y1="' + t.y1.toFixed(1) + '" x2="' + t.x2.toFixed(1) + '" y2="' + t.y2.toFixed(1) +
+        '" class="edge-ctl t-el-' + MR.ELEMENT_COLOR[el] + '" stroke-width="1" marker-end="url(#arw-' + MR.ELEMENT_COLOR[el] + ')"><title>' + el + ' → ' + to + ' 상극</title></line>';
+    });
+    /* 노드 */
+    ELS.forEach(function (el) {
+      var p = pos[el];
+      var r = 21 + Math.min(ratio[el], 40) / 8;
+      svg += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + r.toFixed(1) + '" class="node node-' + MR.ELEMENT_COLOR[el] + '"/>';
+      svg += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y - 1).toFixed(1) + '" class="node-hanja t-' + MR.ELEMENT_COLOR[el] + '">' + EL_HANJA[el] + '</text>';
+      svg += '<text x="' + p.x.toFixed(1) + '" y="' + (p.y + 12).toFixed(1) + '" class="node-sub">' + el + ' ' + pct1(ratio[el]) + '</text>';
+    });
+    svg += '</svg>';
+
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>오행 상생 · 상극 관계도</h2><span class="hint">원 크기 = 실제 세력</span></div>';
+    html += '<div class="diagram-wrap">' + svg + '</div>';
+    html += '<div class="legend">' +
+      '<span><i class="lg-line"></i>상생(실선)</span>' +
+      '<span><i class="lg-line dashed"></i>상극(점선)</span>' +
+      '<span>화살표 방향으로 기운이 흐름</span></div>';
+    html += '<p class="notice">' + esc(a.saenggeuk.notes[0]) + '. 상생·상극의 세기는 실제 세력 비중을 반영합니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 합충형파해 관계도 */
+  function relationVisualCard(a) {
+    var pillars = a.pillars;
+    var n = pillars.length;
+    var W = 380, top = 62, bottom = 158, boxW = 54, boxH = 38;
+    var margin = 30;
+    var step = n > 1 ? (W - margin * 2 - boxW) / (n - 1) : 0;
+    var xs = [];
+    for (var i = 0; i < n; i++) xs.push(margin + boxW / 2 + i * step);
+
+    var rel = a.relations;
+    var edges = [];
+    rel.stemHap.forEach(function (h) {
+      edges.push({ row: 'stem', a: h.positions[0], b: h.positions[1], type: '합', cls: 'hap', label: '합' });
+    });
+    function branchEdge(h, label) {
+      var ps = h.positions.slice().sort(function (x, y) { return x - y; });
+      edges.push({ row: 'branch', a: ps[0], b: ps[ps.length - 1], type: h.type, cls: REL_STYLE[h.type].key, label: label });
+    }
+    rel.samhap.forEach(function (h) { branchEdge(h, h.type); });
+    rel.banghap.forEach(function (h) { branchEdge(h, '방합'); });
+    rel.yukhap.forEach(function (h) { branchEdge(h, '육합'); });
+    rel.chung.forEach(function (h) { branchEdge(h, '충'); });
+    rel.hyeong.forEach(function (h) { branchEdge(h, '형'); });
+    rel.pa.forEach(function (h) { branchEdge(h, '파'); });
+    rel.hae.forEach(function (h) { branchEdge(h, '해'); });
+
+    var svg = '<svg viewBox="0 0 380 250" class="rel-svg" role="img" aria-label="천간·지지 합충형파해 관계도">';
+    /* 행 라벨 */
+    svg += '<text x="10" y="' + (top + 4) + '" class="row-lab">천간</text>';
+    svg += '<text x="10" y="' + (bottom + 4) + '" class="row-lab">지지</text>';
+
+    /* 엣지 */
+    var bulgeSeen = {};
+    edges.forEach(function (e, idx) {
+      var y0 = e.row === 'stem' ? top - boxH / 2 - 2 : bottom + boxH / 2 + 2;
+      var x1 = xs[e.a], x2 = xs[e.b];
+      var key = e.row + ':' + e.a + ':' + e.b;
+      bulgeSeen[key] = (bulgeSeen[key] || 0) + 1;
+      var bulge = (e.row === 'stem' ? -1 : 1) * (16 + bulgeSeen[key] * 10 + Math.abs(x2 - x1) * 0.06);
+      var cx = (x1 + x2) / 2;
+      var cy = y0 + bulge;
+      var path = 'M ' + x1.toFixed(1) + ' ' + y0.toFixed(1) + ' Q ' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + x2.toFixed(1) + ' ' + y0.toFixed(1);
+      svg += '<path d="' + path + '" class="rel-edge edge-' + e.cls + '" fill="none"><title>' + esc(e.label) + '</title></path>';
+      svg += '<text x="' + cx.toFixed(1) + '" y="' + (cy + (e.row === 'stem' ? -2 : 10)).toFixed(1) + '" class="rel-lab t-' + e.cls + '">' + esc(e.label) + '</text>';
+    });
+
+    /* 박스 */
+    pillars.forEach(function (p, idx) {
+      var x = xs[idx];
+      function box(y, ch, ko, el) {
+        return '<g><rect x="' + (x - boxW / 2).toFixed(1) + '" y="' + (y - boxH / 2).toFixed(1) + '" width="' + boxW + '" height="' + boxH + '" rx="8" class="rel-box box-' + MR.ELEMENT_COLOR[el] + '"/>' +
+          '<text x="' + x.toFixed(1) + '" y="' + (y - 2).toFixed(1) + '" class="rel-hanja t-' + MR.ELEMENT_COLOR[el] + '">' + ch + '</text>' +
+          '<text x="' + x.toFixed(1) + '" y="' + (y + 13).toFixed(1) + '" class="rel-ko">' + ko + '</text></g>';
+      }
+      svg += box(top, p.stemHanja, p.stemKo, p.stemEl);
+      svg += box(bottom, p.branchHanja, p.branchKo, p.branchEl);
+      svg += '<text x="' + x.toFixed(1) + '" y="' + (top - boxH / 2 - 8).toFixed(1) + '" class="col-lab">' + p.pos + '</text>';
+    });
+    svg += '</svg>';
+
+    var counts = {};
+    ['stemHap', 'samhap', 'banghap', 'yukhap', 'chung', 'hyeong', 'pa', 'hae'].forEach(function (k) {
+      var arr = rel[k] || [];
+      arr.forEach(function (x) { counts[x.type] = (counts[x.type] || 0) + 1; });
+    });
+    var summary = Object.keys(counts).map(function (k) { return k + ' ' + counts[k]; }).join(' · ');
+
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>합 · 충 · 형 · 파 · 해 관계도</h2><span class="hint">' + (edges.length ? esc(summary) : '탐지된 관계 없음') + '</span></div>';
+    if (!edges.length) {
+      html += '<p class="notice">천간합·지지합·충·형·파·해가 탐지되지 않았습니다. 관계가 없다는 것 자체가 구조의 특징입니다.</p>';
+    } else {
+      html += '<div class="diagram-wrap">' + svg + '</div>';
+      html += '<div class="legend">' +
+        '<span><i class="lg-dot hap"></i>합</span><span><i class="lg-dot chung"></i>충</span><span><i class="lg-dot hyeong"></i>형</span>' +
+        '<span><i class="lg-dot pa"></i>파</span><span><i class="lg-dot hae"></i>해</span></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  /* 득령·득지·득세 */
+  function deukCard(a) {
+    var st = a.strength;
+    function tile(d, max, name) {
+      return '<div class="deuk ' + (d.ok ? 'on' : 'off') + '">' +
+        '<div class="deuk-head"><span class="deuk-name">' + name + '</span><span class="deuk-flag">' + esc(d.label) + '</span></div>' +
+        '<div class="deuk-score">' + d.score + '<small>/' + max + '</small></div>' +
+        '<div class="deuk-reason">' + esc(d.reason) + '</div></div>';
+    }
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>득령 · 득지 · 득세</h2><span class="hint">정통 3요소 판정</span></div>';
+    html += '<div class="deuk-grid">';
+    html += tile(st.deukryeong, 40, '득령 (월령)');
+    html += tile(st.deukji, 25, '득지 (일지 통근)');
+    html += tile(st.deukse, 35, '득세 (비겁·인성)');
+    html += '</div>';
+    html += '<p class="notice">득령 40 + 득지 25 + 득세 35 = 100점 만점. 60점 이상 신강, 45~59 중화, 44 이하 신약으로 봅니다(이 앱 기준).</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 신강·신약 */
+  function strengthCard(a) {
+    var st = a.strength;
+    var g = st.groups;
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>신강 · 신약 판정</h2><span class="hint">두 방식 비교</span></div>';
+
+    /* 미터 */
+    html += '<div class="meter">';
+    html += '<div class="meter-track">' +
+      '<span class="mz z-taeyak" style="width:28%">태약</span>' +
+      '<span class="mz z-yak" style="width:17%">신약</span>' +
+      '<span class="mz z-junghwa" style="width:15%">중화</span>' +
+      '<span class="mz z-gang" style="width:18%">신강</span>' +
+      '<span class="mz z-taewang" style="width:22%">태왕</span></div>';
+    html += '<div class="pin pin-trad" style="left:' + st.traditional.score + '%"><span>정통 ' + st.traditional.score + '</span></div>';
+    html += '<div class="pin pin-modern" style="left:' + st.modern.ratio + '%"><span>현대 ' + pct1(st.modern.ratio) + '</span></div>';
+    html += '</div>';
+
+    html += '<div class="table-wrap"><table class="data fit"><thead><tr><th>판정 방식</th><th>값</th><th>결론</th></tr></thead><tbody>';
+    html += '<tr class="is-current"><td>정통 3요소 (득령·득지·득세)</td><td class="num">' + st.traditional.score + ' / 100</td><td><b>' + esc(st.traditional.label) + '</b></td></tr>';
+    html += '<tr><td>현대 세력 비례 (비겁+인성)</td><td class="num">' + pct1(st.modern.ratio) + '</td><td><b>' + esc(st.modern.label) + '</b></td></tr>';
+    html += '</tbody></table></div>';
+    html += '<p class="notice">' + (st.agree
+      ? '두 방식이 같은 결론(' + esc(st.traditional.label) + ')을 냈습니다.'
+      : '두 방식이 갈립니다(정통 ' + esc(st.traditional.label) + ' / 현대 ' + esc(st.modern.label) + '). 정통 판정을 기준으로 용신을 제시하되, 현대 기준의 대안도 함께 표시합니다.') + '</p>';
+
+    /* 십성 그룹 세력 */
+    var groups = [
+      ['비겁', g.biGyeop], ['인성', g.inSeong], ['식상', g.sikSang], ['재성', g.jaeSeong], ['관성', g.gwanSeong]
+    ];
+    html += '<div class="sep-title">십성 그룹별 실제 세력</div>';
+    html += '<div class="group-bars">';
+    groups.forEach(function (row) {
+      html += '<div class="group-row"><span class="gk">' + row[0] + '</span>' +
+        '<span class="pbar bar-' + MR.ELEMENT_COLOR[row[1].element] + '"><span style="width:' + Math.min(row[1].ratio, 100) + '%"></span></span>' +
+        '<span class="pval">' + row[1].element + ' ' + pct1(row[1].ratio) + '</span></div>';
+    });
+    html += '</div>';
+
+    if (a.jonggyeok && a.jonggyeok.candidate) {
+      html += '<div class="callout">';
+      html += '<div class="callout-title">종격 후보 · ' + esc(a.jonggyeok.type) + ' ' + gradeBadge(a.jonggyeok.strength) + '</div>';
+      html += '<ul class="plain">' + a.jonggyeok.conditions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>';
+      html += '<ul class="plain dim">' + a.jonggyeok.caveats.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>';
+      html += '</div>';
+    } else {
+      html += '<p class="notice">종격(從格) 성립 조건(일간 무근 + 세력이 한쪽으로 쏠림)에 해당하지 않아 정격(正格)으로 봅니다.</p>';
+    }
+    html += '<p class="notice">신강·신약은 학파마다 기준이 다릅니다. 이 앱은 두 방식을 함께 보여 주고, 어느 쪽도 확정값으로 제시하지 않습니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 격국 */
+  function gyeokCard(a) {
+    var g = a.gyeokguk;
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>격국</h2><span class="hint">자평진전식 · 월지 본기·투간</span></div>';
+    html += '<div class="gyeok-head"><div class="gyeok-name">' + esc(g.name) + ' <small>' + esc(g.hanja) + '</small></div>' + gradeBadge(g.strength) + '</div>';
+    html += '<p class="gyeok-basis">' + esc(g.basis) + '</p>';
+    html += '<div class="kv compact">';
+    html += '<div class="row"><span class="k">월지</span><span class="v">' + esc(g.monthBranch) + ' (' + esc(g.monthHanja) + ') · 본기 ' + esc(g.mainStem) + ' · ' + esc(g.mainRole) + '</span></div>';
+    html += '<div class="row"><span class="k">본기 십성</span><span class="v">' + esc(g.mainTenGod) + '</span></div>';
+    html += '</div>';
+    if (g.detail.length) html += '<ul class="plain">' + g.detail.map(function (d) { return '<li>' + esc(d) + '</li>'; }).join('') + '</ul>';
+
+    html += '<div class="two-col">';
+    html += '<div class="col-box"><div class="col-title good">성격(成格) 요인</div><ul class="plain">' + g.support.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="col-box"><div class="col-title bad">파격(破格) 요인</div><ul class="plain">' + (g.breaks.length ? g.breaks.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') : '<li>규칙 기준으로 뚜렷한 파격 요인 없음</li>') + '</ul></div>';
+    html += '</div>';
+
+    if (g.alternatives.length) {
+      html += '<div class="sep-title">다른 학파·다른 해석의 격 후보</div>';
+      html += '<div class="alt-list">';
+      g.alternatives.forEach(function (alt) {
+        html += '<div class="alt"><div class="alt-name">' + esc(alt.name) + ' ' + gradeBadge(alt.strength) + '</div><div class="alt-reason">' + esc(alt.reason) + '</div></div>';
+      });
+      html += '</div>';
+    }
+    if (g.special && g.special.length) {
+      html += '<div class="callout"><div class="callout-title">특격 · 외격 후보</div><ul class="plain">' + g.special.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>';
+    }
+    html += '<ul class="plain dim">' + (g.caveats || []).map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 용신 후보 */
+  function yongsinBlock(kind, title, desc, y, extra) {
+    if (!y) return '';
+    var html = '<div class="yong-block">';
+    html += '<div class="yong-head"><div class="yong-title">' + title + '</div>' + gradeBadge(y.strength) + '</div>';
+    html += '<div class="yong-main">' + elementChip(y.element, EL_HANJA[y.element] + ' ' + y.element) +
+      ' <span class="yong-god">' + esc(y.tenGod) + '</span>' + (extra || '') + '</div>';
+    html += '<div class="yong-desc">' + esc(desc) + '</div>';
+    if (y.reasons && y.reasons.length) html += '<ul class="plain">' + y.reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    if (y.alternatives && y.alternatives.length) {
+      html += '<div class="alt-inline">대안: ' + y.alternatives.map(function (al) {
+        return elementChip(al.element, EL_HANJA[al.element] + ' ' + al.element) + '<span class="dim"> ' + esc(al.reason) + '</span>';
+      }).join(' / ') + '</div>';
+    }
+    if (y.helpers) {
+      html += '<div class="helper-row">';
+      html += '<span class="helper"><b>희신</b> ' + elementChip(y.helpers.hee.element, EL_HANJA[y.helpers.hee.element] + ' ' + y.helpers.hee.element) + '</span>';
+      html += '<span class="helper"><b>기신</b> ' + elementChip(y.helpers.gi.element, EL_HANJA[y.helpers.gi.element] + ' ' + y.helpers.gi.element) + '</span>';
+      html += '<span class="helper"><b>구신</b> ' + elementChip(y.helpers.gu.element, EL_HANJA[y.helpers.gu.element] + ' ' + y.helpers.gu.element) + '</span>';
+      html += '<span class="helper"><b>한신</b> ' + y.helpers.han.map(function (h) { return elementChip(h.element, EL_HANJA[h.element]); }).join('') + '</span>';
+      html += '</div>';
+    }
+    if (y.redTeam && y.redTeam.length) {
+      html += '<div class="redteam"><div class="rt-title">반대 가능성 (Red Team)</div><ul class="plain">' + y.redTeam.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }
+    html += '</div>';
+    return html;
+  }
+
+  function yongsinCard(a) {
+    var y = a.yongsin;
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>용신 · 희신 · 기신 후보</h2><span class="hint">세 관점 + 반대 가능성</span></div>';
+    html += '<div class="consensus ' + (y.consensus.same ? 'same' : 'diff') + '">' + esc(y.consensus.note) + '</div>';
+    html += yongsinBlock('eokbu', '억부용신 (抑扶)', '일간의 강약을 기준으로 필요를 정하는 방식 — 자평진전 계열의 중심 논리.', y.eokbu);
+    html += yongsinBlock('johu', '조후용신 (調候)', '계절의 한난조습을 기준으로 정하는 방식 — 궁통보감 계열. 현재 월령: ' +
+      esc(y.johu.condition.season) + ' · ' + esc(y.johu.condition.temp) + ' · ' + esc(y.johu.condition.hum) +
+      (y.johu.secondary ? ' · 보조 ' + EL_HANJA[y.johu.secondary.element] : ''), y.johu);
+    if (y.tonggwan.element) {
+      html += yongsinBlock('tonggwan', '통관용신 (通關)', '강하게 맞서는 두 오행 사이를 生으로 이어 주는 방식.', y.tonggwan);
+    } else {
+      html += '<div class="yong-block"><div class="yong-head"><div class="yong-title">통관용신 (通關)</div>' + gradeBadge('낮음') + '</div>' +
+        '<div class="yong-desc">통관이 필요할 만큼 강한 상극이 뚜렷하지 않습니다.</div>' +
+        '<ul class="plain">' + y.tonggwan.reasons.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' +
+        '<div class="redteam"><div class="rt-title">반대 가능성 (Red Team)</div><ul class="plain">' + y.tonggwan.redTeam.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></div>';
+    }
+    html += '<p class="notice">근거 강도는 명리학 체계 안에서 해석이 얼마나 일관되는지를 뜻합니다. 과학적 정확도나 실제 발생 확률이 아닙니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 통근·투간 */
+  function rootCard(a) {
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>통근 · 투간</h2><span class="hint">천간이 지지에 뿌리내린 정도 / 지장간이 천간에 드러난 정도</span></div>';
+    html += '<div class="table-wrap"><table class="data"><thead><tr><th>위치</th><th>천간</th><th>오행</th><th>통근 깊이</th><th>통근한 지지</th></tr></thead><tbody>';
+    a.stems.forEach(function (s) {
+      var depthTxt = s.rootDepth === '무근' ? '<span class="dim">무근</span>' : s.rootDepth;
+      var rootTxt = s.roots.length ? s.roots.map(function (r) {
+        return r.branchKo + ' ' + r.role + '(' + r.stemKo + ')';
+      }).join(', ') : '<span class="dim">없음</span>';
+      html += '<tr' + (s.pos === '일' ? ' class="is-current"' : '') + '><td>' + s.pos + '주</td>' +
+        '<td class="hanja ' + tc(s.element) + '">' + s.stemHanja + ' <small>' + s.stemKo + '</small></td>' +
+        '<td>' + esc(s.element) + '</td><td>' + depthTxt + '</td><td>' + rootTxt + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<p class="notice table-hint">표가 화면보다 넓으면 좌우로 밀어서 볼 수 있습니다.</p>';
+    html += '<div class="sep-title">지장간 → 천간 투출</div>';
+    if (a.transparency.length) {
+      html += '<div class="trans-list">';
+      a.transparency.forEach(function (t) {
+        html += '<div class="trans"><span class="t-from">' + t.branchPos + '주 ' + t.branchKo + ' ' + t.role + ' ' + t.stemKo + '</span>' +
+          '<span class="t-arrow">→</span><span class="t-to">' + t.stemPos + '주 ' + t.stemKo + '</span></div>';
+      });
+      html += '</div>';
+    } else {
+      html += '<p class="notice">천간에 드러난 지장간이 없습니다. 월지의 기운이 천간으로 나오지 않아 격을 잡을 때 본기 십성에 의존합니다.</p>';
+    }
+    html += '<p class="notice">통근은 같은 오행의 지장간이 지지에 있는지를 봅니다(동일 천간만 인정하는 학파도 있음). 깊이는 정기 &gt; 중기 &gt; 여기 순입니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 관계 상세 */
+  function relationDetailCard(a) {
+    var rel = a.relations;
+    var rows = [];
+    rel.stemHap.forEach(function (h) {
+      rows.push({ type: '천간합', name: h.name, pos: h.posText, detail: '화 ' + EL_HANJA[h.to] + '(' + h.to + ') · ' + h.jahwa, why: h.reasons.join(' · ') });
+    });
+    rel.samhap.concat(rel.banghap, rel.yukhap).forEach(function (h) {
+      rows.push({ type: h.type, name: h.name.replace(/^(삼합|반합|방합) /, ''), pos: h.posText, detail: '화 ' + EL_HANJA[h.to] + '(' + h.to + ') · ' + h.jahwa, why: h.reasons.join(' · ') });
+    });
+    rel.chung.forEach(function (h) { rows.push({ type: '충', name: h.name, pos: h.posText, detail: '충돌·이동', why: '서로 정면으로 부딪혀 한쪽이 상한다고 봄' }); });
+    rel.hyeong.forEach(function (h) { rows.push({ type: '형', name: h.name, detail: h.samhyeong ? '삼형 완성' : '형', pos: h.posText, why: '관계의 마찰·수술·법적 분쟁 등으로 해석' }); });
+    rel.pa.forEach(function (h) { rows.push({ type: '파', name: h.name, pos: h.posText, detail: '파(破)', why: '합을 깨거나 관계를 어긋나게 함' }); });
+    rel.hae.forEach(function (h) { rows.push({ type: '해', name: h.name, pos: h.posText, detail: '해(害)', why: '은근한 방해·배신으로 해석' }); });
+
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>합 · 충 · 형 · 파 · 해 상세</h2><span class="hint">위치와 작용</span></div>';
+    if (!rows.length) {
+      html += '<p class="notice">탐지된 관계가 없습니다.</p>';
+    } else {
+      html += '<div class="table-wrap"><table class="data"><thead><tr><th>종류</th><th>관계</th><th>위치</th><th>성립</th><th>작용</th></tr></thead><tbody>';
+      rows.forEach(function (r) {
+        html += '<tr><td>' + relBadge(r.type) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.pos) + '</td>' +
+          '<td>' + esc(r.detail) + '</td><td class="wrap">' + esc(r.why) + '</td></tr>';
+      });
+      html += '</tbody></table></div>';
+      html += '<p class="notice table-hint">표가 화면보다 넓으면 좌우로 밀어서 볼 수 있습니다.</p>';
+    }
+    if (rel.overlaps.length) {
+      html += '<div class="callout"><div class="callout-title">겹치는 관계</div><ul class="plain">' + rel.overlaps.map(function (o) { return '<li>' + esc(o) + '</li>'; }).join('') + '</ul></div>';
+    }
+    html += '<p class="notice">합화 성립은 인접 여부와 월령의 지원을 기준으로 판정했습니다. 합이 성립하면 충·형보다 우선한다고 보는 학파와, 충이 합을 깬다고 보는 학파가 있습니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 생극제화 */
+  function saenggeukCard(a) {
+    var sg = a.saenggeuk;
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>생극제화 흐름</h2><span class="hint">실제 세력 기준</span></div>';
+    html += '<div class="flow-list">';
+    sg.flows.forEach(function (f) {
+      html += '<div class="flow"><span class="ftag gen">생</span><span class="ftext">' + esc(f.text) + '</span></div>';
+    });
+    sg.geuk.forEach(function (f) {
+      html += '<div class="flow"><span class="ftag ctl">극</span><span class="ftext">' + esc(f.text) + '</span></div>';
+    });
+    html += '</div>';
+    html += '<ul class="plain">' + sg.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
+    html += '<p class="notice">제화(制化)는 극하는 오행이 또 다른 오행에 제어되어 극의 작용이 완화되는 것을 뜻합니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 출생시간 미상 */
+  function unknownCard(a) {
+    if (!a.threePillar) return '';
+    var u = a.unknownTime;
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>출생시간 미상 · 삼주 분석</h2><span class="badge soon">시주 없음</span></div>';
+    html += '<p class="notice" style="margin-top:0">시주 없이 년·월·일 세 기둥만으로 계산했습니다. 아래는 시주 12가지를 각각 가정했을 때 판정이 어떻게 달라지는지 보여 주는 민감도입니다.</p>';
+    html += '<div class="consensus ' + (u.consistent ? 'same' : 'diff') + '">' + esc(u.note) + '</div>';
+    html += '<div class="dist">';
+    u.verdictList.forEach(function (v) {
+      html += '<span class="dist-item"><b>' + esc(v.verdict) + '</b> ' + v.count + '개 시주</span>';
+    });
+    html += '</div>';
+    html += '<details class="basis"><summary>시주 12가지 가정별 판정 보기</summary><div class="basis-body">';
+    html += '<div class="table-wrap"><table class="data"><thead><tr><th>시주</th><th>신강·신약</th><th>비겁+인성</th><th>억부용신</th></tr></thead><tbody>';
+    u.rows.forEach(function (r) {
+      html += '<tr><td class="hanja">' + r.stemHanja + r.branchHanja + ' <small>' + r.pillar + '</small></td>' +
+        '<td>' + esc(r.verdict) + '</td><td class="num">' + pct1(r.allyRatio) + '</td><td>' + esc(r.yongsin) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<p class="notice">시주가 바뀌면 시지와의 합·충·형·파·해도 새로 생기거나 사라집니다. 위 판정에는 그 변화도 반영되어 있습니다.</p>';
+    html += '</div></details>';
+    html += '<p class="notice">시주를 모르는 상태에서는 신강·신약과 용신을 확정하지 말고, 위 분포를 참고해 후보로만 보세요.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 십성 구성표 */
+  function tenGodCard(r) {
+    var html = '<div class="card" id="card-tengods">';
+    html += '<div class="card-title"><h2>십성 구성표</h2><span class="hint">일간 ' + esc(r.dayMaster.stemHanja) + ' 기준</span></div>';
+    html += '<div class="table-wrap"><table class="data"><thead><tr><th>구분</th><th>천간</th><th>천간 십성</th><th>지지</th><th>지지 십성</th></tr></thead><tbody>';
+    r.tenGods.forEach(function (t) {
+      var st = MR.STEMS[t.stem];
+      var br = MR.BRANCHES[t.branch];
+      html += '<tr' + (t.pos === '일' ? ' class="is-current"' : '') + '><td>' + t.pos + '주</td>' +
+        '<td class="hanja ' + tc(st.el) + '">' + st.hanja + ' <small>' + st.ko + '</small></td>' +
+        '<td>' + esc(t.stemGod) + '</td>' +
+        '<td class="hanja ' + tc(br.el) + '">' + br.hanja + ' <small>' + br.ko + '</small></td>' +
+        '<td>' + esc(t.branchGod) + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<p class="notice table-hint">표가 화면보다 넓으면 좌우로 밀어서 볼 수 있습니다.</p>';
+    html += '<p class="notice">지지 십성은 지장간의 정기(正氣)를 기준으로 표시했습니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 지장간 */
+  function hiddenCard(r) {
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>지장간 상세표</h2><span class="hint">' + esc(r.basis.hiddenNote) + '</span></div>';
+    html += '<div class="table-wrap"><table class="data"><thead><tr><th>구분</th><th>지지</th><th>지장간</th><th>역할</th><th>일수</th><th>십성</th></tr></thead><tbody>';
+    r.hiddenStems.forEach(function (h) {
+      h.items.forEach(function (it, idx) {
+        html += '<tr><td>' + (idx === 0 ? h.pos + '주' : '') + '</td>' +
+          '<td>' + (idx === 0 ? h.branchHanja + ' ' + h.branchKo : '') + '</td>' +
+          '<td class="hanja ' + tc(it.element) + '">' + it.stemHanja + ' <small>' + it.stemKo + '</small></td>' +
+          '<td>' + esc(it.role) + '</td><td class="num">' + it.days + '일</td><td>' + esc(it.tenGod) + '</td></tr>';
+      });
+    });
+    html += '</tbody></table></div>';
+    html += '<p class="notice table-hint">표가 화면보다 넓으면 좌우로 밀어서 볼 수 있습니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 십이운성·신살 */
+  function stageSinsalCard(r) {
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>십이운성 · 십이신살</h2></div>';
+    html += '<div class="table-wrap"><table class="data"><thead><tr><th>구분</th><th>지지</th><th>십이운성</th><th>십이신살<small style="color:var(--muted)"> 년지/일지 기준</small></th></tr></thead><tbody>';
+    r.stages.forEach(function (s, i) {
+      var sn = r.sinsal.rows[i];
+      html += '<tr><td>' + s.pos + '주</td><td class="hanja">' + s.branchHanja + ' <small>' + s.branchKo + '</small></td>' +
+        '<td>' + s.stage + ' <small style="color:var(--muted)">' + s.stageHanja + '</small></td>' +
+        '<td>' + esc(sn.byYear.ko) + ' <small style="color:var(--muted)">' + sn.byYear.hanja + '</small><br>' +
+        '<small style="color:var(--muted)">' + esc(sn.byDay.ko) + ' ' + sn.byDay.hanja + '</small></td></tr>';
+    });
+    html += '</tbody></table></div>';
+    html += '<p class="notice">' + esc(r.basis.sinsalNote) + ' · 신살은 해석의 근거 강도가 낮은 편이라 참고로만 봅니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 대운 */
+  function daeunCard(r) {
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>대운</h2><span class="hint">' + esc(r.basis.daeunDirection) + ' · 대운수 ' + r.daeun.years + '</span></div>';
+    html += '<div class="kv" style="margin-bottom:14px">';
+    html += '<div class="row"><span class="k">순행·역행</span><span class="v"><b>' + esc(r.basis.daeunDirection) + '</b> — ' + esc(r.basis.daeunDirectionNote) + '</span></div>';
+    html += '<div class="row"><span class="k">대운 기산</span><span class="v">출생 후 <b>' + esc(r.basis.daeunYears) + '</b> · 대운수 <b>' + r.daeun.years + '</b></span></div>';
+    html += '<div class="row"><span class="k">기준 절입</span><span class="v">' + esc(r.basis.daeunAnchor || '-') + ' (' + esc(r.basis.daeunStartDiff) + ')</span></div>';
+    html += '</div>';
+    html += '<div class="daeun-strip">';
+    r.daeun.list.forEach(function (d) {
+      html += '<div class="daeun-item"><div class="age">' + d.age + '세~</div>' +
+        '<div class="gz">' + d.hanja + '<small>' + d.ko + '</small></div>' +
+        '<div class="god">' + esc(d.stemGod) + '</div>' +
+        '<div class="age">' + d.startYear + '년</div></div>';
+    });
+    html += '</div>';
+    html += '<p class="notice">' + esc(r.basis.daeunRule) + ' · 대운 간지는 월주에서 순행/역행으로 이어 붙였습니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 세운·월운·일진 */
+  function fortuneCard(r) {
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>세운 · 월운 · 일진</h2><span class="hint">기준 ' + r.input.refDate.year + '-' + pad2(r.input.refDate.month) + '-' + pad2(r.input.refDate.day) + '</span></div>';
+    html += '<div class="tabs" role="tablist">';
+    html += '<button class="tab active" data-tab="seun" type="button">세운</button>';
+    html += '<button class="tab" data-tab="wolun" type="button">월운</button>';
+    html += '<button class="tab" data-tab="iljin" type="button">일진</button>';
+    html += '</div>';
+
+    html += '<div id="tab-seun">';
+    html += '<div class="table-wrap"><table class="data"><thead><tr><th>연도</th><th>나이</th><th>세운</th><th>천간 십성</th><th>지지 십성</th><th>입춘</th></tr></thead><tbody>';
+    r.seun.forEach(function (s) {
+      html += '<tr' + (s.current ? ' class="is-current"' : '') + '><td>' + s.year + (s.current ? ' <span class="badge">올해</span>' : '') + '</td>' +
+        '<td class="num">' + s.age + '</td><td class="hanja">' + s.hanja + ' <small>' + s.ko + '</small></td>' +
+        '<td>' + esc(s.stemGod) + '</td><td>' + esc(s.branchGod) + '</td><td class="num">' + esc(s.ipchun) + '</td></tr>';
+    });
+    html += '</tbody></table></div><p class="notice table-hint">표가 화면보다 넓으면 좌우로 밀어서 볼 수 있습니다.</p><p class="notice">세운은 입춘을 기준으로 바뀝니다. 나이는 출생 연도 기준 근사값입니다.</p></div>';
+
+    html += '<div id="tab-wolun" hidden>';
+    html += '<div class="table-wrap"><table class="data"><thead><tr><th>절기</th><th>절입 시각</th><th>월운</th><th>천간 십성</th><th>지지 십성</th></tr></thead><tbody>';
+    r.wolun.forEach(function (w) {
+      html += '<tr><td>' + esc(w.name) + ' <small style="color:var(--muted)">' + w.hanja + '</small></td>' +
+        '<td class="num">' + esc(w.start) + '</td><td class="hanja">' + w.hanjaGanzi + ' <small>' + w.ko + '</small></td>' +
+        '<td>' + esc(w.stemGod) + '</td><td>' + esc(w.branchGod) + '</td></tr>';
+    });
+    html += '</tbody></table></div><p class="notice">월운은 12절 절입 시각에 바뀝니다. 표시된 시각은 한국 표준시입니다.</p></div>';
+
+    html += '<div id="tab-iljin" hidden>';
+    html += '<div class="table-wrap"><table class="data"><thead><tr><th>날짜</th><th>요일</th><th>일진</th><th>천간 십성</th></tr></thead><tbody>';
+    r.iljin.forEach(function (d) {
+      html += '<tr' + (d.current ? ' class="is-current"' : '') + '><td class="num">' + d.date + '</td><td>' + d.weekday + '</td>' +
+        '<td class="hanja">' + d.hanja + ' <small>' + d.ko + '</small></td><td>' + esc(d.stemGod) + '</td></tr>';
+    });
+    html += '</tbody></table></div><p class="notice">기준일부터 7일간의 일진입니다. 일진은 자정(또는 조자시 기준 23시)에 바뀝니다.</p></div>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 계산 근거 */
+  function basisCard(r, a) {
+    var b = r.basis;
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>계산 근거</h2><span class="hint">이 결과가 어떻게 나왔는지</span></div>';
+    html += '<details class="basis" id="calcBasis" open><summary>적용한 기준과 보정값 전체 보기</summary><div class="basis-body"><div class="kv">';
+    var kv = [
+      ['엔진', b.engine],
+      ['구조 분석', a ? a.basis.engine : '계산하지 못함'],
+      ['양력 환산', b.solarDate],
+      ['음력', b.lunarDate || '해당 없음'],
+      ['적용 표준시', b.timezoneLabel + ' (' + b.appliedOffset + ')'],
+      ['서머타임', b.dstApplied ? '적용 (+1시간) · ' + (b.dstNote || '') : '적용 안 함'],
+      ['입력 시각', b.wallClock],
+      ['세계표준시(UTC)', b.utc],
+      ['진태양시 보정', b.tstCorrectionMinutes == null ? '계산 안 함' : b.tstCorrectionMinutes + '분 (경도 ' + b.tstLongitudeCorrection + '분 + 균시차 ' + b.tstEquationOfTime + '분)'],
+      ['진태양시', b.tstTime || '-'],
+      ['시주·일주 기준 시각', b.effectiveTime + (b.tstApplied ? ' (진태양시 적용)' : ' (표준시)')],
+      ['자시 처리', b.jaSiMode],
+      ['사주 년도', b.sajuYear + '년 · ' + b.ipchunNote],
+      ['입춘 절입', b.ipchun],
+      ['월 기준 절입', b.monthTerm + ' ' + b.monthTermTime + ' · ' + b.monthTermNote],
+      ['일주 기준', '율리우스일 ' + b.dayJdn],
+      ['대운 방향', b.daeunDirection + ' (' + b.daeunDirectionNote + ')'],
+      ['대운 기산 차이', b.daeunStartDiff + ' → ' + b.daeunYears + ' (대운수 ' + r.daeun.years + ')'],
+      ['대운 기준 절입', b.daeunAnchor || '-'],
+      ['ΔT', b.deltatSeconds + '초'],
+      ['절기 계산', b.termsSource],
+      ['음양력 데이터', b.lunarSource],
+      ['지장간', b.hiddenNote],
+      ['십이운성', b.stageNote],
+      ['십이신살', b.sinsalNote]
+    ];
+    if (a) {
+      kv.push(['세력 모델', a.basis.powerModel]);
+      kv.push(['신강·신약 모델', a.basis.strengthModel]);
+      kv.push(['격국 기준', a.basis.gyeokgukRule]);
+      kv.push(['조후 기준', a.basis.johuRule]);
+      kv.push(['월령 조건', a.basis.johuCondition]);
+    }
+    kv.forEach(function (row) {
+      html += '<div class="row"><span class="k">' + esc(row[0]) + '</span><span class="v">' + esc(row[1]) + '</span></div>';
+    });
+    html += '</div>';
+    if (a) {
+      html += '<ul class="plain dim" style="margin-top:12px">' + a.basis.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>';
+    }
+    html += '</div></details>';
+    html += '</div>';
+    return html;
+  }
+
+  /* 다음 단계 */
+  function nextCard() {
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>다음 단계</h2><span class="badge soon">PHASE 6 예정</span></div>';
+    html += '<p style="font-size:.88rem;color:var(--text-dim)">PHASE 5까지 구현했습니다. 운세 탭에서 평생 대운·세운·월운·오늘 일진을 보고, 홈의 블라인드 검증과 궁합 분석도 사용할 수 있습니다. 저장·공유 기능은 PHASE 6에서 이어집니다.</p>';
+    html += '<div class="hero-actions"><button class="btn primary" id="againBtn" type="button">다른 사주 계산</button>';
+    html += '<button class="btn ghost" id="basisJump" type="button">계산 근거 보기</button></div>';
+    html += '</div>';
+    return html;
+  }
+
+  /* ---------- PHASE 3: 브리핑 · 상세 해석 · HARD ROAST · AI 연결 ---------- */
+  var PANELS = ['summary', 'won', 'detail', 'roast', 'fortune'];
+  var CAT_INTRO = {
+    personality: '원국의 십성 배치부터 봅니다. 타고난 결은 바꾸기 어렵지만, 어디서 힘이 새는지는 알 수 있습니다.',
+    strengths: '강점과 약점은 같은 뿌리에서 나옵니다. 무엇을 살리고 무엇을 막을지 정하는 것이 이 장의 목적입니다.',
+    love: '배우자궁(일지)과 배우자성을 봅니다. 누구와 맞는지보다, 어떻게 부딪히는지를 먼저 보십시오.',
+    relation: '사람 사이의 거리는 십성의 배치로 드러납니다. 가까운 사이일수록 구조가 그대로 나옵니다.',
+    wealth: '재성은 돈의 크기가 아니라 돈을 다루는 방식입니다. 버는 힘과 지키는 힘을 나누어 보겠습니다.',
+    career: '격국과 관성·식상의 배치로 일의 그릇을 봅니다. 조직과 독립은 우열이 아니라 재량의 문제입니다.'
+  };
+
+  function briefPoseFor() {
+    if (currentPanel === 'roast') return CH.poseFor('roast', currentRoast);
+    if (currentPanel === 'detail') return CH.poseFor(currentCat);
+    return 'analyze';
+  }
+
+  function briefingCard(r, interp) {
+    var persona = lastPersona;
+    var meta = CH.meta(persona);
+    var pose = briefPoseFor();
+    var line = interp ? interp.briefing.line : '해석을 만들지 못했습니다. 원국 계산 결과만 표시합니다.';
+    return '<div class="brief-card" id="briefCard" data-persona="' + persona + '" data-pose="' + pose + '">' +
+      '<div class="brief-portrait">' +
+      '<img id="briefPortrait" src="' + CH.src(persona, pose) + '" alt="' + esc(meta.alt) + ' · 한줄평" width="600" height="900">' +
+      '</div>' +
+      '<div class="brief-bubble" role="note">' +
+      '<div class="brief-who"><b>' + esc(meta.name) + '</b><span>' + esc(meta.title) + '</span></div>' +
+      '<p class="brief-line" id="briefLine">' + esc(line) + '</p>' +
+      '<div class="brief-sign"><span class="seal-mini" aria-hidden="true">命</span><span id="briefSign">' + esc(meta.signature) + '</span></div>' +
+      '</div></div>';
+  }
+
+  function renderIntItem(it) {
+    return '<article class="int-item">' +
+      '<div class="int-head"><h4>' + esc(it.label) + '</h4>' + gradeBadge(it.strength) + '</div>' +
+      '<div class="int-evidence"><span class="int-tag">명리학적 근거</span>' + esc(it.evidence) + '</div>' +
+      '<dl class="int-chain">' +
+      '<div class="int-row"><dt>전통적 해석</dt><dd>' + esc(it.traditional) + '</dd></div>' +
+      '<div class="int-row"><dt>현대적 행동 가설</dt><dd>' + esc(it.modern) + '</dd></div>' +
+      '<div class="int-row counter"><dt>반대 가능성</dt><dd>' + esc(it.counter) + '</dd></div>' +
+      '<div class="int-row action"><dt>현실적인 대응</dt><dd>' + esc(it.action) + '</dd></div>' +
+      '</dl></article>';
+  }
+
+  function renderCategoryPanel(cat, active) {
+    var html = '<section class="icat-panel' + (active ? ' active' : '') + '" id="icat-' + cat.key + '" role="tabpanel"' + (active ? '' : ' hidden') + '>';
+    html += '<div class="icat-head"><div><div class="section-label">' + esc(cat.hanja) + ' · ' + esc(cat.title) + '</div>' +
+      '<h3>' + esc(cat.title) + '</h3></div><span class="icat-count">' + cat.items.length + '개 항목</span></div>';
+    html += '<p class="icat-intro">' + esc(CAT_INTRO[cat.key] || '') + '</p>';
+    if (cat.lists) {
+      html += '<div class="int-lists two-col">' +
+        '<div class="col-box"><div class="col-title good">강점</div><ul class="plain">' + cat.lists.strengths.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
+        '<div class="col-box"><div class="col-title bad">약점</div><ul class="plain">' + cat.lists.weaknesses.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
+        '</div>';
+    }
+    html += cat.items.map(renderIntItem).join('');
+    if (cat.checklist) {
+      html += '<div class="card checklist" id="checklist"><div class="card-title"><h3>개선 전략 체크리스트</h3><span class="hint">' + cat.checklist.length + '개 · 저장되지 않음</span></div>' +
+        cat.checklist.map(function (c, i) {
+          return '<label class="check-item"><input type="checkbox" data-check="' + i + '"><span>' + esc(c.text) + '</span></label>';
+        }).join('') + '</div>';
+    }
+    html += '</section>';
+    return html;
+  }
+
+  function aiPanel() {
+    return '<div class="card ai-card" id="aiCard">' +
+      '<div class="card-title"><h2>선택적 AI 연결</h2><span class="badge">기본은 규칙 기반 · 무료</span></div>' +
+      '<p class="notice" style="margin-top:0">기본 해석은 위에 이미 100% 규칙 기반으로 만들어졌습니다. AI 연결은 <b>더 긴 문장을 원할 때만</b> 쓰는 선택 기능입니다. 키를 넣지 않으면 외부 호출을 하지 않습니다.</p>' +
+      '<div class="field-grid cols-2">' +
+      '<div class="field"><label for="aiProvider">제공자</label><select id="aiProvider"><option value="openai">OpenAI</option><option value="gemini">Google Gemini</option></select></div>' +
+      '<div class="field"><label for="aiModel">모델</label><input type="text" id="aiModel" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false"></div>' +
+      '</div>' +
+      '<div class="field" style="margin-top:10px"><label for="aiKey">API 키 (이 브라우저에만 저장)</label>' +
+      '<input type="password" id="aiKey" placeholder="sk-..." autocomplete="off" spellcheck="false">' +
+      '<span class="desc" id="aiState">저장된 키 없음 — 키 없이도 모든 해석 기능이 동작합니다.</span></div>' +
+      '<div class="ai-actions">' +
+      '<button class="btn small" id="aiSave" type="button">키 저장</button>' +
+      '<button class="btn ghost small" id="aiClear" type="button">키 삭제</button>' +
+      '<button class="btn small" id="aiCopy" type="button">프롬프트 복사</button>' +
+      '<button class="btn primary small" id="aiRun" type="button">AI로 해석 요청</button>' +
+      '</div>' +
+      '<div class="inline-error" id="aiError" role="alert"></div>' +
+      '<div class="ai-reply" id="aiReply" hidden><div class="ai-reply-head"><span class="badge soon">외부 AI 생성 · 검증되지 않음</span><span id="aiReplyMeta"></span></div><div class="ai-reply-body" id="aiReplyBody"></div></div>' +
+      '<details class="basis ai-prompt-wrap"><summary>분석 프롬프트 보기 · 복사</summary><div class="basis-body">' +
+      '<p class="notice">아래 프롬프트에는 확정된 원국과 규칙이 들어 있습니다. 외부 AI에 붙여넣으면 같은 원국으로 해석을 받을 수 있습니다.</p>' +
+      '<textarea id="aiPrompt" class="ai-prompt" readonly rows="8" aria-label="분석 프롬프트"></textarea></div></details>' +
+      '<div class="field" style="margin-top:14px"><label for="aiImportText">외부 AI 결과 붙여넣기</label>' +
+      '<textarea id="aiImportText" class="ai-prompt" rows="4" placeholder="외부 AI가 만든 해석을 여기에 붙여넣으세요. 이 기기 밖으로 나가지 않습니다."></textarea></div>' +
+      '<div class="ai-actions"><button class="btn small" id="aiImportBtn" type="button">가져오기</button>' +
+      '<button class="btn ghost small" id="aiImportClear" type="button">지우기</button></div>' +
+      '<div class="ai-import-box" id="aiImportBox" hidden><div class="ai-reply-head"><span class="badge soon">붙여넣은 외부 문장 · 검증되지 않음</span></div><div class="ai-import-body" id="aiImportBody"></div></div>' +
+      '<p class="notice ai-warn">AI 연결을 켜고 요청하면 <b>사주 원국·이름(입력한 경우)·해석 요약이 선택한 제공자(OpenAI / Google)로 전송</b>됩니다. 전송을 원하지 않으면 키를 넣지 마세요. 요금은 제공자 정책을 따릅니다.</p>' +
+      '</div>';
+  }
+
+  function interpretationPanel(interp) {
+    if (!interp) {
+      return '<div class="rpanel" id="panel-detail" hidden><div class="card"><div class="inline-error show">상세 해석을 만들지 못했습니다.</div></div></div>';
+    }
+    var nav = interp.categories.map(function (c, i) {
+      return '<button class="icat-btn' + (i === 0 ? ' active' : '') + '" data-cat="' + c.key + '" type="button" role="tab" aria-selected="' + (i === 0) + '">' +
+        '<span class="icat-hanja">' + esc(c.hanja) + '</span>' + esc(c.title) + '</button>';
+    }).join('');
+    var panels = interp.categories.map(function (c, i) { return renderCategoryPanel(c, i === 0); }).join('');
+    var chips = [
+      '일간 ' + interp.facts.dayHanja + ' ' + interp.facts.dayKo,
+      '신강·신약 ' + interp.facts.strength,
+      '격국 ' + interp.facts.gyeok,
+      '억부용신 ' + interp.facts.eokbu,
+      '조후 ' + interp.facts.johu
+    ].map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
+    return '<div class="rpanel" id="panel-detail" hidden>' +
+      '<div class="card interp-head"><div class="card-title"><h2>상세 해석</h2>' +
+      '<span class="badge done">PHASE 3 · 규칙 기반</span>' +
+      (interp.facts.threePillar ? '<span class="badge soon">시주 미상 · 삼주 해석</span>' : '') + '</div>' +
+      '<p class="notice" style="margin-top:0">6개 영역 · 항목마다 <b>명리학적 근거 → 전통적 해석 → 현대적 행동 가설 → 반대 가능성 → 근거 강도 → 현실적인 대응</b> 순서로 정리했습니다.</p>' +
+      '<div class="chip-row" style="margin-top:10px">' + chips + '</div>' +
+      '</div>' +
+      '<div class="icat-nav" role="tablist" aria-label="상세 해석 영역">' + nav + '</div>' +
+      panels + aiPanel() +
+      '<div class="card"><p class="notice" style="margin-top:0">' + esc(interp.meta.evidenceNote) + '</p>' +
+      '<details class="basis"><summary>해석 기준과 한계 보기</summary><div class="basis-body"><ul class="plain dim">' +
+      interp.meta.caveats.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') +
+      '</ul><p class="notice">' + esc(interp.meta.engine) + ' · ' + esc(interp.meta.mode) + '</p></div></details></div>' +
+      '</div>';
+  }
+
+  function roastTailAt(roast, i) {
+    var tails = roast.voice.tails && roast.voice.tails.length ? roast.voice.tails : [roast.voice.tail];
+    return tails[i % tails.length];
+  }
+
+  function roastTopHTML(roast) {
+    var v = roast.voice;
+    return roast.core.top.map(function (t, i) {
+      return '<li class="roast-item">' +
+        '<div class="roast-item-head"><span class="roast-rank">' + t.rank + '</span><h4>' + esc(t.title) + '</h4></div>' +
+        '<p class="roast-core">' + esc(v.lead + t.core + roastTailAt(roast, i)) + '</p>' +
+        '<div class="roast-basis">' + t.basis.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') + '</div>' +
+        '<div class="roast-action"><b>대응</b> ' + esc(t.action) + '</div>' +
+        '</li>';
+    }).join('');
+  }
+
+  function roastSectionsHTML(roast) {
+    var v = roast.voice;
+    var secs = [roast.core.habits, roast.core.patterns, roast.core.flip, roast.core.stubborn, roast.core.relations];
+    var html = secs.map(function (s, i) {
+      return '<div class="roast-section"><h4>' + esc(s.title) + '</h4><p>' + esc(v.lead + s.core + roastTailAt(roast, i + roast.core.top.length)) + '</p>' +
+        '<div class="roast-basis">' + s.basis.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') + '</div>' +
+        '<div class="roast-action"><b>대응</b> ' + esc(s.action) + '</div></div>';
+    }).join('');
+    html += '<div class="roast-section strategy"><h4>' + esc(roast.core.strategy.title) + '</h4><ol>' +
+      roast.core.strategy.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol></div>';
+    return html;
+  }
+
+  function roastPanel(interp) {
+    if (!interp) return '<div class="rpanel" id="panel-roast" hidden></div>';
+    var tone = interp.tone;
+    var meta = CH.meta(lastPersona);
+    var pose = CH.poseFor('roast', tone.level);
+    var presets = [0, 3, 5, 8, 10].map(function (lv) {
+      return '<button type="button" class="roast-preset' + (lv === tone.level ? ' active' : '') + '" data-level="' + lv + '">' + lv +
+        '<small>' + esc(SI.TONES[lv].label) + '</small></button>';
+    }).join('');
+    return '<div class="rpanel" id="panel-roast" hidden>' +
+      '<div class="roast-card" id="roastCard" data-level="' + tone.level + '" style="--roast:' + tone.accent + '">' +
+      '<div class="roast-head">' +
+      '<div><div class="roast-kicker">' +
+      '<svg class="roast-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.6 3.4-.7 5.3-2.2 6.8C8.3 10.3 7 11.9 7 14a5 5 0 0 0 10 0c0-2.3-1.3-3.7-2.6-5.2C13.1 7.4 12.6 4.9 12 2z"/></svg>' +
+      ' HARD ROAST</div><h2>가차 없는 구조 점검</h2>' +
+      '<p class="roast-level" id="roastLabel">' + tone.level + ' · ' + esc(tone.label) + '</p></div>' +
+      '<div class="roast-portrait" id="roastPortrait" data-pose="' + pose + '">' +
+      '<img id="roastPortraitImg" src="' + CH.src(lastPersona, pose) + '" alt="' + esc(meta.alt) + ' HARD ROAST 포즈" width="600" height="900">' +
+      '<span>' + esc(meta.name) + '</span></div></div>' +
+      '<div class="roast-controls">' +
+      '<div class="roast-range-row"><label for="roastRange">강도</label>' +
+      '<input type="range" id="roastRange" min="0" max="10" step="1" value="' + tone.level + '" aria-label="HARD ROAST 강도">' +
+      '<output id="roastOut" for="roastRange">' + tone.level + '</output></div>' +
+      '<div class="roast-presets" id="roastPresets" role="group" aria-label="강도 프리셋">' + presets + '</div>' +
+      '</div>' +
+      '<p class="roast-intro" id="roastIntro">' + esc(interp.roast.voice.open) + '</p>' +
+      '<ol class="roast-top" id="roastTop">' + roastTopHTML(interp.roast) + '</ol>' +
+      '<div id="roastSections">' + roastSectionsHTML(interp.roast) + '</div>' +
+      '<div class="roast-final"><div class="roast-final-label">최종 팩트폭격</div>' +
+      '<p id="roastFinal">' + esc(interp.roast.finalLine) + '</p>' +
+      '<p class="roast-final-base" id="roastBase">' + esc(interp.roast.finalBase) + '</p></div>' +
+      '<p class="notice">' + esc(interp.roast.disclaimer) + '</p>' +
+      '<p class="notice">사주명리학은 과학적으로 검증된 진단·예측 수단이 아닙니다. 강도를 올려도 새로운 단점을 만들지 않습니다.</p>' +
+      '</div></div>';
+  }
+
+  /* ---------- AI 연결 UI ---------- */
+  function aiReadConfig(provSel, modelInput, keyInput) {
+    var prov = $(provSel) ? $(provSel).value : 'openai';
+    var p = AIBridge.findProvider(prov);
+    var model = ($(modelInput) && $(modelInput).value.trim()) || p.defaultModel;
+    var key = $(keyInput) ? $(keyInput).value.trim() : '';
+    var old = AIBridge.loadConfig();
+    if (!key && old.key) key = old.key;
+    return { provider: prov, model: model, key: key };
+  }
+
+  function syncAIUI() {
+    var cfg = AIBridge.loadConfig();
+    var p = AIBridge.findProvider(cfg.provider);
+    [['#aiProvider', '#aiModel', '#aiKey', '#aiState'], ['#setAiProvider', '#setAiModel', '#setAiKey', '#setAiState']].forEach(function (ids) {
+      var prov = $(ids[0]), model = $(ids[1]), key = $(ids[2]), st = $(ids[3]);
+      if (prov) prov.value = cfg.provider;
+      if (model) { model.value = cfg.model || p.defaultModel; model.placeholder = p.defaultModel; }
+      if (key) { key.value = ''; key.placeholder = cfg.key ? AIBridge.maskKey(cfg.key) : p.keyHint; }
+      if (st) {
+        st.textContent = cfg.key
+          ? '저장된 키: ' + AIBridge.maskKey(cfg.key) + ' — 이 브라우저에만 저장됨 (' + p.name + ')'
+          : '저장된 키 없음 — 키 없이도 모든 해석 기능이 동작합니다.';
+        st.classList.toggle('is-set', !!cfg.key);
+      }
+    });
+  }
+
+  function showAIError(msg) {
+    var box = $('#aiError');
+    if (!box) return;
+    box.innerHTML = '<b>AI 연결 안내</b><br>' + esc(msg) + '<br>규칙 기반 해석은 위 ‘상세 해석’과 ‘HARD ROAST’ 탭에 그대로 남아 있습니다.';
+    box.classList.add('show');
+  }
+
+  function clearAIError() {
+    var box = $('#aiError');
+    if (box) { box.classList.remove('show'); box.innerHTML = ''; }
+  }
+
+  function copyPrompt() {
+    if (!lastResult || !lastAnalysis || !lastInterp) { toast('먼저 사주를 계산해 주세요.'); return; }
+    var prompt = AIBridge.buildPrompt(lastResult, lastAnalysis, lastInterp, { intensity: currentRoast });
+    var ta = $('#aiPrompt');
+    var wrap = document.querySelector('.ai-prompt-wrap');
+    if (wrap) wrap.open = true;
+    if (ta) { ta.value = prompt; }
+    var byApi = function () { toast('분석 프롬프트를 복사했습니다. 외부 AI에 붙여넣으세요.'); };
+    var fallback = function () {
+      var copied = false;
+      if (ta) { ta.focus(); ta.select(); }
+      try { copied = document.execCommand('copy'); } catch (e) { copied = false; }
+      toast(copied ? '분석 프롬프트를 복사했습니다. 외부 AI에 붙여넣으세요.'
+        : '프롬프트를 생성했습니다. 열린 칸에서 직접 복사(Ctrl+C)해 주세요.');
+    };
+    if (global.navigator && navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(prompt).then(byApi, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  function runAI() {
+    if (!lastResult || !lastAnalysis || !lastInterp) { toast('먼저 사주를 계산해 주세요.'); return; }
+    var cfg = AIBridge.loadConfig();
+    clearAIError();
+    if (!AIBridge.hasKey(cfg)) {
+      showAIError(AIBridge.fallbackNote({ code: 'NO_KEY' }));
+      return;
+    }
+    var prompt = AIBridge.buildPrompt(lastResult, lastAnalysis, lastInterp, { intensity: currentRoast });
+    var ta = $('#aiPrompt');
+    if (ta) ta.value = prompt;
+    var btn = $('#aiRun');
+    var oldTxt = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '요청 중…'; }
+    AIBridge.request(cfg, prompt).then(function (res) {
+      var box = $('#aiReply'), body = $('#aiReplyBody'), meta = $('#aiReplyMeta');
+      if (box) box.hidden = false;
+      if (body) body.textContent = res.text;
+      if (meta) meta.textContent = (AIBridge.findProvider(res.provider).name + ' · ' + res.model);
+      toast('외부 AI 해석을 가져왔습니다. 규칙 기반 해석과 함께 비교해 보세요.');
+    }).catch(function (err) {
+      showAIError(AIBridge.fallbackNote(err));
+    }).then(function () {
+      if (btn) { btn.disabled = false; btn.textContent = oldTxt || 'AI로 해석 요청'; }
+    });
+  }
+
+  function bindAIPanel() {
+    if (!$('#aiCard')) return;
+    syncAIUI();
+    var onSave = function () {
+      var cfg = aiReadConfig('#aiProvider', '#aiModel', '#aiKey');
+      if (!cfg.key) { toast('API 키를 입력해 주세요. 키 없이도 규칙 기반 해석은 그대로 동작합니다.'); return; }
+      if (AIBridge.saveConfig(cfg)) { syncAIUI(); clearAIError(); toast('API 키를 이 브라우저에만 저장했습니다.'); }
+      else toast('저장할 수 없습니다. 브라우저 저장소 설정을 확인해 주세요.');
+    };
+    var onClear = function () {
+      AIBridge.clearConfig(); syncAIUI(); clearAIError();
+      var rep = $('#aiReply'); if (rep) rep.hidden = true;
+      toast('저장된 AI 키를 삭제했습니다.');
+    };
+    if ($('#aiSave')) $('#aiSave').addEventListener('click', onSave);
+    if ($('#aiClear')) $('#aiClear').addEventListener('click', onClear);
+    if ($('#aiCopy')) $('#aiCopy').addEventListener('click', copyPrompt);
+    if ($('#aiRun')) $('#aiRun').addEventListener('click', runAI);
+    if ($('#aiProvider')) $('#aiProvider').addEventListener('change', function () {
+      var p = AIBridge.findProvider($('#aiProvider').value);
+      $('#aiModel').value = p.defaultModel;
+      $('#aiKey').placeholder = AIBridge.loadConfig().key ? AIBridge.maskKey(AIBridge.loadConfig().key) : p.keyHint;
+    });
+    if ($('#aiImportBtn')) $('#aiImportBtn').addEventListener('click', function () {
+      var txt = ($('#aiImportText').value || '').trim();
+      if (!txt) { toast('붙여넣은 내용이 없습니다.'); return; }
+      var box = $('#aiImportBox'), body = $('#aiImportBody');
+      if (box) box.hidden = false;
+      if (body) body.textContent = txt;
+      toast('외부 AI 결과를 가져왔습니다. 검증되지 않은 문장임을 기억하세요.');
+    });
+    if ($('#aiImportClear')) $('#aiImportClear').addEventListener('click', function () {
+      var ta = $('#aiImportText'); if (ta) ta.value = '';
+      var box = $('#aiImportBox'); if (box) box.hidden = true;
+      var body = $('#aiImportBody'); if (body) body.textContent = '';
+    });
+  }
+
+  /* ---------- HARD ROAST 강도 ---------- */
+  function paintRoast(level) {
+    if (!lastInterp || !lastInterp.roast) return;
+    var roast;
+    try {
+      lastInterp = SI.withIntensity(lastResult, lastAnalysis, level, {});
+      roast = lastInterp.roast;
+    } catch (e) { return; }
+    currentRoast = roast.level;
+    var card = $('#roastCard');
+    if (card) {
+      card.setAttribute('data-level', roast.level);
+      card.style.setProperty('--roast', roast.accent);
+    }
+    if ($('#roastLabel')) $('#roastLabel').textContent = roast.level + ' · ' + roast.label;
+    if ($('#roastIntro')) $('#roastIntro').textContent = roast.voice.open;
+    if ($('#roastTop')) $('#roastTop').innerHTML = roastTopHTML(roast);
+    if ($('#roastSections')) $('#roastSections').innerHTML = roastSectionsHTML(roast);
+    if ($('#roastFinal')) $('#roastFinal').textContent = roast.finalLine;
+    if ($('#roastBase')) $('#roastBase').textContent = roast.finalBase;
+    if ($('#roastRange')) $('#roastRange').value = roast.level;
+    if ($('#roastOut')) $('#roastOut').textContent = roast.level;
+    $$('#roastPresets .roast-preset').forEach(function (b) {
+      b.classList.toggle('active', parseInt(b.getAttribute('data-level'), 10) === roast.level);
+    });
+    updatePoseImages();
+  }
+
+  function updatePoseImages() {
+    var pose = briefPoseFor();
+    var card = $('#briefCard');
+    if (card) card.setAttribute('data-pose', pose);
+    var bp = $('#briefPortrait');
+    if (bp) bp.src = CH.src(lastPersona, pose);
+    if (lastInterp && lastInterp.briefing) {
+      var line = lastInterp.briefing.line;
+      if (currentPanel === 'roast' && lastInterp.roast) {
+        line = lastInterp.briefing.core + ({ 0: '. 차분히 짚어 보겠습니다.', 3: '. 장점과 같은 뿌리입니다.', 5: '. 그래서 반복됩니다.', 8: '. 변명할 수 없는 구조입니다.', 10: '. 포장하지 않겠습니다.' }[lastInterp.roast.level] || '.');
+      }
+      if ($('#briefLine')) $('#briefLine').textContent = line;
+    }
+    var rp = $('#roastPortrait');
+    if (rp) {
+      var rpose = CH.poseFor('roast', currentRoast);
+      rp.setAttribute('data-pose', rpose);
+      if ($('#roastPortraitImg')) $('#roastPortraitImg').src = CH.src(lastPersona, rpose);
+    }
+    document.body.setAttribute('data-roast-level', String(currentRoast));
+  }
+
+  function bindRoastPanel() {
+    if (!$('#roastCard')) return;
+    var range = $('#roastRange');
+    if (range) {
+      range.addEventListener('input', function () { paintRoast(parseInt(range.value, 10)); });
+      range.addEventListener('change', function () { paintRoast(parseInt(range.value, 10)); });
+    }
+    $$('#roastPresets .roast-preset').forEach(function (b) {
+      b.addEventListener('click', function () { paintRoast(parseInt(b.getAttribute('data-level'), 10)); });
+    });
+  }
+
+  /* ---------- 상세 해석 탭 ---------- */
+  function activateCategory(key) {
+    currentCat = key;
+    $$('.icat-btn').forEach(function (b) {
+      var on = b.getAttribute('data-cat') === key;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    $$('.icat-panel').forEach(function (p) {
+      var on = p.id === 'icat-' + key;
+      p.classList.toggle('active', on);
+      p.hidden = !on;
+    });
+    updatePoseImages();
+  }
+
+  function bindDetailPanel() {
+    $$('.icat-btn').forEach(function (b) {
+      b.addEventListener('click', function () { activateCategory(b.getAttribute('data-cat')); });
+    });
+    bindAIPanel();
+  }
+
+  function activatePanel(name) {
+    currentPanel = name;
+    $$('.rtab').forEach(function (t) {
+      var on = t.getAttribute('data-panel') === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    PANELS.forEach(function (k) {
+      var node = $('#panel-' + k);
+      if (node) node.hidden = k !== name;
+    });
+    updatePoseImages();
+  }
+
+  function renderResult(r) {
+    var view = $('#view-result');
+    var a = lastAnalysis;
+    if (!a && SA) {
+      try { a = SA.analyze(r); lastAnalysis = a; } catch (e) { a = null; }
+    }
+
+    lastPersona = personaFor(r);
+    var interp = null;
+    if (a && SI) {
+      try { interp = SI.build(r, a, { intensity: settings.roastIntensity }); } catch (e) { interp = null; }
+    }
+    lastInterp = interp;
+    lastTimeline = null;
+    if (a && TL) {
+      try { lastTimeline = TL.build(r, a, { date: todayParts() }); } catch (e) { lastTimeline = null; }
+    }
+    currentRoast = settings.roastIntensity;
+    currentPanel = 'summary';
+    currentCat = 'personality';
+
+    var html = '';
+    html += summaryCard(r);
+    html += briefingCard(r, interp);
+    html += exportCard(r);
+    if (!a) {
+      html += '<div class="card"><div class="inline-error show">구조 분석을 계산하지 못했습니다. 계산 엔진 결과만 표시합니다.</div></div>';
+    } else if (!interp) {
+      html += '<div class="card"><div class="inline-error show">상세 해석을 만들지 못했습니다. 계산 엔진 결과만 표시합니다.</div></div>';
+    }
+    html += resultTabs();
+    html += '<div class="rpanel" id="panel-summary">';
+    if (a) html += structureSummaryCard(a);
+    html += pillarCard(r, a);
+    html += elementCard(r, a);
+    if (a) { html += ohaengDiagram(a); html += relationVisualCard(a); }
+    html += nextCard();
+    html += '</div>';
+
+    html += '<div class="rpanel" id="panel-won" hidden>';
+    if (a) {
+      html += deukCard(a);
+      html += strengthCard(a);
+      html += gyeokCard(a);
+      html += yongsinCard(a);
+      html += rootCard(a);
+      html += relationDetailCard(a);
+      html += saenggeukCard(a);
+      html += unknownCard(a);
+    }
+    html += tenGodCard(r);
+    html += hiddenCard(r);
+    html += stageSinsalCard(r);
+    html += '</div>';
+
+    html += interpretationPanel(interp);
+    html += roastPanel(interp);
+
+    html += '<div class="rpanel" id="panel-fortune" hidden>';
+    if (lastTimeline) {
+      html += timelineTodayCard(lastTimeline);
+      html += timelineDaeunCard(lastTimeline);
+      html += timelineSeunCard(lastTimeline);
+      html += timelineWolunCard(lastTimeline);
+      html += '<div class="card"><p class="notice" style="margin:0">' + esc(lastTimeline.basis.note) + '</p></div>';
+    } else {
+      html += '<div class="card"><div class="inline-error show">인생 흐름 타임라인을 계산하지 못했습니다. 아래 계산표만 표시합니다.</div></div>';
+    }
+    html += daeunCard(r);
+    html += fortuneCard(r);
+    html += '</div>';
+
+    html += basisCard(r, a);
+
+    view.innerHTML = html;
+
+    /* 결과 탭 (종합 · 원국 구조 · 상세 해석 · HARD ROAST · 운세) */
+    $$('.rtab', view).forEach(function (tab) {
+      tab.addEventListener('click', function () { activatePanel(tab.getAttribute('data-panel')); });
+    });
+
+    /* 운세 표 탭 */
+    $$('.tab', view).forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        $$('.tab', view).forEach(function (t) { t.classList.remove('active'); });
+        tab.classList.add('active');
+        ['seun', 'wolun', 'iljin'].forEach(function (k) {
+          var node = $('#tab-' + k, view);
+          if (node) node.hidden = k !== tab.getAttribute('data-tab');
+        });
+      });
+    });
+    $('#againBtn').addEventListener('click', function () { setView('form'); });
+    $('#basisJump').addEventListener('click', function () {
+      var d = document.querySelector('#view-result details.basis');
+      if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    });
+
+    bindDetailPanel();
+    bindRoastPanel();
+    bindTimeline(lastTimeline);
+    bindExportPanel();
+    updatePoseImages();
+    renderHomeCharacter();
+  }
+
+  /* ================================================================
+   * PHASE 4 (인생 흐름 · 오늘의 운세) + PHASE 5 (블라인드 · 궁합)
+   * ================================================================ */
+
+  /* ---------- 공통: 사람 입력 폼 (오늘·블라인드·궁합 공용) ---------- */
+  function radioValue(name) {
+    var el = document.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : null;
+  }
+
+  function segHTML(name, options, selected) {
+    return '<div class="seg" role="group">' + options.map(function (o) {
+      return '<label><input type="radio" name="' + name + '" value="' + o.v + '"' +
+        (o.v === selected ? ' checked' : '') + '><span>' + esc(o.t) + '</span></label>';
+    }).join('') + '</div>';
+  }
+
+  function personFormHTML(prefix, d) {
+    d = d || {};
+    var p = esc(prefix);
+    var year = d.year != null ? d.year : 1992;
+    var month = d.month != null ? d.month : 4;
+    var day = d.day != null ? d.day : 5;
+    var hour = d.hour != null ? d.hour : 12;
+    var minute = d.minute != null ? d.minute : 0;
+    var html = '<div class="person-form" data-prefix="' + p + '">';
+    html += '<div class="p-grid">';
+    html += '<div class="field"><label for="' + p + '_name">이름·별명 (선택)</label>' +
+      '<input type="text" id="' + p + '_name" maxlength="24" autocomplete="off" placeholder="예: 기헌" value="' + esc(d.name || '') + '"></div>';
+    html += '<div class="field"><span class="field-label">성별</span>' +
+      segHTML(p + '_gender', [{ v: 'male', t: '남성' }, { v: 'female', t: '여성' }], d.gender || 'male') + '</div>';
+    html += '</div>';
+    html += '<div class="p-legend">생년월일</div>';
+    html += '<div class="p-inline" style="margin-bottom:8px">' +
+      segHTML(p + '_calendar', [{ v: 'solar', t: '양력' }, { v: 'lunar', t: '음력' }], d.calendar || 'solar') +
+      '<label class="p-check"><input type="checkbox" id="' + p + '_leap"' + (d.leap ? ' checked' : '') + '><span>윤달</span></label></div>';
+    html += '<div class="p-grid cols-3">';
+    html += '<div class="field"><label for="' + p + '_year">연도</label><input type="number" id="' + p + '_year" min="1900" max="2050" inputmode="numeric" value="' + year + '"></div>';
+    html += '<div class="field"><label for="' + p + '_month">월</label><input type="number" id="' + p + '_month" min="1" max="12" inputmode="numeric" value="' + month + '"></div>';
+    html += '<div class="field"><label for="' + p + '_day">일</label><input type="number" id="' + p + '_day" min="1" max="31" inputmode="numeric" value="' + day + '"></div>';
+    html += '</div>';
+    html += '<div class="p-legend">출생시간</div>';
+    html += '<div class="p-inline" style="margin-bottom:6px">';
+    html += '<div class="field"><label for="' + p + '_hour">시 (0~23)</label><input type="number" id="' + p + '_hour" min="0" max="23" inputmode="numeric" value="' + hour + '"></div>';
+    html += '<div class="field"><label for="' + p + '_minute">분 (0~59)</label><input type="number" id="' + p + '_minute" min="0" max="59" inputmode="numeric" value="' + minute + '"></div>';
+    html += '<label class="p-check"><input type="checkbox" id="' + p + '_unknown"' + (d.unknownTime ? ' checked' : '') + '><span>출생시간 모름</span></label>';
+    html += '</div>';
+    html += '<div class="p-legend">출생지역 · 기준</div>';
+    html += '<div class="p-grid">';
+    html += '<div class="field"><label for="' + p + '_country">국가</label><select id="' + p + '_country"></select></div>';
+    html += '<div class="field"><label for="' + p + '_city">지역·도시</label><select id="' + p + '_city"></select></div>';
+    html += '</div>';
+    html += '<div class="p-inline" style="margin-top:8px">' +
+      '<label class="p-check"><input type="checkbox" id="' + p + '_tst"' + (d.applyTST ? ' checked' : '') + '><span>진태양시 적용</span></label>' +
+      '<label class="p-check"><input type="checkbox" id="' + p + '_dst"' + (d.useDst ? ' checked' : '') + '><span>서머타임 (+1시간)</span></label>' +
+      '</div>';
+    html += '<p class="notice" style="margin:8px 0 0">한국 출생은 서머타임을 자동 판정합니다. 해외 출생은 직접 확인해 주세요.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  function fillRegionFor(prefix) {
+    var countrySel = $('#' + prefix + '_country');
+    var citySel = $('#' + prefix + '_city');
+    if (!countrySel || !citySel) return;
+    fillSelect(countrySel, Timezone.COUNTRIES.map(function (c) { return { v: c.id, t: c.name }; }), 'KR');
+    refreshCitiesFor(prefix, 'KR');
+  }
+
+  function refreshCitiesFor(prefix, countryId, selectedCity) {
+    var c = Timezone.findCountry(countryId);
+    var citySel = $('#' + prefix + '_city');
+    if (!c || !citySel) return;
+    fillSelect(citySel, c.cities.map(function (x) { return { v: x.id, t: x.name }; }), selectedCity || c.cities[0].id);
+  }
+
+  function setupPersonForm(hostId, prefix, defaults) {
+    var host = $('#' + hostId);
+    if (!host) return;
+    host.innerHTML = personFormHTML(prefix, defaults);
+    fillRegionFor(prefix);
+    var country = $('#' + prefix + '_country');
+    if (country) country.addEventListener('change', function () { refreshCitiesFor(prefix, country.value, null); });
+    var unknown = $('#' + prefix + '_unknown');
+    if (unknown) unknown.addEventListener('change', function () {
+      var disabled = unknown.checked;
+      ['hour', 'minute'].forEach(function (k) {
+        var el = $('#' + prefix + '_' + k);
+        if (el) el.disabled = disabled;
+      });
+    });
+  }
+
+  function numVal(id) {
+    var el = $('#' + id);
+    if (!el || el.value === '') return null;
+    var n = parseInt(el.value, 10);
+    return isNaN(n) ? null : n;
+  }
+
+  function readPersonForm(prefix) {
+    var unknown = $('#' + prefix + '_unknown').checked;
+    var cal = radioValue(prefix + '_calendar') || 'solar';
+    return {
+      name: $('#' + prefix + '_name').value,
+      gender: radioValue(prefix + '_gender') || 'male',
+      calendar: cal,
+      leap: cal === 'lunar' && $('#' + prefix + '_leap').checked,
+      year: numVal(prefix + '_year'),
+      month: numVal(prefix + '_month'),
+      day: numVal(prefix + '_day'),
+      hour: unknown ? null : numVal(prefix + '_hour'),
+      minute: unknown ? null : numVal(prefix + '_minute'),
+      unknownTime: unknown,
+      regionId: $('#' + prefix + '_country').value || 'KR',
+      cityId: $('#' + prefix + '_city').value || 'seoul',
+      applyTST: $('#' + prefix + '_tst').checked,
+      useDst: $('#' + prefix + '_dst') ? $('#' + prefix + '_dst').checked : false,
+      jaSiMode: settings.defaultJaSi === 'ya' ? 'ya' : 'jo',
+      refDate: todayParts()
+    };
+  }
+
+  function setInlineError(sel, msgs) {
+    var box = $(sel);
+    if (!box) return;
+    if (!msgs || !msgs.length) {
+      box.classList.remove('show');
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = '<ul>' + msgs.map(function (m) { return '<li>' + esc(m) + '</li>'; }).join('') + '</ul>';
+    box.classList.add('show');
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function computePersonForm(prefix, errorSel) {
+    var input = readPersonForm(prefix);
+    var r = MR.compute(input);
+    if (!r.ok) {
+      setInlineError(errorSel, r.errors || ['계산할 수 없습니다.']);
+      return null;
+    }
+    setInlineError(errorSel, []);
+    var a = null;
+    try { a = SA.analyze(r); } catch (e) { a = null; }
+    return { result: r, analysis: a };
+  }
+
+  function todayParts() {
+    var d = new Date();
+    return { year: d.getFullYear(), month: d.getMonth() + 1, day: d.getDate() };
+  }
+
+  function shortHash(obj) {
+    var s;
+    try { s = JSON.stringify(obj); } catch (e) { s = String(obj); }
+    var h = 5381;
+    for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+    return h.toString(16).toUpperCase();
+  }
+
+  function chartChipsHTML(r) {
+    var pills = [];
+    ['year', 'month', 'day', 'hour'].forEach(function (k) {
+      var p = r.pillars[k];
+      if (p) pills.push('<span class="chip">' + p.hanja + ' <small>' + p.ko + '</small></span>');
+    });
+    var chips = [
+      '<span class="chip">일간 ' + r.dayMaster.stemHanja + ' ' + r.dayMaster.stemKo + '</span>',
+      '<span class="chip">' + r.solar.year + '-' + pad2(r.solar.month) + '-' + pad2(r.solar.day) +
+        (r.input.unknownTime ? ' · 시간 모름' : ' ' + pad2(r.input.hour) + ':' + pad2(r.input.minute)) + '</span>',
+      '<span class="chip">' + esc(r.timezone.countryName + ' ' + r.timezone.cityName) + '</span>'
+    ];
+    return pills.join('') + chips.join('');
+  }
+
+  function fitClass(v) {
+    return { '부합': 'favor', '부분 부합': 'favor', '혼재': 'mixed', '어긋남': 'against', '견제': 'mixed', '중립': '' }[v] || '';
+  }
+  function tlRelClass(type) {
+    if (['천간합', '육합', '삼합', '반합', '방합', '가합'].indexOf(type) >= 0) return 'hap';
+    if (type === '충' || type === '천간극') return 'chung';
+    if (type === '형') return 'hyeong';
+    if (type === '파') return 'pa';
+    return 'hae';
+  }
+  function relPills(rel) {
+    if (!rel || !rel.items.length) return '<span class="tl-rel">뚜렷한 합·충 관계 없음</span>';
+    return rel.items.map(function (it) {
+      return '<span class="tl-rel ' + tlRelClass(it.type) + '">' + esc(it.type + ' ' + it.name) +
+        (it.with ? ' · ' + esc(it.with) : '') + '</span>';
+    }).join('');
+  }
+
+  /* ---------- 인생 흐름 카드 (결과 · 운세 탭) ---------- */
+  function timelineTodayCard(tl) {
+    var day = tl.today.day;
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>오늘의 일진</h2><span class="hint">' + esc(day.date) + ' · ' + esc(day.hanja + ' ' + day.ko) + '</span></div>';
+    html += '<p style="font-size:.9rem;color:var(--text-dim)">' + esc(tl.today.line) + '</p>';
+    html += '<div class="chip-row" style="margin:8px 0">' +
+      '<span class="chip">천간 ' + esc(day.stemGod) + '</span><span class="chip">지지 ' + esc(day.branchGod) + '</span>' +
+      '<span class="chip">용신·기신 ' + esc(day.fit.verdict) + '</span></div>';
+    html += '<div class="today-do">';
+    html += '<div class="box good"><b>하면 좋은 일</b><ul>' + day.do.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="box bad"><b>피하면 좋은 일</b><ul>' + day.avoid.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="box check"><b>점검</b><ul>' + (day.checks.length ? day.checks : ['특이 점검 없음']).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    html += '</div>';
+    html += '<p class="notice" style="margin-top:10px">' + esc(tl.today.note) + '</p>';
+    html += '</div>';
+    return html;
+  }
+
+  function timelineDaeunCard(tl) {
+    var cur = tl.daeun.current;
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>평생 대운 타임라인</h2><span class="hint">현재 대운 자동 표시 · 카드를 누르면 상세</span></div>';
+    html += '<p class="notice" style="margin-top:0">' + esc(tl.daeun.note) + ' · ' + esc(tl.basis.daeunRule) + '</p>';
+    html += '<div class="tl-track">';
+    tl.daeun.items.forEach(function (it, i) {
+      html += '<button type="button" class="tl-item' + (it.current ? ' current' : '') + '" data-kind="daeun" data-idx="' + i + '">' +
+        '<span class="tl-age">' + it.ageRange + '</span>' +
+        '<span class="tl-gz">' + esc(it.hanja) + '<small>' + esc(it.ko) + '</small></span>' +
+        '<span class="tl-god">' + esc(it.stemGod) + ' · ' + esc(it.branchGod) + '</span>' +
+        '<span class="tl-flag fit-' + fitClass(it.fit.verdict) + '">' + esc(it.fit.verdict) + '</span>' +
+        '</button>';
+    });
+    html += '</div>';
+    html += '<div class="tl-detail" id="tlDaeunDetail"></div>';
+    html += '<p class="notice">용신·기신 부합도는 억부·조후·통관 후보를 오행 단위로 대조한 결과입니다. 학파에 따라 달라질 수 있습니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  function timelineSeunCard(tl) {
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>올해 · 향후 10년 세운</h2><span class="hint">' + tl.seun.startYear + '~' + tl.seun.endYear + '년 · 카드를 누르면 상세</span></div>';
+    html += '<div class="tl-track">';
+    tl.seun.items.forEach(function (it, i) {
+      html += '<button type="button" class="tl-item' + (it.current ? ' current' : '') + '" data-kind="seun" data-idx="' + i + '">' +
+        '<span class="tl-age">' + it.year + '년 · ' + it.age + '세</span>' +
+        '<span class="tl-gz">' + esc(it.hanja) + '<small>' + esc(it.ko) + '</small></span>' +
+        '<span class="tl-god">' + esc(it.stemGod) + ' · ' + esc(it.branchGod) + '</span>' +
+        '<span class="tl-flag fit-' + fitClass(it.fit.verdict) + '">' + esc(it.fit.verdict) + '</span>' +
+        '</button>';
+    });
+    html += '</div>';
+    html += '<div class="tl-detail" id="tlSeunDetail"></div>';
+    html += '<p class="notice">' + esc(tl.seun.note) + '</p>';
+    html += '</div>';
+    return html;
+  }
+
+  function timelineWolunCard(tl) {
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h2>월별 운세 (12개월)</h2><span class="hint">기준 연도 ' + tl.refYear + ' · 카드를 누르면 상세</span></div>';
+    html += '<div class="tl-track">';
+    tl.wolun.forEach(function (it, i) {
+      html += '<button type="button" class="tl-item" data-kind="wolun" data-idx="' + i + '">' +
+        '<span class="tl-age">' + esc(it.name) + '</span>' +
+        '<span class="tl-gz">' + esc(it.hanjaGanzi) + '<small>' + esc(it.ko) + '</small></span>' +
+        '<span class="tl-god">' + esc(it.stemGod) + ' · ' + esc(it.branchGod) + '</span>' +
+        '<span class="tl-flag fit-' + fitClass(it.fit.verdict) + '">' + esc(it.fit.verdict) + '</span>' +
+        '</button>';
+    });
+    html += '</div>';
+    html += '<div class="tl-detail" id="tlWolunDetail"></div>';
+    html += '<p class="notice">월운은 12절 절입 시각에 바뀝니다. 표시 시각은 한국 표준시입니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  function daeunDetailHTML(it, r) {
+    var html = '<h4>' + it.order + '번째 대운 · ' + esc(it.ko) + ' <small>(' + esc(it.hanja) + ')</small>' + (it.current ? ' <span class="badge">현재</span>' : '') + '</h4>';
+    html += '<div class="tl-sub">' + it.ageRange + ' · ' + it.startYear + '~' + (it.endYear - 1) + '년 · 천간 ' + esc(it.stemGod) + ' · 지지 ' + esc(it.branchGod) + '</div>';
+    html += '<div class="chip-row"><span class="chip">핵심 테마 ' + esc(it.theme.title) + '</span>' +
+      '<span class="chip">용신·기신 ' + esc(it.fit.verdict) + '</span>' +
+      '<span class="chip">원국 관계 ' + (it.relations.counts && Object.keys(it.relations.counts).length ? esc(it.relations.summary) : '없음') + '</span></div>';
+    html += '<div class="tl-sec"><b>핵심 테마</b><p style="margin:0;font-size:.86rem;color:var(--text-dim)">' + esc(it.theme.text) + '</p></div>';
+    html += '<div class="tl-sec"><b>용신·기신 부합 근거</b><p style="margin:0 0 4px;font-size:.84rem;color:var(--text-dim)">' + esc(it.fit.line) + '</p>' +
+      '<ul class="tl-list">' + it.fit.parts.map(function (p) { return '<li>' + esc(p.text) + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="tl-sec"><b>원국과의 관계</b><div class="tl-rel-list">' + relPills(it.relations) + '</div></div>';
+    html += '<div class="tl-sec"><b>이 시기의 자기 점검 주제</b><ul class="tl-list">' + it.checks.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="tl-sec"><b>포함된 해</b><div class="tl-years">' + it.years.map(function (y) {
+      return '<span class="y' + (y.current ? ' current' : '') + '">' + y.year + ' ' + esc(y.ko) + '</span>';
+    }).join('') + '</div></div>';
+    html += '<p class="notice" style="margin-top:8px">' + esc(it.fit.note) + '</p>';
+    return html;
+  }
+
+  function seunDetailHTML(it) {
+    var html = '<h4>' + it.year + '년 · ' + esc(it.ko) + ' <small>(' + esc(it.hanja) + ')</small>' + (it.current ? ' <span class="badge">올해</span>' : '') + '</h4>';
+    html += '<div class="tl-sub">' + it.age + '세 · 천간 ' + esc(it.stemGod) + ' · 지지 ' + esc(it.branchGod) + ' · 용신·기신 ' + esc(it.fit.verdict) + '</div>';
+    html += '<div class="tl-sec"><b>십성 흐름</b><p style="margin:0;font-size:.86rem;color:var(--text-dim)">' + esc(it.flow.text) + '</p></div>';
+    html += '<div class="tl-sec"><b>원국과의 관계</b><div class="tl-rel-list">' + relPills(it.relations) + '</div></div>';
+    if (it.daeun) {
+      html += '<div class="tl-sec"><b>현재 대운과의 관계</b><p style="margin:0;font-size:.84rem;color:var(--text-dim)">' +
+        it.daeun.order + '번째 대운 ' + esc(it.daeun.ko) + (it.daeun.summary ? ' — ' + esc(it.daeun.summary) : ' — 뚜렷한 합·충 없음') + '</p></div>';
+    }
+    html += '<div class="tl-sec"><b>주의 · 활용 포인트</b><ul class="tl-list">' +
+      it.cautions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') +
+      it.do.map(function (c) { return '<li>활용: ' + esc(c) + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="tl-sec"><b>용신·기신 근거</b><ul class="tl-list">' + it.fit.parts.map(function (p) { return '<li>' + esc(p.text) + '</li>'; }).join('') + '</ul></div>';
+    return html;
+  }
+
+  function wolunDetailHTML(it) {
+    var html = '<h4>' + esc(it.name) + ' 월 · ' + esc(it.ko) + ' <small>(' + esc(it.hanjaGanzi) + ')</small></h4>';
+    html += '<div class="tl-sub">절입 ' + esc(it.start) + ' · 천간 ' + esc(it.stemGod) + ' · 지지 ' + esc(it.branchGod) + ' · 용신·기신 ' + esc(it.fit.verdict) + '</div>';
+    html += '<div class="tl-sec"><b>십성 흐름</b><p style="margin:0;font-size:.86rem;color:var(--text-dim)">' + esc(it.flow.text) + '</p></div>';
+    html += '<div class="tl-sec"><b>원국과의 관계</b><div class="tl-rel-list">' + relPills(it.relations) + '</div></div>';
+    html += '<div class="tl-sec"><b>행동 가이드</b><ul class="tl-list">' +
+      it.do.map(function (c) { return '<li>하면 좋은 일: ' + esc(c) + '</li>'; }).join('') +
+      it.avoid.map(function (c) { return '<li>피하면 좋은 일: ' + esc(c) + '</li>'; }).join('') +
+      it.checks.map(function (c) { return '<li>점검: ' + esc(c) + '</li>'; }).join('') + '</ul></div>';
+    return html;
+  }
+
+  function bindTimeline(tl) {
+    if (!tl) return;
+    var day = tl.today.day;
+    var dIdx = 0;
+    tl.daeun.items.forEach(function (it, i) { if (it.current) dIdx = i; });
+    var detail = $('#tlDaeunDetail');
+    if (detail) detail.innerHTML = daeunDetailHTML(tl.daeun.items[dIdx], null);
+    $$('.tl-item[data-kind="daeun"]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = parseInt(b.getAttribute('data-idx'), 10);
+        if (detail) detail.innerHTML = daeunDetailHTML(tl.daeun.items[i], null);
+        $$('.tl-item[data-kind="daeun"]').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+      });
+    });
+    if (tl.daeun.items[dIdx]) {
+      var curBtn = document.querySelector('.tl-item[data-kind="daeun"][data-idx="' + dIdx + '"]');
+      if (curBtn) curBtn.classList.add('active');
+    }
+
+    var sDetail = $('#tlSeunDetail');
+    if (sDetail) sDetail.innerHTML = seunDetailHTML(tl.seun.items[0]);
+    $$('.tl-item[data-kind="seun"]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = parseInt(b.getAttribute('data-idx'), 10);
+        if (sDetail) sDetail.innerHTML = seunDetailHTML(tl.seun.items[i]);
+        $$('.tl-item[data-kind="seun"]').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+      });
+    });
+    if (tl.seun.items[0]) {
+      var sBtn = document.querySelector('.tl-item[data-kind="seun"][data-idx="0"]');
+      if (sBtn) sBtn.classList.add('active');
+    }
+
+    var wDetail = $('#tlWolunDetail');
+    var wIdx = -1;
+    tl.wolun.forEach(function (w, i) {
+      if (wIdx >= 0) return;
+      if (w.start && w.start <= (day.date.slice(0, 10) + ' 23:59')) wIdx = i;
+    });
+    if (wIdx < 0) wIdx = 0;
+    if (wDetail && tl.wolun[wIdx]) wDetail.innerHTML = wolunDetailHTML(tl.wolun[wIdx]);
+    $$('.tl-item[data-kind="wolun"]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var i = parseInt(b.getAttribute('data-idx'), 10);
+        if (wDetail && tl.wolun[i]) wDetail.innerHTML = wolunDetailHTML(tl.wolun[i]);
+        $$('.tl-item[data-kind="wolun"]').forEach(function (x) { x.classList.remove('active'); });
+        b.classList.add('active');
+      });
+    });
+    if (tl.wolun[wIdx]) {
+      var wBtn = document.querySelector('.tl-item[data-kind="wolun"][data-idx="' + wIdx + '"]');
+      if (wBtn) wBtn.classList.add('active');
+    }
+  }
+
+  /* ---------- 오늘의 운세 ---------- */
+  function ensureTimeline(result, analysis, date) {
+    if (!TL) return null;
+    try { return TL.build(result, analysis, { date: date || todayParts() }); } catch (e) { return null; }
+  }
+
+  function todayContextHTML(tl) {
+    var html = '<div class="today-grid">';
+    var d = tl.daeun.current;
+    html += '<div class="today-ctx"><div class="tc-k">현재 대운</div>' +
+      (d ? '<div class="tc-v">' + esc(d.ko) + ' <small>' + esc(d.ageRange) + '</small></div>' +
+        '<div class="tc-s">' + esc(d.theme.title) + ' · ' + esc(d.stemGod) + '·' + esc(d.branchGod) + '</div>' +
+        '<div class="tc-fit">용신·기신 ' + esc(d.fit.verdict) + ' · ' + esc(d.fit.line) + '</div>'
+        : '<div class="tc-v">첫 대운 전</div><div class="tc-s">대운이 시작되기 전이라 세운만으로 봅니다.</div>') +
+      '</div>';
+    var y = tl.today.year;
+    html += '<div class="today-ctx"><div class="tc-k">올해 세운</div>' +
+      (y ? '<div class="tc-v">' + y.year + '년 ' + esc(y.ko) + '</div>' +
+        '<div class="tc-s">' + esc(y.stemGod) + ' · ' + esc(y.branchGod) + ' — ' + esc(y.flow) + '</div>' +
+        '<div class="tc-fit">용신·기신 ' + esc(y.fit) + '</div>'
+        : '<div class="tc-v">계산 없음</div>') + '</div>';
+    var m = tl.today.month;
+    html += '<div class="today-ctx"><div class="tc-k">이번 달 월운</div>' +
+      (m ? '<div class="tc-v">' + esc(m.name) + ' · ' + esc(m.ko) + '</div>' +
+        '<div class="tc-s">' + esc(m.stemGod) + ' · ' + esc(m.branchGod) + ' · 절입 ' + esc(m.start) + '</div>'
+        : '<div class="tc-v">월운 범위 밖</div><div class="tc-s">기준 연도의 12개월 월운 범위를 벗어난 날짜입니다.</div>') + '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  function weekStripHTML(week) {
+    var html = '<div class="week-strip">';
+    week.forEach(function (d) {
+      var tag = d.relations.chung.length ? '충' : (d.relations.hap.length ? '합' : (d.relations.hyeong.length ? '형' : ''));
+      var cls = d.relations.chung.length ? 'chung' : (d.relations.hap.length ? 'hap' : '');
+      html += '<div class="wd' + (d.current ? ' current' : '') + '">' +
+        '<span>' + d.date.slice(5) + '</span><b>' + esc(d.ko) + '</b>' +
+        '<span class="wtag ' + cls + '">' + esc(d.stemGod) + (tag ? ' · ' + tag : '') + '</span></div>';
+    });
+    html += '</div>';
+    return html;
+  }
+
+  function renderTodayBody(result, analysis, date) {
+    if (!result) return;
+    var todayViewDate = date || todayParts();
+    var tl = ensureTimeline(result, analysis, todayViewDate);
+    if (!tl) {
+      $('#todayBody').innerHTML = '<div class="card"><div class="inline-error show">오늘의 운세를 계산하지 못했습니다.</div></div>';
+      return;
+    }
+    lastTimeline = tl;
+    var persona = settings.persona === 'auto' ? CH.resolve('auto', result.input.gender) : settings.persona;
+    var meta = CH.meta(persona);
+    var t = tl.today;
+    var html = '';
+    html += '<div class="brief-card today-brief" data-persona="' + persona + '" data-pose="advice">' +
+      '<div class="brief-portrait"><img src="' + CH.src(persona, 'advice') + '" alt="' + esc(meta.alt) + ' · 오늘의 운세" width="600" height="900"></div>' +
+      '<div class="brief-bubble" role="note"><div class="brief-who"><b>' + esc(meta.name) + '</b><span>오늘의 운세</span></div>' +
+      '<p class="brief-line">' + esc(t.line) + '</p>' +
+      '<div class="brief-sign"><span class="seal-mini" aria-hidden="true">命</span><span>' + esc(meta.signature) + '</span></div></div></div>';
+
+    html += '<div class="card">';
+    html += '<div class="card-title"><h2>' + esc(t.date) + ' · ' + esc(t.day.hanja + ' ' + t.day.ko) + '</h2>' +
+      '<span class="hint">천간 ' + esc(t.day.stemGod) + ' · 지지 ' + esc(t.day.branchGod) + '</span></div>';
+    html += '<div class="today-date-row"><label for="todayDate">다른 날짜 보기</label>' +
+      '<input type="date" id="todayDate" min="1900-01-01" max="2050-12-31" value="' +
+      todayViewDate.year + '-' + pad2(todayViewDate.month) + '-' + pad2(todayViewDate.day) + '">' +
+      '<button class="btn ghost small" id="todayDateBtn" type="button">그날의 운세</button></div>';
+    html += '<div class="chip-row" style="margin-bottom:6px">' + chartChipsHTML(result) + '</div>';
+    html += '<div class="tl-rel-list" style="margin-bottom:10px">' + relPills(t.day.relations) + '</div>';
+    html += '<p class="notice" style="margin-top:0">' + esc(t.day.theme.title) + ' — ' + esc(t.day.theme.text) + '</p>';
+    html += todayContextHTML(tl);
+    html += '<div class="today-do">';
+    html += '<div class="box good"><b>하면 좋은 일</b><ul>' + t.day.do.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="box bad"><b>피하면 좋은 일</b><ul>' + t.day.avoid.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="box check"><b>점검</b><ul>' + (t.checklist.length ? t.checklist : ['특이 점검 없음']).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    html += '</div>';
+    html += '<div class="sep-title">앞으로 7일</div>' + weekStripHTML(t.week);
+    html += '<p class="notice" style="margin-top:10px">' + esc(t.note) + '</p>';
+    html += '<div class="today-actions">' +
+      '<button class="btn primary small" id="todayOpenFull" type="button">이 사주 전체 분석 · 인생 흐름 보기</button>' +
+      '<button class="btn ghost small" id="todayChange" type="button">다른 생년월일로 보기</button></div>';
+    html += '</div>';
+    html += '<div class="card"><p class="notice" style="margin:0">사주명리학은 과학적으로 검증된 미래 예측 수단이 아닙니다. 오늘의 운세는 원국과 그날 간지의 관계를 규칙으로 풀어 쓴 참고 자료이며, 특정 사건을 예고하지 않습니다.</p></div>';
+    $('#todayBody').innerHTML = html;
+
+    var open = $('#todayOpenFull');
+    if (open) open.addEventListener('click', function () {
+      lastResult = result;
+      lastAnalysis = analysis;
+      lastTimeline = tl;
+      renderResult(result);
+      setView('result');
+      activatePanel('fortune');
+    });
+    var dateBtn = $('#todayDateBtn');
+    if (dateBtn) dateBtn.addEventListener('click', function () {
+      var raw = $('#todayDate').value;
+      var parts = (raw || '').split('-').map(function (x) { return parseInt(x, 10); });
+      if (parts.length !== 3 || !parts[0] || isNaN(parts[0])) { toast('날짜를 선택해 주세요.'); return; }
+      var picked = { year: parts[0], month: parts[1], day: parts[2] };
+      if (picked.year < 1900 || picked.year > 2050) { toast('1900~2050년 사이만 지원합니다.'); return; }
+      renderTodayBody(result, analysis, picked);
+    });
+    var change = $('#todayChange');
+    if (change) change.addEventListener('click', function () {
+      $('#todayFormWrap').hidden = false;
+      $('#todayHaveResult').hidden = true;
+      $('#todayExampleNote').hidden = false;
+      $('#todayBody').innerHTML = '';
+      var y = $('#todayQuickForm');
+      if (y) y.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  }
+
+  function openTodayView() {
+    var have = !!lastResult;
+    var haveBox = $('#todayHaveResult');
+    var formWrap = $('#todayFormWrap');
+    if (haveBox) haveBox.hidden = !have;
+    if (formWrap) formWrap.hidden = have;
+    if (have) {
+      var chips = $('#todayChartChips');
+      if (chips) chips.innerHTML = chartChipsHTML(lastResult);
+      if (!lastAnalysis) {
+        try { lastAnalysis = SA.analyze(lastResult); } catch (e) { lastAnalysis = null; }
+      }
+      if (lastAnalysis) renderTodayBody(lastResult, lastAnalysis);
+    } else if (todayResult && todayAnalysis) {
+      if (haveBox) haveBox.hidden = true;
+      if (formWrap) formWrap.hidden = true;
+      renderTodayBody(todayResult, todayAnalysis);
+    } else {
+      $('#todayBody').innerHTML = '';
+    }
+  }
+
+  function bindTodayView() {
+    setupPersonForm('todayQuickForm', 'tq', { year: 1992, month: 4, day: 5, hour: 12, minute: 0 });
+    var useBtn = $('#todayUseResult');
+    if (useBtn) useBtn.addEventListener('click', function () {
+      if (!lastResult) return;
+      renderTodayBody(lastResult, lastAnalysis || SA.analyze(lastResult));
+      $('#todayFormWrap').hidden = true;
+    });
+    var otherBtn = $('#todayOtherBtn');
+    if (otherBtn) otherBtn.addEventListener('click', function () {
+      $('#todayHaveResult').hidden = true;
+      $('#todayFormWrap').hidden = false;
+      $('#todayExampleNote').hidden = false;
+      $('#todayBody').innerHTML = '';
+    });
+    var submit = $('#todaySubmit');
+    if (submit) submit.addEventListener('click', function () {
+      var got = computePersonForm('tq', '#todayError');
+      if (!got || !got.analysis) {
+        if (!got) return;
+        setInlineError('#todayError', ['구조 분석을 계산하지 못했습니다.']);
+        return;
+      }
+      todayResult = got.result;
+      todayAnalysis = got.analysis;
+      $('#todayFormWrap').hidden = true;
+      $('#todayExampleNote').hidden = true;
+      $('#todayHaveResult').hidden = true;
+      renderTodayBody(got.result, got.analysis);
+      var body = $('#todayBody');
+      if (body) body.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  /* ---------- 블라인드 검증 ---------- */
+  function renderIsolationBox() {
+    var box = $('#isolationBox');
+    if (!box || !BL) return;
+    var a = BL.auditIsolation();
+    var items = [
+      { ok: a.aArity === 1, k: 'A 함수 인자', v: a.aArity + '개 (원국만)' },
+      { ok: a.bArity === 1, k: 'B 함수 인자', v: a.bArity + '개 (성향만)' },
+      { ok: !a.aMentionsSelfReport, k: 'A → 성향 참조', v: a.aMentionsSelfReport ? '참조 발견' : '없음' },
+      { ok: !a.bMentionsNatal, k: 'B → 원국 참조', v: a.bMentionsNatal ? '참조 발견' : '없음' },
+      { ok: !!a.frozenResult, k: 'A 결과 봉인', v: a.frozenResult ? '동결됨' : '동결 안 됨' }
+    ];
+    box.innerHTML = items.map(function (it) {
+      return '<div class="ix' + (it.ok ? '' : ' bad') + '"><b>' + esc(it.v) + '</b>' + esc(it.k) + '</div>';
+    }).join('');
+  }
+
+  function renderBlindQuestions() {
+    var host = $('#blindQuestions');
+    if (!host || !BL) return;
+    host.innerHTML = BL.DIMENSIONS.map(function (d) {
+      return '<div class="q-block" data-dim="' + d.key + '"><div class="q-title">' + esc(d.question) + '</div>' +
+        '<div class="q-opts">' + d.options.map(function (o) {
+          return '<label><input type="radio" name="bl_' + d.key + '" value="' + o.key + '"><span>' + esc(o.label) + '</span></label>';
+        }).join('') + '</div></div>';
+    }).join('');
+  }
+
+  function blindSteps() {
+    var s = blindSession.status();
+    var steps = $('#blindSteps');
+    if (!steps) return;
+    var stage = s.ready ? 'C' : (s.hasB ? 'C' : (s.hasA ? 'B' : 'A'));
+    $$('li', steps).forEach(function (li) {
+      var k = li.getAttribute('data-step');
+      li.classList.toggle('done', (k === 'A' && s.hasA) || (k === 'B' && s.hasB) || (k === 'C' && blindComparison));
+      li.classList.toggle('active', k === stage && !(k === 'A' && s.hasA));
+    });
+    if ($('#badgeA')) { $('#badgeA').textContent = s.hasA ? 'A 봉인 완료' : '대기'; $('#badgeA').className = 'badge ' + (s.hasA ? 'done' : ''); }
+    if ($('#badgeB')) { $('#badgeB').textContent = s.hasB ? 'B 봉인 완료' : '대기'; $('#badgeB').className = 'badge ' + (s.hasB ? 'done' : ''); }
+  }
+
+  function initBlindView() {
+    if (!blindSession) blindSession = BL.createSession();
+    renderIsolationBox();
+    if (!blindQuestionsReady) { renderBlindQuestions(); blindQuestionsReady = true; }
+    var have = !!lastResult && !blindPure;
+    if ($('#blindAHave')) $('#blindAHave').hidden = !have;
+    if ($('#blindAFormWrap')) $('#blindAFormWrap').hidden = have || !!blindPure;
+    if (have) {
+      var chips = $('#blindAChips');
+      if (chips) chips.innerHTML = chartChipsHTML(lastResult);
+    }
+    blindSteps();
+    renderBlindReady();
+  }
+
+  function renderBlindReady() {
+    var s = blindSession.status();
+    var box = $('#blindCompare');
+    if (!box) return;
+    if (!s.ready) {
+      box.innerHTML = '';
+      return;
+    }
+    if (!blindComparison) {
+      box.innerHTML = '<div class="card"><div class="card-title"><h3>C. 비교 검증</h3><span class="badge done">준비됨</span></div>' +
+        '<p class="notice" style="margin-top:0">A와 B가 각각 봉인되었습니다. 이제 두 결과만 맞춰 비교합니다. 비교는 미래 예측이 아니라 검증 가능한 행동 가설을 남기는 단계입니다.</p>' +
+        '<button class="btn primary" id="blindRunCompare" type="button">C. 비교 검증 실행</button></div>';
+      var btn = $('#blindRunCompare');
+      if (btn) btn.addEventListener('click', function () {
+        try {
+          blindComparison = blindSession.compare();
+        } catch (e) {
+          toast('비교하지 못했습니다: ' + (e && e.message ? e.message : e));
+          return;
+        }
+        renderBlindCompare(blindComparison);
+        blindSteps();
+      });
+    }
+  }
+
+  function dimCardHTML(d, mode) {
+    var html = '<article class="dim-card">';
+    html += '<h4>' + esc(d.label) + (mode === 'A' ? ' <span class="grade ' + (d.strength === '높음' ? 'high' : d.strength === '보통' ? 'mid' : 'low') + '">근거 ' + esc(d.strength) + '</span>' : '') + '</h4>';
+    html += '<div class="dim-value">' + esc(mode === 'A' ? d.primaryLabel : d.valueLabel) + '</div>';
+    if (mode === 'A') {
+      html += '<div class="dim-meta">대안: ' + (d.alternatives.length ? d.alternatives.map(function (a) { return esc(a.label); }).join(' / ') : '없음') + '</div>';
+      html += '<div class="dim-row"><b>근거</b> ' + esc(d.evidence) + '</div>';
+      html += '<div class="dim-row"><b>전통</b> ' + esc(d.traditional) + '</div>';
+      html += '<div class="dim-row"><b>행동 가설</b> ' + esc(d.modern) + '</div>';
+      html += '<div class="dim-row"><b>반대</b> ' + esc(d.counter) + '</div>';
+      if (d.generic) html += '<div class="dim-note">바넘 위험: 구조적 근거가 약해 누구에게나 해당할 수 있는 설명으로 표시했습니다. 비교에서 판단 보류로 셉니다.</div>';
+    } else {
+      html += '<div class="dim-meta">' + esc(d.question) + '</div>';
+      if (!d.answered) html += '<div class="dim-note">응답하지 않았습니다. 비교에서 확인 불가로 셉니다.</div>';
+    }
+    html += '</article>';
+    return html;
+  }
+
+  function blindPureHTML(pure) {
+    var html = '<div class="card"><div class="card-title"><h3>A. 순수 사주 분석 결과</h3><span class="badge done">봉인 ' + esc(shortHash(pure)) + '</span></div>';
+    html += '<div class="chip-row" style="margin-bottom:10px"><span class="chip">' + esc(pure.facts.day) + '</span>' +
+      '<span class="chip">' + esc(pure.facts.strength) + '</span><span class="chip">' + esc(pure.facts.gyeok) + '</span>' +
+      '<span class="chip">' + (pure.facts.threePillar ? '삼주' : '사주') + '</span></div>';
+    html += '<div class="dim-grid">' + pure.dimensions.map(function (d) { return dimCardHTML(d, 'A'); }).join('') + '</div>';
+    html += '<details class="basis" style="margin-top:12px"><summary>A 분석의 한계 보기</summary><div class="basis-body"><ul class="plain dim">' +
+      pure.limits.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div></details>';
+    html += '<p class="notice">' + esc(pure.disclaimer) + '</p></div>';
+    return html;
+  }
+
+  function blindActualHTML(actual) {
+    var html = '<div class="card"><div class="card-title"><h3>B. 실제 성향 분석 결과</h3><span class="badge done">봉인 ' + esc(shortHash(actual)) + '</span></div>';
+    html += '<div class="dim-grid">' + actual.dimensions.map(function (d) { return dimCardHTML(d, 'B'); }).join('') + '</div>';
+    if (actual.memo.length) {
+      html += '<div class="tl-sec" style="margin-top:12px"><b>메모 분석</b><p style="margin:0;font-size:.84rem;color:var(--text-dim)">' +
+        esc(actual.memo.note) + '</p>' +
+        (actual.memo.genericPhrases.length ? '<p class="notice">일반적 표현: ' + esc(actual.memo.genericPhrases.join(', ')) + '</p>' : '') +
+        (actual.memo.concreteSignals.length ? '<p class="notice">구체적 신호: ' + esc(actual.memo.concreteSignals.join(', ')) + '</p>' : '') + '</div>';
+    }
+    if (actual.hypotheses.length) {
+      html += '<div class="tl-sec"><b>여기서 나온 행동 가설</b><ul class="tl-list">' +
+        actual.hypotheses.map(function (h) { return '<li>' + esc(h.label) + ' — ' + esc(h.text) + '</li>'; }).join('') + '</ul></div>';
+    }
+    html += '<p class="notice">' + esc(actual.limits[1]) + '</p></div>';
+    return html;
+  }
+
+  function statusClass(s) {
+    return { '일치': 'match', '부분 일치': 'partial', '불일치': 'differ', '판단 보류': 'hold', '확인 불가': 'unknown' }[s] || 'unknown';
+  }
+
+  function renderBlindCompare(cmp) {
+    var box = $('#blindCompare');
+    if (!box) return;
+    var html = '<div class="card">';
+    html += '<div class="card-title"><h3>C. 비교 검증 분석</h3><span class="badge done">A·B 독립 결과만 비교</span></div>';
+    html += '<div class="cmp-summary">' +
+      '<div class="cs match">일치<b>' + cmp.counts['일치'] + '</b></div>' +
+      '<div class="cs">부분 일치<b>' + cmp.counts['부분 일치'] + '</b></div>' +
+      '<div class="cs differ">불일치<b>' + cmp.counts['불일치'] + '</b></div>' +
+      '<div class="cs">판단 보류<b>' + cmp.counts['판단 보류'] + '</b></div>' +
+      '<div class="cs">확인 불가<b>' + cmp.counts['확인 불가'] + '</b></div></div>';
+    html += '<p class="notice" style="margin-top:0">' + esc(cmp.summary) + '</p>';
+    html += '<div class="table-wrap"><table class="data fit"><thead><tr><th>축</th><th>A 가설</th><th>B 자기 보고</th><th>판정</th></tr></thead><tbody>';
+    cmp.items.forEach(function (it) {
+      html += '<tr><td>' + esc(it.label) + '</td><td>' + esc(it.pure.label) + '<br><small style="color:var(--muted)">근거 ' + esc(it.pure.strength) + (it.pure.generic ? ' · 바넘 위험' : '') + '</small></td>' +
+        '<td>' + esc(it.actual.label) + '</td><td><span class="status-badge ' + statusClass(it.status) + '">' + esc(it.status) + '</span>' +
+        '<br><small style="color:var(--muted)">' + esc(it.note) + '</small></td></tr>';
+    });
+    html += '</tbody></table></div>';
+    if (cmp.common.length) {
+      html += '<div class="tl-sec"><b>공통점</b><ul class="tl-list">' + cmp.common.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }
+    if (cmp.differences.length) {
+      html += '<div class="tl-sec"><b>차이점 · 일치하지 않는 해석</b><ul class="tl-list">' + cmp.differences.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }
+    if (cmp.barnumWarnings.length) {
+      html += '<div class="callout"><div class="callout-title">지나치게 일반적인 설명(바넘 효과) 경고</div><ul class="plain">' +
+        cmp.barnumWarnings.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    }
+    html += '<div class="callout"><div class="callout-title">확증 편향 가능성</div><ul class="plain">' +
+      cmp.confirmationBias.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    if (cmp.hypotheses.length) {
+      html += '<div class="tl-sec"><b>실제로 검증할 수 있는 행동 가설</b><ul class="tl-list">' +
+        cmp.hypotheses.map(function (h) { return '<li><b>' + esc(h.from) + '</b> — ' + esc(h.text) + ' <span class="dim">(' + esc(h.period) + ')</span></li>'; }).join('') + '</ul></div>';
+    }
+    html += '<details class="basis"><summary>비교의 한계와 면책</summary><div class="basis-body"><ul class="plain dim">' +
+      cmp.limits.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul><p class="notice">' + esc(cmp.disclaimer) + '</p></div></details>';
+    html += '<div class="hero-actions" style="margin-top:12px"><button class="btn ghost small" id="blindReset" type="button">처음부터 다시</button></div>';
+    html += '</div>';
+    box.innerHTML = html;
+    var reset = $('#blindReset');
+    if (reset) reset.addEventListener('click', function () {
+      blindSession.reset();
+      blindPure = null; blindActual = null; blindComparison = null;
+      $('#blindBody').innerHTML = '';
+      $('#blindSealedA').innerHTML = '';
+      $('#blindCompare').innerHTML = '';
+      $('#blindAHave').hidden = !lastResult;
+      $('#blindAFormWrap').hidden = !!lastResult;
+      blindSteps();
+      toast('블라인드 검증을 초기화했습니다.');
+    });
+  }
+
+  function bindBlindView() {
+    setupPersonForm('blindQuickForm', 'bq', { year: 1992, month: 4, day: 5, hour: 12, minute: 0 });
+    renderBlindQuestions();
+    renderIsolationBox();
+
+    var useBtn = $('#blindUseResult');
+    if (useBtn) useBtn.addEventListener('click', function () {
+      if (!lastResult) return;
+      runBlindA(lastResult, lastAnalysis || SA.analyze(lastResult));
+    });
+    var submitA = $('#blindSubmitA');
+    if (submitA) submitA.addEventListener('click', function () {
+      var got = computePersonForm('bq', '#blindAError');
+      if (!got || !got.analysis) {
+        if (!got) return;
+        setInlineError('#blindAError', ['구조 분석을 계산하지 못했습니다.']);
+        return;
+      }
+      runBlindA(got.result, got.analysis);
+    });
+    var submitB = $('#blindSubmitB');
+    if (submitB) submitB.addEventListener('click', function () {
+      if (!blindSession) blindSession = BL.createSession();
+      var answers = {};
+      BL.DIMENSIONS.forEach(function (d) {
+        var v = radioValue('bl_' + d.key);
+        if (v) answers[d.key] = v;
+      });
+      if (!Object.keys(answers).length) {
+        setInlineError('#blindBError', ['성향 문항에 하나 이상 답해 주세요.']);
+        return;
+      }
+      setInlineError('#blindBError', []);
+      try {
+        blindActual = blindSession.analyzeB({ answers: answers, memo: $('#blindMemo').value || '' });
+      } catch (e) {
+        setInlineError('#blindBError', ['성향 분석에 실패했습니다: ' + (e && e.message ? e.message : e)]);
+        return;
+      }
+      blindComparison = null;
+      var body = $('#blindBody');
+      body.innerHTML = (blindPure ? '' : '') + blindActualHTML(blindActual);
+      $('#badgeB').textContent = 'B 봉인 완료';
+      $('#badgeB').className = 'badge done';
+      if ($('#blindSubmitB')) $('#blindSubmitB').textContent = 'B 다시 분석하기';
+      blindSteps();
+      renderBlindReady();
+      toast('B 성향을 봉인했습니다. 이제 C 비교 검증을 실행할 수 있습니다.');
+    });
+  }
+
+  function runBlindA(result, analysis) {
+    if (!blindSession) blindSession = BL.createSession();
+    if (!analysis) {
+      setInlineError('#blindAError', ['구조 분석이 없어 A를 실행할 수 없습니다.']);
+      return;
+    }
+    var natal;
+    try { natal = BL.extractNatal(result, analysis); } catch (e) {
+      setInlineError('#blindAError', ['원국 화이트리스트를 만들지 못했습니다: ' + (e && e.message ? e.message : e)]);
+      return;
+    }
+    try { blindPure = blindSession.analyzeA(natal); } catch (e) {
+      setInlineError('#blindAError', ['A 분석에 실패했습니다: ' + (e && e.message ? e.message : e)]);
+      return;
+    }
+    setInlineError('#blindAError', []);
+    blindComparison = null;
+    $('#blindAFormWrap').hidden = true;
+    $('#blindAHave').hidden = true;
+    $('#blindSealedA').innerHTML = '<div class="chip-row">' +
+      '<span class="chip">A 봉인 완료 ' + esc(shortHash(blindPure)) + '</span>' +
+      '<span class="chip">인자: 원국 화이트리스트 1개</span>' +
+      '<span class="chip">' + (blindPure.facts.threePillar ? '삼주' : '사주') + '</span></div>' +
+      '<p class="notice" style="margin-bottom:0">A 결과는 동결(freeze)되어 이후 단계에서 수정할 수 없습니다. B를 답하기 전에 A를 읽으면 답변이 끌릴 수 있어 아래에 접어 두었습니다.</p>' +
+      '<details class="basis"><summary>A 결과 펼쳐 보기 (B 답변 후 권장)</summary><div class="basis-body">' + blindPureHTML(blindPure) + '</div></details>';
+    $('#badgeA').textContent = 'A 봉인 완료';
+    $('#badgeA').className = 'badge done';
+    blindSteps();
+    renderBlindReady();
+    toast('A 원국 분석을 봉인했습니다. 이제 B 성향을 입력하세요.');
+  }
+
+  /* ---------- 궁합 ---------- */
+  function initCompatView() {
+    if (!compatReady) {
+      setupPersonForm('compatFormA', 'ca', { year: 1992, month: 4, day: 5, hour: 12, minute: 0, gender: 'male' });
+      setupPersonForm('compatFormB', 'cb', { year: 1995, month: 7, day: 20, hour: 9, minute: 30, gender: 'female' });
+      compatReady = true;
+    }
+  }
+
+  function compatChartHTML(c) {
+    var html = '<div class="compat-chart">';
+    html += '<h4>' + esc(c.label) + (c.name ? ' · ' + esc(c.name) : '') + '</h4>';
+    html += '<div class="cc-meta">' + esc(c.solar) + (c.unknownTime ? ' · 시간 모름' : '') + ' · ' + (c.gender === 'female' ? '여성' : '남성') + '</div>';
+    html += '<div class="cc-pillars">' +
+      '<span>' + esc(c.pillars.year) + '</span><span>' + esc(c.pillars.month) + '</span>' +
+      '<span>' + esc(c.pillars.day) + '</span><span>' + esc(c.pillars.hour || '?') + '</span></div>';
+    html += '<div class="cc-meta">일간 <b>' + esc(c.dayHanja + ' ' + c.dayKo) + '</b> · ' + esc(c.strength) + ' · ' + esc(c.gyeok) + '</div>';
+    html += '<div class="cc-meta">최강 십성 ' + esc(c.topGroup) + ' ' + pct1(c.topGroupRatio) + '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  function compatCardHTML(card) {
+    var html = '<div class="compat-card">';
+    html += '<div class="cc-head"><h4>' + esc(card.title) + '</h4>' + gradeBadge(card.strength) + '</div>';
+    html += '<div class="cc-basis">' + esc(card.basis) + '</div>';
+    html += '<div class="cc-text">' + esc(card.text) + '</div>';
+    if (card.points) {
+      html += '<ul class="cc-points">' + card.points.map(function (p) {
+        return '<li class="p-' + (p.strength === '높음' ? 'high' : p.strength === '보통' ? 'mid' : 'low') + '">' + esc(p.text) + '</li>';
+      }).join('') + '</ul>';
+    }
+    if (card.items) {
+      html += '<ul class="cc-list">' + card.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
+    }
+    if (card.advice) html += '<div class="cc-text" style="margin-top:6px"><b>제안</b> ' + esc(card.advice) + '</div>';
+    if (card.relations && card.relations.length) {
+      html += '<div class="tl-rel-list" style="margin-top:6px">' + card.relations.map(function (r) {
+        return '<span class="tl-rel ' + tlRelClass(r.type) + '">' + esc(r.type + ' ' + r.name) + '</span>';
+      }).join('') + '</div>';
+    }
+    if (card.counter) html += '<div class="cc-counter">반대 해석: ' + esc(card.counter) + '</div>';
+    html += '</div>';
+    return html;
+  }
+
+  function renderCompat(res) {
+    var body = $('#compatBody');
+    if (!body) return;
+    var html = '';
+    html += '<div class="card"><div class="card-title"><h2>두 사람의 원국</h2><span class="hint">각각 만세력·구조 분석으로 계산</span></div>' +
+      '<div class="compat-charts">' + compatChartHTML(res.a) + compatChartHTML(res.b) + '</div>' +
+      (res.samePerson ? '<p class="notice">같은 사람의 출생 정보를 양쪽에 입력했습니다. 자기 자신과의 비교는 원래 용도가 아니므로 참고용으로만 보세요.</p>' : '') +
+      '</div>';
+    html += '<div class="card"><div class="card-title"><h2>관계 비교</h2><span class="hint">일간 · 일지 · 오행 · 십성</span></div>';
+    ['dayStem', 'dayBranch', 'hourBranch', 'elements', 'tenGods', 'personality', 'communication', 'conflict', 'strategy'].forEach(function (k) {
+      if (res.cards[k]) html += compatCardHTML(res.cards[k]);
+    });
+    html += '</div>';
+    if (res.notes.length) {
+      html += '<div class="card"><div class="card-title"><h2>참고</h2></div><ul class="plain">' +
+        res.notes.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul>' +
+        '<p class="notice">' + esc(res.disclaimer) + '</p></div>';
+    }
+    html += '<div class="card"><p class="notice" style="margin:0">' + esc(res.basis.rule) + ' · ' + esc(res.basis.note) + '</p></div>';
+    body.innerHTML = html;
+  }
+
+  function bindCompatView() {
+    initCompatView();
+    var submit = $('#compatSubmit');
+    if (!submit) return;
+    submit.addEventListener('click', function () {
+      var a = readPersonForm('ca');
+      var b = readPersonForm('cb');
+      var res;
+      try {
+        res = CP.analyze(a, b);
+      } catch (e) {
+        setInlineError('#compatError', ['궁합 계산 중 오류가 발생했습니다: ' + (e && e.message ? e.message : e)]);
+        return;
+      }
+      if (!res.ok) {
+        setInlineError('#compatError', res.errors || ['궁합을 계산할 수 없습니다.']);
+        $('#compatBody').innerHTML = '';
+        return;
+      }
+      setInlineError('#compatError', []);
+      renderCompat(res);
+      var body = $('#compatBody');
+      if (body) body.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  /* ================================================================
+   * PHASE 6 (분석 기록 · 저장/공유 · 백업/복원 · 인쇄)
+   * ================================================================ */
+  var ST = global.NOAH.SajuStorage;
+  var EX = global.NOAH.SajuExport;
+  var recordQuery = '';
+  var recordSortMode = 'recent';
+  var lastShare = null;
+  var shareBusy = false;
+
+  function fmtStamp(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) +
+      ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+
+  function personaNameOf(id) { return CH && CH.meta ? CH.meta(id).name : ''; }
+
+  function saveOpts() {
+    return {
+      name: lastResult && lastResult.input ? (lastResult.input.name || '') : '',
+      persona: lastPersona, personaName: personaNameOf(lastPersona), roast: currentRoast
+    };
+  }
+
+  function recordDisplayName(rec) {
+    var n = (rec.name || (rec.input && rec.input.name) || '').trim();
+    return n || '이름 없음';
+  }
+
+  function recordOptionLabel(rec) {
+    return recordDisplayName(rec) + ' · ' + ((rec.display && rec.display.birth) || '') +
+      ((rec.display && rec.display.time) ? ' ' + rec.display.time : '');
+  }
+
+  /* ---------- 저장 ---------- */
+  function saveCurrentResult(silent) {
+    if (!lastResult || !ST) {
+      if (!silent) toast('먼저 사주를 계산해 주세요.');
+      return { ok: false };
+    }
+    var res = ST.add(lastResult, lastAnalysis, lastInterp, saveOpts());
+    if (!res.ok) {
+      if (!silent) toast('저장할 수 없습니다. 브라우저 저장소(용량·시크릿 모드)를 확인해 주세요.');
+      return res;
+    }
+    if (!silent) {
+      toast(res.replaced
+        ? '같은 출생 정보의 기록을 갱신했습니다. (기록 ' + res.count + '건)'
+        : '이 분석을 이 기기에 저장했습니다. (기록 ' + res.count + '건)');
+    }
+    updateSaveState(res.record);
+    return res;
+  }
+
+  function updateSaveState(rec) {
+    var state = $('#exportState');
+    if (!state) return;
+    if (rec) {
+      state.className = 'export-state saved';
+      state.textContent = '이 기기에 저장됨 · ' + recordDisplayName(rec);
+    } else {
+      state.className = 'export-state';
+      state.textContent = '아직 저장하지 않음';
+    }
+  }
+
+  function findSavedForCurrent() {
+    if (!lastResult || !ST) return null;
+    var sig = ST.signature({ gender: lastResult.input.gender, calendar: lastResult.input.calendar, leap: lastResult.input.leap, year: lastResult.input.year, month: lastResult.input.month, day: lastResult.input.day, unknownTime: lastResult.input.unknownTime, hour: lastResult.input.hour, minute: lastResult.input.minute, regionId: lastResult.input.regionId, cityId: lastResult.input.cityId, manualOffset: lastResult.input.manualOffset, manualLon: lastResult.input.manualLon, useDst: lastResult.input.useDst, applyTST: lastResult.input.applyTST, jaSiMode: lastResult.input.jaSiMode });
+    var found = null;
+    ST.list().forEach(function (r) { if (!found && ST.signature(r.input) === sig) found = r; });
+    return found;
+  }
+
+  /* ---------- 결과 화면: 저장·공유 카드 ---------- */
+  function exportCard(r) {
+    return '<div class="card export-card" id="exportCard">' +
+      '<div class="card-title"><h2>저장 · 공유</h2><span class="badge done">PHASE 6</span></div>' +
+      '<p class="notice" style="margin-top:0">기록은 <b>이 기기의 localStorage</b>에만 저장됩니다. 텍스트·이미지는 직접 복사하거나 내려받아 공유하세요.</p>' +
+      '<div class="export-actions">' +
+      '<button class="btn primary small" id="saveRecordBtn" type="button">이 분석 저장</button>' +
+      '<button class="btn small" id="copySummaryBtn" type="button">텍스트 복사</button>' +
+      '<button class="btn ghost small" id="printBtn" type="button">PDF · 인쇄</button>' +
+      '<button class="btn ghost small" id="shareCardBtn" type="button">공유 카드 만들기</button>' +
+      '<span class="export-state" id="exportState">아직 저장하지 않음</span>' +
+      '</div>' +
+      '<div class="inline-error" id="exportError" role="alert"></div>' +
+      '<div class="share-preview" id="sharePreview" hidden>' +
+      '<img id="sharePreviewImg" alt="공유용 요약 카드 미리보기" width="1080" height="1440">' +
+      '<div class="row"><button class="btn primary small" id="downloadShareBtn" type="button">PNG 다운로드</button>' +
+      '<button class="btn ghost small" id="closeShareBtn" type="button">닫기</button></div>' +
+      '<p class="note" id="shareNote"></p>' +
+      '</div></div>';
+  }
+
+  function showExportError(msg) {
+    var box = $('#exportError');
+    if (!box) { toast(msg); return; }
+    box.innerHTML = '<ul><li>' + esc(msg) + '</li></ul>';
+    box.classList.add('show');
+  }
+  function clearExportError() {
+    var box = $('#exportError');
+    if (box) { box.innerHTML = ''; box.classList.remove('show'); }
+  }
+
+  function shareFilename() {
+    var nm = (lastResult && lastResult.input.name ? lastResult.input.name : '사주').trim() || '사주';
+    var d = new Date();
+    return 'noah-saju-card-' + EX.sanitizeFilename(nm) + '-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '.png';
+  }
+
+  function buildShareCard() {
+    if (!lastResult || !EX || shareBusy) return;
+    clearExportError();
+    shareBusy = true;
+    var btn = $('#shareCardBtn');
+    var oldLabel = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = '<span class="canvas-busy"></span>카드 그리는 중…'; }
+    var src = CH.src(lastPersona, 'analyze');
+    EX.renderShareCard(lastResult, lastAnalysis, lastInterp, {
+      name: lastResult.input.name || '',
+      persona: lastPersona, personaName: personaNameOf(lastPersona),
+      characterSrc: src
+    }).then(function (res) {
+      shareBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '공유 카드 다시 만들기'; }
+      if (!res || !res.dataUrl) throw new Error('카드를 만들지 못했습니다.');
+      lastShare = { dataUrl: res.dataUrl, filename: shareFilename(), usedPhoto: res.usedPhoto };
+      var wrap = $('#sharePreview'), img = $('#sharePreviewImg'), note = $('#shareNote');
+      img.src = res.dataUrl;
+      wrap.hidden = false;
+      note.textContent = 'PNG ' + res.width + '×' + res.height + ' · 사주팔자 4기둥 · 오행 세력 · 핵심 한줄평 · ' +
+        (res.usedPhoto ? personaNameOf(lastPersona) + ' 초상 배지' : '낙관 인장 배지') + ' 포함';
+      toast('공유 카드를 만들었습니다. PNG로 내려받을 수 있습니다.');
+    }).catch(function (e) {
+      shareBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = oldLabel || '공유 카드 만들기'; }
+      showExportError('공유 카드를 만들지 못했습니다: ' + (e && e.message ? e.message : e));
+    });
+  }
+
+  function bindExportPanel() {
+    var saveBtn = $('#saveRecordBtn');
+    if (!saveBtn) return;
+    if (settings.autoSave) {
+      var existing = findSavedForCurrent();
+      if (existing) updateSaveState(existing);
+    } else {
+      var saved = findSavedForCurrent();
+      if (saved) updateSaveState(saved);
+    }
+    saveBtn.addEventListener('click', function () { saveCurrentResult(false); });
+
+    $('#copySummaryBtn').addEventListener('click', function () {
+      clearExportError();
+      if (!EX) return;
+      var text = EX.summaryText(lastResult, lastAnalysis, lastInterp, { name: lastResult.input.name || '' });
+      EX.copyText(text).then(function (res) {
+        if (res && res.ok) toast('사주 요약을 복사했습니다. (' + (res.method === 'clipboard' ? 'Clipboard API' : 'execCommand 폴백') + ')');
+        else showExportError('자동 복사가 차단되었습니다. 텍스트를 직접 선택해 복사해 주세요.');
+      });
+    });
+
+    $('#printBtn').addEventListener('click', function () {
+      var meta = $('#printDocMeta');
+      if (meta && lastResult) {
+        var n = (lastResult.input.name || '').trim();
+        meta.textContent = (n ? n + ' 님 · ' : '') + '양력 ' + lastResult.solar.year + '-' + pad2(lastResult.solar.month) + '-' + pad2(lastResult.solar.day) + ' · ' + todayStr();
+      }
+      EX.printReport();
+    });
+
+    $('#shareCardBtn').addEventListener('click', buildShareCard);
+    $('#downloadShareBtn').addEventListener('click', function () {
+      if (!lastShare) return;
+      EX.downloadDataUrl(lastShare.dataUrl, lastShare.filename);
+      toast('공유 카드 PNG를 내려받았습니다.');
+    });
+    $('#closeShareBtn').addEventListener('click', function () {
+      $('#sharePreview').hidden = true;
+    });
+  }
+
+  /* ---------- 기록 목록 ---------- */
+  function allRecords() {
+    if (!ST) return [];
+    var arr = ST.search(recordQuery);
+    if (recordSortMode === 'name') {
+      arr.sort(function (a, b) { return recordDisplayName(a).localeCompare(recordDisplayName(b), 'ko'); });
+    } else if (recordSortMode === 'birth') {
+      arr.sort(function (a, b) { return String((a.display && a.display.birth) || '').localeCompare(String((b.display && b.display.birth) || '')); });
+    } else {
+      arr.sort(function (a, b) { return String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')); });
+    }
+    return arr;
+  }
+
+  function recPillarHTML(p) {
+    var el1 = MR.ELEMENT_COLOR ? (p.stemElement || '') : (p.stemElement || '');
+    return '<span class="rec-pillar"><span>' + esc(p.pos) + '</span>' +
+      '<b class="t-el-' + esc(MR.ELEMENT_COLOR[p.stemElement] || 'geum') + '">' + esc(p.stemHanja || '') + '</b>' +
+      '<b class="t-el-' + esc(MR.ELEMENT_COLOR[p.branchElement] || 'geum') + '">' + esc(p.branchHanja || '') + '</b></span>';
+  }
+
+  function recordItemHTML(rec) {
+    var d = rec.display || {};
+    var a = rec.analysis || {};
+    var chips = [];
+    chips.push('<span class="rec-chip">양력 ' + esc(d.birth || '') + '</span>');
+    chips.push('<span class="rec-chip">' + esc(d.time || '시간 모름') + '</span>');
+    chips.push('<span class="rec-chip">' + esc(d.genderKo || '') + '</span>');
+    if (d.place) chips.push('<span class="rec-chip">' + esc(d.place) + '</span>');
+    if (a.strength && a.strength.traditional) chips.push('<span class="rec-chip gold">' + esc(a.strength.traditional.label) + ' ' + a.strength.traditional.score + '</span>');
+    if (a.gyeokguk && a.gyeokguk.name) chips.push('<span class="rec-chip">' + esc(a.gyeokguk.name) + '</span>');
+    var pillars = (d.pillars || []).map(recPillarHTML).join('');
+    return '<article class="rec-item" data-id="' + esc(rec.id) + '">' +
+      '<div class="rec-main">' +
+      '<div class="rec-name-row"><h3 class="rec-name">' + esc(recordDisplayName(rec)) + '</h3>' +
+      '<span class="rec-when">저장 ' + esc(fmtStamp(rec.updatedAt || rec.createdAt)) + '</span></div>' +
+      '<div class="rec-chips">' + chips.join('') + '</div>' +
+      (pillars ? '<div class="rec-pillars">' + pillars + '</div>' : '') +
+      (d.briefing ? '<p class="rec-brief">' + esc(d.briefing) + '</p>' : '') +
+      '<div class="rec-rename" hidden><input type="text" maxlength="40" aria-label="새 이름" value="' + esc(rec.name || '') + '">' +
+      '<button class="btn primary small" data-act="rename-save" type="button">저장</button>' +
+      '<button class="btn ghost small" data-act="rename-cancel" type="button">취소</button></div>' +
+      '<div class="rec-confirm" hidden>이 기록을 삭제할까요? 삭제하면 되돌릴 수 없습니다.' +
+      '<div class="row"><button class="btn danger small" data-act="delete-yes" type="button">삭제</button>' +
+      '<button class="btn ghost small" data-act="delete-cancel" type="button">취소</button></div></div>' +
+      '</div>' +
+      '<div class="rec-actions">' +
+      '<button class="btn primary small" data-act="view" type="button">다시 보기</button>' +
+      '<button class="btn ghost small" data-act="rename" type="button">이름 수정</button>' +
+      '<button class="btn ghost small danger" data-act="delete" type="button">삭제</button>' +
+      '</div></article>';
+  }
+
+  function renderRecordStats(all, shown) {
+    var box = $('#recordStats');
+    if (!box) return;
+    var stats = ST ? ST.stats() : { count: 0 };
+    var bytes = 0;
+    if (ST) { try { bytes = JSON.stringify(ST.list()).length; } catch (e) { bytes = 0; } }
+    var kb = bytes ? (Math.round(bytes / 102.4) / 10) + 'KB' : '0KB';
+    var msg = [
+      '<span>기록 <b>' + stats.count + '</b>건</span>',
+      recordQuery ? '<span>검색 결과 <b>' + shown + '</b>건</span>' : '',
+      '<span>사용 용량 약 <b>' + kb + '</b></span>',
+      '<span>최대 ' + (ST ? ST.MAX_RECORDS : 0) + '건</span>',
+      '<span>이 기기에만 저장</span>'
+    ].filter(Boolean).join(' · ');
+    if (stats.error === 'NO_STORAGE') msg += ' · <b>저장소를 쓸 수 없음</b>(시크릿 모드?)';
+    else if (stats.error === 'CORRUPT') msg += ' · <b>저장 데이터 손상</b> — 백업으로 복원하세요';
+    box.innerHTML = msg;
+  }
+
+  function renderRecordSelects(arr) {
+    var a = $('#compareA'), b = $('#compareB');
+    if (!a || !b) return;
+    if (!arr.length) {
+      a.innerHTML = '<option value="">기록 없음</option>';
+      b.innerHTML = '<option value="">기록 없음</option>';
+      return;
+    }
+    var html = arr.map(function (r) {
+      return '<option value="' + esc(r.id) + '">' + esc(recordOptionLabel(r)) + '</option>';
+    }).join('');
+    var prevA = a.value, prevB = b.value;
+    a.innerHTML = html;
+    b.innerHTML = html;
+    var ids = arr.map(function (r) { return r.id; });
+    a.value = ids.indexOf(prevA) >= 0 ? prevA : ids[0];
+    b.value = ids.indexOf(prevB) >= 0 && prevB !== a.value ? prevB : (ids.length > 1 ? ids[1] : ids[0]);
+  }
+
+  function renderRecords() {
+    if (!ST) { toast('기록 모듈을 불러오지 못했습니다.'); return; }
+    var all = allRecords();
+    var total = ST.list().length;
+    renderRecordStats(total, all.length);
+    var list = $('#recordList');
+    if (!list) return;
+    if (!all.length) {
+      list.innerHTML = '<div class="rec-empty">' +
+        (total ? '검색어와 맞는 기록이 없습니다.' : '아직 저장된 분석이 없습니다.<br>사주를 계산한 뒤 결과 화면의 <b>이 분석 저장</b>을 누르거나, 설정에서 자동 저장을 켜세요.') +
+        '</div>';
+    } else {
+      list.innerHTML = '<div class="rec-list">' + all.map(recordItemHTML).join('') + '</div>';
+    }
+    var sortBtn = $('#recordSort');
+    if (sortBtn) sortBtn.textContent = recordSortMode === 'recent' ? '최신순' : recordSortMode === 'name' ? '이름순' : '생년월일순';
+    var curBtn = $('#recordSaveCurrent');
+    if (curBtn) {
+      curBtn.disabled = !lastResult;
+      curBtn.textContent = lastResult ? '현재 결과 저장' : '현재 결과 없음';
+    }
+    renderRecordSelects(all);
+    if (ST) refreshDataNote('rec');
+    var errorBox = $('#recordError');
+    if (errorBox) { errorBox.innerHTML = ''; errorBox.classList.remove('show'); }
+  }
+
+  function recordError(msg) {
+    var box = $('#recordError');
+    if (!box) { toast(msg); return; }
+    box.innerHTML = '<ul><li>' + esc(msg) + '</li></ul>';
+    box.classList.add('show');
+  }
+
+  function openRecord(rec) {
+    if (!rec) return;
+    var r;
+    try {
+      r = MR.compute(rec.input);
+    } catch (e) {
+      recordError('기록을 다시 계산할 수 없습니다: ' + (e && e.message ? e.message : e));
+      return;
+    }
+    if (!r || !r.ok) {
+      recordError('기록을 다시 계산할 수 없습니다. 저장된 출생 정보를 확인해 주세요.');
+      return;
+    }
+    lastResult = r;
+    lastAnalysis = null;
+    if (SA) { try { lastAnalysis = SA.analyze(r); } catch (e) { lastAnalysis = null; } }
+    renderResult(r);
+    setView('result');
+    toast(recordDisplayName(rec) + ' 기록을 불러왔습니다.');
+  }
+
+  function bindRecordList() {
+    var list = $('#recordList');
+    if (!list) return;
+    list.addEventListener('click', function (ev) {
+      var btn = ev.target.closest ? ev.target.closest('[data-act]') : null;
+      if (!btn) return;
+      var item = btn.closest('.rec-item');
+      if (!item) return;
+      var id = item.getAttribute('data-id');
+      var rec = ST.get(id);
+      var act = btn.getAttribute('data-act');
+      if (act === 'view') { openRecord(rec); return; }
+      if (act === 'rename') {
+        item.querySelector('.rec-rename').hidden = false;
+        var inp = item.querySelector('.rec-rename input');
+        if (inp) { inp.focus(); inp.select(); }
+        return;
+      }
+      if (act === 'rename-cancel') { item.querySelector('.rec-rename').hidden = true; return; }
+      if (act === 'rename-save') {
+        var input = item.querySelector('.rec-rename input');
+        var name = input ? input.value.trim() : '';
+        if (name.length > 40) name = name.slice(0, 40);
+        var res = ST.update(id, { name: name });
+        if (!res.ok) { recordError('이름을 저장하지 못했습니다.'); return; }
+        renderRecords();
+        toast('이름을 ' + (name ? '"' + name + '"(으)로' : '비움') + ' 바꿨습니다.');
+        return;
+      }
+      if (act === 'delete') { item.querySelector('.rec-confirm').hidden = false; return; }
+      if (act === 'delete-cancel') { item.querySelector('.rec-confirm').hidden = true; return; }
+      if (act === 'delete-yes') {
+        var del = ST.remove(id);
+        if (!del.ok) { recordError('삭제하지 못했습니다.'); return; }
+        renderRecords();
+        toast('기록을 삭제했습니다. (남은 기록 ' + del.count + '건)');
+      }
+    });
+  }
+
+  function renderCompare() {
+    var body = $('#recordCompareBody');
+    var errBox = $('#compareError');
+    if (!body) return;
+    if (errBox) { errBox.innerHTML = ''; errBox.classList.remove('show'); }
+    var a = ST.get($('#compareA').value), b = ST.get($('#compareB').value);
+    if (!a || !b) {
+      if (errBox) { errBox.innerHTML = '<ul><li>비교할 기록 2개를 선택해 주세요.</li></ul>'; errBox.classList.add('show'); }
+      body.innerHTML = '';
+      return;
+    }
+    var cmp = ST.compare(a, b);
+    if (!cmp.ok) {
+      if (errBox) {
+        errBox.innerHTML = '<ul><li>' + esc(cmp.error === 'SAME_RECORD' ? '서로 다른 기록 2개를 선택해 주세요.' : '비교할 수 없습니다.') + '</li></ul>';
+        errBox.classList.add('show');
+      }
+      body.innerHTML = '';
+      return;
+    }
+    var rows = cmp.rows.map(function (row) {
+      return '<tr class="' + (row.same ? 'is-same' : 'is-diff') + '"><th scope="row">' + esc(row.label) + '</th>' +
+        '<td data-label="A">' + esc(row.a) + '</td><td data-label="B">' + esc(row.b) + '</td>' +
+        '<td class="same-flag"><span class="flag' + (row.same ? '' : ' diff') + '">' + (row.same ? '같음' : '다름') + '</span></td></tr>';
+    }).join('');
+    body.innerHTML = '<div class="card" id="compareCard">' +
+      '<div class="card-title"><h2>비교 결과</h2><span class="hint">' + esc(recordDisplayName(a)) + ' ↔ ' + esc(recordDisplayName(b)) + '</span></div>' +
+      '<div class="compare-head"><span class="chip gold">' + esc(recordDisplayName(a)) + '</span><span class="chip">A</span>' +
+      '<span class="chip gold">' + esc(recordDisplayName(b)) + '</span><span class="chip">B</span>' +
+      '<button class="btn ghost small no-print" id="comparePrintBtn" type="button">비교표 인쇄</button></div>' +
+      '<div class="compare-wrap"><table class="compare-table"><thead><tr><th scope="col">항목</th>' +
+      '<th scope="col">' + esc(recordDisplayName(a)) + ' (A)</th><th scope="col">' + esc(recordDisplayName(b)) + ' (B)</th>' +
+      '<th scope="col">비교</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+      '<p class="compare-summary">같은 항목 ' + cmp.same + '개 · 다른 항목 ' + cmp.diff + '개. 우열이나 점수를 매기지 않습니다. 두 사주는 서로 다른 구조일 뿐입니다.</p>' +
+      '<p class="notice">오행 세력은 이 앱이 정의한 상대 지수이며, 운세 점수나 확률이 아닙니다.</p></div>';
+    var pb = $('#comparePrintBtn');
+    if (pb) pb.addEventListener('click', function () {
+      var meta = $('#printDocMeta');
+      if (meta) meta.textContent = '분석 기록 비교 · ' + todayStr();
+      EX.printReport();
+    });
+    body.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ---------- 백업 · 복원 · 전체 삭제 UI (설정 · 기록 공용) ---------- */
+  function dataControlsHTML(prefix) {
+    var p = esc(prefix);
+    return '<div class="data-actions">' +
+      '<button class="btn small" id="' + p + 'Backup" type="button">JSON 백업 내려받기</button>' +
+      '<button class="btn ghost small" id="' + p + 'Restore" type="button">JSON 복원</button>' +
+      '<input type="file" id="' + p + 'File" accept="application/json,.json" hidden>' +
+      '</div>' +
+      '<p class="data-note" id="' + p + 'Note"></p>' +
+      '<div class="inline-error" id="' + p + 'RestoreBox" role="alert"></div>' +
+      '<div class="data-danger">' +
+      '<h4>전체 데이터 삭제</h4>' +
+      '<p>저장된 분석 기록 전체와 화면 설정·AI 키를 이 기기에서 지웁니다. 되돌릴 수 없으므로 먼저 백업하세요.</p>' +
+      '<div class="confirm-row"><input type="text" id="' + p + 'Confirm" placeholder="삭제하려면 ‘삭제’ 입력" aria-label="전체 삭제 확인 문구">' +
+      '<button class="btn danger small" id="' + p + 'Clear" type="button" disabled>전체 데이터 삭제</button></div>' +
+      '</div>';
+  }
+
+  function refreshDataNote(prefix) {
+    var box = $('#' + prefix + 'Note');
+    if (!box || !ST) return;
+    var s = ST.stats();
+    var kb = 0;
+    try { kb = Math.round(JSON.stringify(ST.list()).length / 102.4) / 10; } catch (e) { kb = 0; }
+    box.innerHTML = '현재 기록 <b>' + s.count + '</b>건 · 약 <b>' + kb + 'KB</b>. 백업 파일에는 기록과 화면 설정이 담기며, AI 키는 담지 않습니다.';
+  }
+
+  function bindDataControls(prefix) {
+    var backup = $('#' + prefix + 'Backup');
+    if (!backup || !ST) return;
+    refreshDataNote(prefix);
+
+    backup.addEventListener('click', function () {
+      var json = ST.exportBackup({ settings: settings });
+      var d = new Date();
+      var name = 'noah-saju-backup-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.json';
+      if (EX.downloadText(json, name, 'application/json;charset=utf-8')) {
+        toast('백업 파일을 내려받았습니다. (' + ST.list().length + '건)');
+      } else {
+        toast('백업 파일을 만들지 못했습니다.');
+      }
+    });
+
+    var fileInput = $('#' + prefix + 'File');
+    var box = $('#' + prefix + 'RestoreBox');
+    function boxError(msg) {
+      if (!box) return;
+      box.innerHTML = '<ul><li>' + esc(msg) + '</li></ul>';
+      box.classList.add('show');
+    }
+    function boxClear() { if (box) { box.innerHTML = ''; box.classList.remove('show'); } }
+
+    $('#' + prefix + 'Restore').addEventListener('click', function () {
+      boxClear();
+      if (fileInput) fileInput.click();
+    });
+
+    if (fileInput) fileInput.addEventListener('change', function () {
+      var f = fileInput.files && fileInput.files[0];
+      if (!f) return;
+      var reader = new global.FileReader();
+      reader.onload = function () {
+        var v = ST.validateBackup(String(reader.result || ''));
+        if (!v.ok) {
+          boxError('복원할 수 없습니다: ' + v.errors.join(' '));
+          fileInput.value = '';
+          return;
+        }
+        var valid = v.data.records.length;
+        box.innerHTML = '<div class="rec-confirm" style="display:block">' +
+          '백업 파일 확인 완료 — 기록 ' + valid + '건 ' + (v.data.exportedAt ? '(' + esc(fmtStamp(v.data.exportedAt)) + ' 백업)' : '') +
+          '<div class="row"><button class="btn primary small" id="' + prefix + 'Merge" type="button">기존 기록에 병합</button>' +
+          '<button class="btn danger small" id="' + prefix + 'Replace" type="button">전부 교체</button>' +
+          '<button class="btn ghost small" id="' + prefix + 'Cancel" type="button">취소</button></div></div>';
+        box.classList.add('show');
+        var text = String(reader.result || '');
+        function doImport(mode) {
+          var res = ST.importBackup(text, mode);
+          fileInput.value = '';
+          if (!res.ok) { boxError('복원하지 못했습니다: ' + res.errors.join(' ')); return; }
+          boxClear();
+          renderRecords();
+          refreshDataNote(prefix);
+          toast('복원 완료 — 추가 ' + res.added + '건 · 갱신 ' + res.updated + '건 · 현재 ' + res.count + '건');
+        }
+        $('#' + prefix + 'Merge').addEventListener('click', function () { doImport('merge'); });
+        $('#' + prefix + 'Replace').addEventListener('click', function () { doImport('replace'); });
+        $('#' + prefix + 'Cancel').addEventListener('click', function () { fileInput.value = ''; boxClear(); });
+      };
+      reader.onerror = function () { boxError('파일을 읽지 못했습니다.'); fileInput.value = ''; };
+      reader.readAsText(f);
+    });
+
+    var confirmInput = $('#' + prefix + 'Confirm');
+    var clearBtn = $('#' + prefix + 'Clear');
+    if (confirmInput && clearBtn) {
+      confirmInput.addEventListener('input', function () {
+        clearBtn.disabled = confirmInput.value.trim() !== '삭제';
+      });
+      clearBtn.addEventListener('click', function () {
+        if (confirmInput.value.trim() !== '삭제') return;
+        ST.clear();
+        try {
+          global.localStorage.removeItem(STORE_KEY);
+          global.localStorage.removeItem(LEGACY_KEY);
+        } catch (e) { }
+        if (AIBridge) AIBridge.clearConfig();
+        settings = { theme: 'dark', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
+        applyTheme(); syncSettingsUI(); applyDefaultsToForm(); renderHomeCharacter();
+        confirmInput.value = '';
+        clearBtn.disabled = true;
+        lastShare = null;
+        var prev = $('#sharePreview');
+        if (prev) prev.hidden = true;
+        renderRecords();
+        refreshDataNote(prefix);
+        toast('이 기기의 분석 기록·설정·AI 키를 모두 삭제했습니다.');
+      });
+    }
+  }
+
+  /* ---------- 제출 ---------- */
+  function onSubmit(ev) {
+    ev.preventDefault();
+    var collected = collectInput();
+    showErrors(collected.errors);
+    if (collected.errors.length) return;
+
+    var btn = $('#submitBtn');
+    btn.disabled = true;
+    btn.textContent = '계산 중…';
+    setTimeout(function () {
+      try {
+        var r = MR.compute(collected.input);
+        if (!r.ok) {
+          showErrors(r.errors || ['계산할 수 없습니다.']);
+          btn.disabled = false;
+          btn.textContent = '사주 계산하기';
+          return;
+        }
+        lastResult = r;
+        lastAnalysis = null;
+        if (SA) {
+          try { lastAnalysis = SA.analyze(r); } catch (e) { lastAnalysis = null; }
+        }
+        renderResult(r);
+        setView('result');
+        if (settings.autoSave) {
+          try { saveCurrentResult(true); } catch (e) { }
+        }
+      } catch (e) {
+        showErrors(['계산 중 오류가 발생했습니다: ' + (e && e.message ? e.message : e)]);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '사주 계산하기';
+      }
+    }, 30);
+  }
+
+  /* ---------- 이벤트 연결 ---------- */
+  function bindEvents() {
+    $('#themeToggle').addEventListener('click', function () {
+      settings.theme = settings.theme === 'dark' ? 'light' : 'dark';
+      applyTheme(); saveSettings();
+    });
+
+    if ($('#backToResult')) {
+      $('#backToResult').addEventListener('click', function () { setView('result'); });
+    }
+
+    $$('.nav-btn, [data-view]').forEach(function (b) {
+      if (!b.classList.contains('nav-btn') && b.tagName !== 'BUTTON') return;
+      b.addEventListener('click', function (ev) {
+        var v = b.getAttribute('data-view');
+        if (!v) return;
+        if (v === 'soon') {
+          ev.preventDefault();
+          var f = b.getAttribute('data-feature') || '이 기능';
+          toast(f + '은(는) 아직 준비 중입니다.');
+          return;
+        }
+        ev.preventDefault();
+        setView(v);
+      });
+    });
+
+    $$('input[name="calendar"]').forEach(function (r) {
+      r.addEventListener('change', function () { syncFormMode(); refreshDayOptions(); });
+    });
+    $('#leap').addEventListener('change', function () { refreshDayOptions(); });
+    $('#birthYear').addEventListener('input', function () { refreshDayOptions(); });
+    $('#birthMonth').addEventListener('change', function () { refreshDayOptions(); });
+    $('#unknownTime').addEventListener('change', syncFormMode);
+    $('#country').addEventListener('change', function () {
+      refreshCities($('#country').value, null);
+    });
+    $('#sajuForm').addEventListener('submit', onSubmit);
+
+    // 설정 — 캐릭터
+    $$('input[name="personaChoice"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        settings.persona = r.value;
+        saveSettings();
+        syncSettingsUI();
+        renderHomeCharacter();
+        if (lastResult) {
+          var p = currentPanel, c = currentCat;
+          renderResult(lastResult);
+          if (p === 'detail') { activatePanel('detail'); activateCategory(c); } else { activatePanel(p); }
+        }
+        toast(settings.persona === 'auto'
+          ? '해설자를 자동으로 설정했습니다. (남성 → 아씨 · 여성 → 도령)'
+          : '해설자를 ' + CH.meta(settings.persona).name + '로 고정했습니다.');
+      });
+    });
+
+    // 설정 — HARD ROAST 기본 강도
+    $$('input[name="roastChoice"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        settings.roastIntensity = parseInt(r.value, 10);
+        saveSettings(); syncSettingsUI();
+      });
+    });
+
+    // 설정 — AI 키
+    if ($('#setAiSave')) $('#setAiSave').addEventListener('click', function () {
+      var cfg = aiReadConfig('#setAiProvider', '#setAiModel', '#setAiKey');
+      if (!cfg.key) { toast('API 키를 입력해 주세요. 키 없이도 규칙 기반 해석은 그대로 동작합니다.'); return; }
+      if (AIBridge.saveConfig(cfg)) { syncAIUI(); toast('API 키를 이 브라우저에만 저장했습니다.'); }
+      else toast('저장할 수 없습니다. 브라우저 저장소 설정을 확인해 주세요.');
+    });
+    if ($('#setAiClear')) $('#setAiClear').addEventListener('click', function () {
+      AIBridge.clearConfig(); syncAIUI(); toast('저장된 AI 키를 삭제했습니다.');
+    });
+    if ($('#setAiProvider')) $('#setAiProvider').addEventListener('change', function () {
+      var p = AIBridge.findProvider($('#setAiProvider').value);
+      $('#setAiModel').value = p.defaultModel;
+      var old = AIBridge.loadConfig();
+      $('#setAiKey').placeholder = old.key ? AIBridge.maskKey(old.key) : p.keyHint;
+    });
+
+    // 설정 — 자동 저장
+    if ($('#autoSaveRecords')) $('#autoSaveRecords').addEventListener('change', function () {
+      settings.autoSave = $('#autoSaveRecords').checked;
+      saveSettings();
+      syncSettingsUI();
+      toast(settings.autoSave
+        ? '이제 분석할 때마다 이 기기의 기록에 자동 저장합니다.'
+        : '자동 저장을 껐습니다. 결과 화면의 저장 버튼으로 직접 저장할 수 있습니다.');
+    });
+
+    $('#clearSettings').addEventListener('click', function () {
+      try { global.localStorage.removeItem(STORE_KEY); global.localStorage.removeItem(LEGACY_KEY); } catch (e) { }
+      if (AIBridge) AIBridge.clearConfig();
+      settings = { theme: 'dark', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
+      applyTheme(); syncSettingsUI(); applyDefaultsToForm(); renderHomeCharacter();
+      if (lastResult) renderResult(lastResult);
+      if ($('#view-records')) renderRecords();
+      toast('저장된 설정과 AI 키를 초기화했습니다. 분석 기록은 그대로 남아 있습니다.');
+    });
+
+    global.addEventListener('hashchange', function () {
+      var h = (global.location.hash || '#home').replace('#', '');
+      if (h === 'result' && !lastResult) h = 'form';
+      if (['home', 'form', 'result', 'settings', 'today', 'blind', 'compat', 'records'].indexOf(h) >= 0 && h !== currentView) setView(h, { noScroll: true });
+    });
+  }
+
+  function syncSettingsUI() {
+    $('#defaultTST').checked = settings.defaultTST;
+    $$('input[name="defaultJaSi"]').forEach(function (r) { r.checked = r.value === settings.defaultJaSi; });
+    $$('input[name="themeChoice"]').forEach(function (r) { r.checked = r.value === settings.theme; });
+    $$('input[name="personaChoice"]').forEach(function (r) { r.checked = r.value === settings.persona; });
+    $$('input[name="roastChoice"]').forEach(function (r) { r.checked = parseInt(r.value, 10) === settings.roastIntensity; });
+    var hint = $('#roastChoiceHint');
+    if (hint && SI) {
+      hint.textContent = settings.roastIntensity + ' · ' + SI.TONES[settings.roastIntensity].label +
+        ' — 새 분석을 시작할 때 이 강도를 기본으로 씁니다. 결과 화면에서 언제든 바꿀 수 있습니다.';
+    }
+    renderPersonaPreview();
+    if ($('#autoSaveRecords')) $('#autoSaveRecords').checked = !!settings.autoSave;
+    var ah = $('#autoSaveHint');
+    if (ah) ah.innerHTML = settings.autoSave
+      ? '자동 저장이 켜져 있습니다. 결과를 계산하면 이 기기의 기록에 바로 남습니다.'
+      : '자동 저장을 켜지 않아도 결과 화면의 <b>이 분석 저장</b> 버튼으로 직접 저장할 수 있습니다.';
+    if (ST) { refreshDataNote('rec'); refreshDataNote('set'); }
+    if (AIBridge) syncAIUI();
+  }
+
+  function applyDefaultsToForm() {
+    $('#applyTST').checked = !!settings.defaultTST;
+    $$('input[name="jaSiMode"]').forEach(function (r) { r.checked = r.value === settings.defaultJaSi; });
+  }
+
+  /* ---------- 시작 ---------- */
+  function bindRecordsView() {
+    var search = $('#recordSearch');
+    if (search) search.addEventListener('input', function () { recordQuery = search.value; renderRecords(); });
+    var sortBtn = $('#recordSort');
+    if (sortBtn) sortBtn.addEventListener('click', function () {
+      recordSortMode = recordSortMode === 'recent' ? 'name' : recordSortMode === 'name' ? 'birth' : 'recent';
+      renderRecords();
+    });
+    var saveCur = $('#recordSaveCurrent');
+    if (saveCur) saveCur.addEventListener('click', function () { saveCurrentResult(false); renderRecords(); });
+    var cmp = $('#compareBtn');
+    if (cmp) cmp.addEventListener('click', renderCompare);
+    bindRecordList();
+    var panel = $('#recordDataPanel');
+    if (panel) {
+      panel.innerHTML = '<div class="card"><div class="card-title"><h2>백업 · 복원 · 전체 삭제</h2><span class="hint">JSON 파일</span></div>' + dataControlsHTML('rec') + '</div>';
+      bindDataControls('rec');
+    }
+    var sp = $('#settingsDataPanel');
+    if (sp) {
+      sp.innerHTML = dataControlsHTML('set');
+      bindDataControls('set');
+    }
+  }
+
+  function init() {
+    loadSettings();
+    applyTheme();
+    buildStaticSelects();
+    refreshDayOptions(5);
+    $('#refDate').value = todayStr();
+    $('#refDate').max = '2050-12-31';
+    $('#refDate').min = '1900-01-01';
+    syncFormMode();
+    syncSettingsUI();
+    applyDefaultsToForm();
+    renderHomeCharacter();
+    currentRoast = settings.roastIntensity;
+    bindEvents();
+    bindTodayView();
+    bindBlindView();
+    bindCompatView();
+    bindRecordsView();
+    var h = (global.location.hash || '#home').replace('#', '');
+    if (['home', 'form', 'settings', 'today', 'blind', 'compat', 'records'].indexOf(h) >= 0) setView(h, { noScroll: true });
+    else setView('home', { noScroll: true });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+
+  global.NOAH.App = {
+    setView: setView,
+    renderResult: renderResult,
+    renderRecords: renderRecords,
+    openRecord: openRecord,
+    saveCurrentResult: saveCurrentResult,
+    storage: ST,
+    exporter: EX,
+    getLastResult: function () { return lastResult; },
+    getAnalysis: function () { return lastAnalysis; },
+    getInterpretation: function () { return lastInterp; },
+    getPersona: function () { return lastPersona; },
+    getSettings: function () { return settings; },
+    setRoast: function (v) { paintRoast(v); return currentRoast; },
+    activatePanel: activatePanel,
+    activateCategory: activateCategory
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

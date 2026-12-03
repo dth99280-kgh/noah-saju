@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080b12">
+<meta name="description" content="NOAH SAJU — NOAH 사주명리 연구실. 정밀 만세력 계산과 명리학 구조 분석을 제공하는 웹앱입니다.">
+<title>NOAH SAJU — NOAH 사주명리 연구실</title>
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/phase3.css">
+<link rel="stylesheet" href="css/phase45.css">
+<link rel="stylesheet" href="css/phase6.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <a class="brand" href="#home" id="brandLink">
+      <strong>NOAH SAJU</strong>
+      <span>NOAH 사주명리 연구실</span>
+    </a>
+    <button class="icon-btn" id="themeToggle" type="button" aria-label="테마 전환">
+      <span id="themeIcon">☾</span><span id="themeLabel">라이트</span>
+    </button>
+  </div>
+  <nav class="main-nav" aria-label="주요 메뉴">
+    <button class="nav-btn active" data-view="home" type="button">홈</button>
+    <button class="nav-btn" data-view="form" type="button">사주 분석</button>
+    <button class="nav-btn" data-view="today" type="button">오늘의 운세</button>
+    <button class="nav-btn" data-view="compat" type="button">궁합 분석</button>
+    <button class="nav-btn" data-view="blind" type="button">블라인드 검증</button>
+    <button class="nav-btn" data-view="records" type="button">분석 기록</button>
+    <button class="nav-btn" data-view="settings" type="button">설정</button>
+  </nav>
+</header>
+
+<div class="print-doc-head" aria-hidden="true">
+  <b>NOAH SAJU</b> · NOAH 사주명리 연구실 — 사주 분석 보고서
+  <span id="printDocMeta"></span>
+</div>
+
+<main>
+
+  <!-- ===================== 홈 ===================== -->
+  <section class="view active" id="view-home" aria-labelledby="homeTitle">
+    <div class="lab-hero">
+      <div class="lab-hero-copy">
+        <div class="eyebrow">NOAH SYSTEM · 명리학 연구실</div>
+        <h1 id="homeTitle">운명을 읽는 가장 정밀한 방법</h1>
+        <p>입춘과 절입 시각, 표준시·서머타임, 진태양시까지 계산해 사주팔자를 세웁니다.
+          계산은 엔진이, 해석은 연구실의 해설자가 맡습니다.</p>
+        <div class="hero-actions">
+          <button class="btn primary" data-view="form" type="button">새 사주 분석</button>
+          <button class="btn ghost" data-view="today" type="button">오늘의 운세</button>
+        </div>
+      </div>
+
+      <div class="lab-stage">
+        <div class="arch-frame" id="homeArch" data-persona="assi" data-pose="base">
+          <div class="arch-inner">
+            <img id="homeCharacter" src="assets/characters/assi-base.webp"
+                 alt="금박 부채를 든 여성 명리학자 아씨의 기본 포즈" width="600" height="900">
+          </div>
+          <div class="arch-plaque" aria-hidden="true">
+            <span class="plaque-name" id="homeCharName">아씨</span>
+            <span class="plaque-roman" id="homeCharRoman">ASSI</span>
+            <span class="plaque-line"></span>
+            <span class="plaque-seal">命</span>
+          </div>
+          <div class="arch-seal" aria-hidden="true">命</div>
+          <div class="arch-plate" id="homeCharTitle">연구실의 여성 명리학자</div>
+        </div>
+        <p class="lab-greeting" id="homeGreeting">어서 오세요. 오늘은 어떤 사주를 펼쳐 볼까요?</p>
+        <p class="lab-note">사주를 보는 분이 남성이면 아씨, 여성이면 도령이 해설합니다. 설정에서 고정할 수 있습니다.</p>
+      </div>
+    </div>
+
+    <nav class="home-menu" id="homeMenu" aria-label="주요 메뉴">
+      <button class="menu-card" data-view="form" type="button">
+        <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="12" cy="12" r="8.2"/><path d="M15.2 8.8l-2 4.4-4.4 2 2-4.4z"/></svg></span>
+        <b>새로운 사주 분석</b>
+        <small>만세력 계산부터 상세 해석까지</small>
+      </button>
+      <button class="menu-card" data-view="today" type="button">
+        <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="4" y="5.5" width="16" height="14" rx="2.2"/><path d="M4 9.5h16M8.5 3.8v3.4M15.5 3.8v3.4M9 13.5h2.2M13 13.5h2"/></svg></span>
+        <b>오늘의 운세 · 인생 흐름</b>
+        <small>오늘의 일진부터 평생 대운 타임라인까지</small>
+      </button>
+      <button class="menu-card" data-view="blind" type="button">
+        <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6z"/><circle cx="12" cy="12" r="2.6"/><path d="M4 4l16 16"/></svg></span>
+        <b>블라인드 검증</b>
+        <small>사주만 본 결과 vs 실제 성향 비교</small>
+      </button>
+      <button class="menu-card" data-view="compat" type="button">
+        <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="9" cy="12" r="5"/><circle cx="15" cy="12" r="5"/></svg></span>
+        <b>궁합 분석</b>
+        <small>두 사람의 원국 비교</small>
+      </button>
+      <button class="menu-card" data-view="records" type="button">
+        <span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M5 4.8h10.4L19 8.4V19.2H5z"/><path d="M15.2 4.8v3.8H19M8.2 12h6.6M8.2 15.2h6.6"/></svg></span>
+        <b>분석 기록</b>
+        <small>저장·비교·백업</small>
+      </button>
+    </nav>
+
+    <div class="disclaimer">
+      사주명리학은 과학적으로 검증된 성격 진단이나 미래 예측 수단이 아닙니다.
+      이 앱은 전통 명리학의 계산 규칙을 정확히 구현하고 그 근거를 함께 보여 주는 도구이며,
+      결과를 확정적인 사실로 받아들이지 마세요.
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <div class="card-title"><h2>이번 단계에서 되는 것</h2><span class="badge done">PHASE 1 ~ 6</span></div>
+        <ul class="feature-list">
+          <li><b>음양력 변환</b> KASI(한국천문연구원) 호환 데이터로 1900~2050년 양력·음력·윤달을 변환합니다.</li>
+          <li><b>24절기</b> VSOP87 태양 황경 계산으로 입춘·절입 시각을 분 단위까지 구합니다.</li>
+          <li><b>사주팔자</b> 년·월·일·시주, 십성, 지장간, 십이운성, 십이신살, 대운·세운·월운·일진.</li>
+          <li><b>구조 분석</b> 통근·투간·득령·득지·득세, 오행 실제 세력, 신강·신약(학파 비교), 격국, 용신 후보, 합충형파해.</li>
+          <li><b>상세 해석</b> 기본 성향·장단점·연애·인간관계·재물·직업 6개 영역을 근거·전통·현대·반대·강도·대응 구조로 해석하고, HARD ROAST 5단계와 선택적 AI 연결을 제공합니다.</li>
+          <li><b>인생 흐름</b> 평생 대운 타임라인(용신·기신 부합도, 핵심 테마, 점검 주제), 올해·향후 10년 세운, 12개월 월운, 오늘 일진과 행동 가이드를 제공합니다.</li>
+          <li><b>블라인드 검증</b> 사주만 본 A 분석과 실제 성향 B 분석을 코드 수준에서 분리하고, 비교 검증에서 공통점·차이·바넘 경고·검증 가능한 행동 가설을 제시합니다.</li>
+          <li><b>궁합 분석</b> 두 사람의 일간·일지·오행·십성 관계를 비교해 의사소통과 갈등 지점, 개선 전략을 근거와 함께 보여 줍니다.</li>
+          <li><b>저장 · 공유</b> 분석 결과를 이 기기에 저장하고 이름으로 검색·수정·삭제하며 두 기록을 비교합니다. 텍스트 복사, PDF·인쇄, 공유용 PNG 카드, JSON 백업·복원을 제공합니다.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="card-title"><h2>단계별 진행 상황</h2><span class="badge done">PHASE 1 ~ 6 완료</span></div>
+        <p class="hint" style="color:var(--muted);font-size:.84rem;margin-top:0">
+          PHASE 6(분석 기록·저장·공유·백업)까지 완료했습니다. 모든 기능은 브라우저 안에서 동작하고, 기록은 이 기기에만 저장됩니다. GitHub Pages 배포는 같은 파일을 그대로 올리면 됩니다.
+        </p>
+        <div class="roadmap">
+          <div class="phase done"><span class="badge done">PHASE 2</span><div><b>전문 명리학 분석</b><p>신강·신약, 격국, 용신 후보, 합충형파해, 학파별 차이 표시</p></div></div>
+          <div class="phase done"><span class="badge done">PHASE 3</span><div><b>상세 해석 · HARD ROAST</b><p>성격·장단점·인간관계·연애·재물·직업 해석, HARD ROAST 0~10, 선택적 AI 연결</p></div></div>
+          <div class="phase done"><span class="badge done">PHASE 4</span><div><b>인생 흐름</b><p>평생 대운 타임라인, 올해·향후 10년 세운, 12개월 월운, 오늘 일진 행동 가이드</p></div></div>
+          <div class="phase done"><span class="badge done">PHASE 5</span><div><b>차별화 기능</b><p>블라인드 검증(사주 A · 성향 B · 비교 C), 실제 성향 분석, 궁합 분석</p></div></div>
+          <div class="phase done"><span class="badge done">PHASE 6</span><div><b>저장 및 공유</b><p>분석 기록 검색·수정·삭제·비교, 텍스트 복사, PDF·인쇄, 공유 카드 PNG, JSON 백업·복원, 전체 삭제</p></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>계산 원칙</h2></div>
+      <div class="kv">
+        <div class="row"><span class="k">엔진</span><span class="v"><b>NOAH PRECISION SAJU v1.0</b> + <b>STRUCTURE ANALYSIS v2.0</b> — 계산과 해석을 분리</span></div>
+        <div class="row"><span class="k">음양력</span><span class="v">korean_lunar_calendar(KASI 호환) 1900~2050 테이블, 양방향 전수 검증</span></div>
+        <div class="row"><span class="k">절기</span><span class="v">VSOP87D 태양 황경 + 장동·광행차 + ΔT, KASI 발표값과 분 단위 대조</span></div>
+        <div class="row"><span class="k">표준시</span><span class="v">1908~1961년 표준시 변천과 서머타임 12개 구간 반영</span></div>
+        <div class="row"><span class="k">저장</span><span class="v">입력 정보는 서버로 보내지 않습니다. 계산·해석은 이 브라우저 안에서만 이루어지고, 분석 기록은 사용자가 저장할 때만 이 기기의 localStorage에 남습니다. 외부 AI 연결은 사용자가 키를 넣고 요청할 때만 동작합니다.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== 입력 ===================== -->
+  <section class="view" id="view-form" aria-labelledby="formTitle">
+    <div class="card">
+      <div class="card-title">
+        <div>
+          <div class="section-label">출생 정보</div>
+          <h2 id="formTitle">사주를 세울 정보를 입력하세요</h2>
+        </div>
+        <div class="form-head-actions">
+          <button class="btn ghost small" id="backToResult" type="button" hidden>이전 결과 보기</button>
+          <span class="badge done">PHASE 1 ~ 6</span>
+        </div>
+      </div>
+
+      <div class="inline-error" id="formError" role="alert"></div>
+
+      <form id="sajuForm" novalidate>
+        <fieldset class="fieldset">
+          <div class="fieldset-title">기본</div>
+          <div class="field-grid cols-2">
+            <div class="field">
+              <label for="name">이름 또는 별명 <span style="color:var(--muted);font-weight:400">(선택)</span></label>
+              <input type="text" id="name" name="name" maxlength="24" placeholder="예: 기헌" autocomplete="off">
+              <span class="desc">결과 화면에 표시됩니다. 분석을 저장하면 기록에 함께 남으며, 기록은 이 기기에만 보관됩니다.</span>
+            </div>
+            <div class="field">
+              <span class="field-label">성별</span>
+              <div class="seg" role="group" aria-label="성별">
+                <label><input type="radio" name="gender" value="male" checked><span>남성</span></label>
+                <label><input type="radio" name="gender" value="female"><span>여성</span></label>
+              </div>
+              <span class="desc">대운의 순행·역행을 정하는 데 쓰입니다.</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <div class="fieldset-title">생년월일</div>
+          <div class="field-grid cols-3">
+            <div class="field">
+              <span class="field-label">역법</span>
+              <div class="seg" role="group" aria-label="역법">
+                <label><input type="radio" name="calendar" value="solar" checked><span>양력</span></label>
+                <label><input type="radio" name="calendar" value="lunar"><span>음력</span></label>
+              </div>
+            </div>
+            <div class="field" id="leapField" hidden>
+              <span class="field-label">윤달</span>
+              <label class="check" for="leap">
+                <input type="checkbox" id="leap" name="leap">
+                <span><b>윤달</b>로 태어남</span>
+              </label>
+            </div>
+            <div class="field">
+              <label for="birthYear">연도</label>
+              <input type="number" id="birthYear" name="year" min="1900" max="2050" inputmode="numeric" placeholder="1992" value="1992">
+            </div>
+            <div class="field">
+              <label for="birthMonth">월</label>
+              <select id="birthMonth" name="month"></select>
+            </div>
+            <div class="field">
+              <label for="birthDay">일</label>
+              <select id="birthDay" name="day"></select>
+            </div>
+          </div>
+          <p class="notice" id="calendarHint">양력 1900-01-31 ~ 2050-12-31 / 음력 1900-01-01 ~ 2050-11-18 범위를 지원합니다.</p>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <div class="fieldset-title">출생시간</div>
+          <label class="check" for="unknownTime" style="margin-bottom:12px">
+            <input type="checkbox" id="unknownTime" name="unknownTime">
+            <span><b>출생시간을 모릅니다</b> — 시주를 만들지 않고 삼주(년·월·일)만 계산합니다.</span>
+          </label>
+          <div class="field-grid cols-2" id="timeFields">
+            <div class="field">
+              <label for="birthHour">시 (0~23)</label>
+              <select id="birthHour" name="hour"></select>
+            </div>
+            <div class="field">
+              <label for="birthMinute">분 (0~59)</label>
+              <select id="birthMinute" name="minute"></select>
+            </div>
+          </div>
+          <p class="notice">23시 이후는 자시(子時)입니다. 아래 ‘자시 처리’에서 일주를 어떻게 볼지 정합니다.</p>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <div class="fieldset-title">출생 지역</div>
+          <div class="field-grid cols-2">
+            <div class="field">
+              <label for="country">국가</label>
+              <select id="country" name="country"></select>
+            </div>
+            <div class="field">
+              <label for="city">지역·도시</label>
+              <select id="city" name="city"></select>
+            </div>
+          </div>
+          <div class="field-grid cols-2" id="customRegionFields" hidden style="margin-top:12px">
+            <div class="field">
+              <label for="manualOffset">표준시 (UTC 기준 분)</label>
+              <input type="number" id="manualOffset" name="manualOffset" step="15" value="540">
+              <span class="desc">예: UTC+9 → 540, UTC+5:30 → 330</span>
+            </div>
+            <div class="field">
+              <label for="manualLon">출생지 경도 (동경 +)</label>
+              <input type="number" id="manualLon" name="manualLon" step="0.0001" value="127.5">
+            </div>
+          </div>
+          <label class="check" id="dstField" for="useDst" style="margin-top:12px">
+            <input type="checkbox" id="useDst" name="useDst">
+            <span><b>출생 당시 서머타임 시계였습니다 (+1시간)</b> — 한국은 자동 판정, 해외는 직접 확인해 주세요.</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="fieldset">
+          <div class="fieldset-title">계산 기준</div>
+          <div class="field">
+            <span class="field-label">진태양시 (지방평균태양시 + 균시차)</span>
+            <label class="check" for="applyTST">
+              <input type="checkbox" id="applyTST" name="applyTST">
+              <span><b>진태양시를 적용합니다</b> — 출생지 경도와 균시차로 시각을 보정합니다(서울 기준 약 -46분~-16분, 경도 보정 -32분 + 균시차 -14~+16분).</span>
+            </label>
+            <span class="desc" id="tstHint">적용하지 않으면 입력한 표준시 그대로 계산합니다. 보정량은 결과의 계산 근거에 항상 표시됩니다.</span>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <span class="field-label">자시(子時) 처리</span>
+            <div class="seg" role="group" aria-label="자시 처리">
+              <label><input type="radio" name="jaSiMode" value="jo" checked><span>조자시</span></label>
+              <label><input type="radio" name="jaSiMode" value="ya"><span>야자시</span></label>
+            </div>
+            <span class="desc" id="jaSiHint">조자시: 23시부터 다음날 일주로 봅니다(통용). 야자시: 23시는 당일 일주를 유지합니다.</span>
+          </div>
+          <div class="field" style="margin-top:12px">
+            <label for="refDate">분석 기준 날짜 (세운·월운·일진)</label>
+            <input type="date" id="refDate" name="refDate">
+          </div>
+        </fieldset>
+
+        <button class="btn primary block" type="submit" id="submitBtn">사주 계산하기</button>
+        <p class="notice">입력 정보는 서버로 전송되지 않습니다. 결과 화면에서 저장할 때만 이 기기의 브라우저에 남습니다.</p>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================== 결과 ===================== -->
+  <section class="view" id="view-result" aria-labelledby="resultTitle" aria-live="polite"></section>
+
+  <!-- ===================== 오늘의 운세 ===================== -->
+  <section class="view" id="view-today" aria-labelledby="todayTitle">
+    <div class="card">
+      <div class="card-title">
+        <div>
+          <div class="section-label">PHASE 4 · 오늘의 운세</div>
+          <h2 id="todayTitle">오늘의 운세 · 인생 흐름</h2>
+        </div>
+        <span class="badge done">PHASE 4</span>
+      </div>
+      <p class="notice" style="margin-top:0">사주 분석 결과가 있으면 그 원국으로 오늘을 보고, 없으면 아래에 생년월일을 입력합니다. 입력 정보는 이 브라우저 밖으로 나가지 않습니다.</p>
+      <div id="todayHaveResult" hidden>
+        <div class="chip-row" id="todayChartChips"></div>
+        <div class="hero-actions">
+          <button class="btn primary" id="todayUseResult" type="button">이 사주로 오늘의 운세 보기</button>
+          <button class="btn ghost" id="todayOtherBtn" type="button">다른 생년월일 입력</button>
+        </div>
+      </div>
+      <div id="todayFormWrap">
+        <div id="todayQuickForm"></div>
+        <p class="notice" id="todayExampleNote">입력칸에는 예시 값이 채워져 있습니다. 실제 생년월일로 바꿔 주세요.</p>
+        <button class="btn primary block" id="todaySubmit" type="button">오늘의 운세 보기</button>
+        <div class="inline-error" id="todayError" role="alert"></div>
+      </div>
+    </div>
+    <div id="todayBody"></div>
+  </section>
+
+  <!-- ===================== 블라인드 검증 ===================== -->
+  <section class="view" id="view-blind" aria-labelledby="blindTitle">
+    <div class="card">
+      <div class="card-title">
+        <div>
+          <div class="section-label">PHASE 5 · 블라인드 검증</div>
+          <h2 id="blindTitle">사주만 본 결과 vs 실제 성향</h2>
+        </div>
+        <span class="badge done">PHASE 5</span>
+      </div>
+      <ol class="blind-steps" id="blindSteps">
+        <li data-step="A"><b>A</b><span>사주만으로 분석</span></li>
+        <li data-step="B"><b>B</b><span>실제 성향 입력</span></li>
+        <li data-step="C"><b>C</b><span>비교 검증</span></li>
+      </ol>
+      <p class="notice" style="margin-top:0">A와 B는 <b>서로 다른 함수</b>로 분리되어 있습니다. A에는 원국만, B에는 성향 답변만 전달되고, 비교 단계에서만 두 결과를 맞춥니다. 프롬프트 지시가 아니라 코드 구조로 격리합니다.</p>
+      <div class="isolation-box" id="isolationBox"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h3>A. 순수 사주 분석</h3><span class="badge" id="badgeA">대기</span></div>
+      <div id="blindAHave" hidden>
+        <div class="chip-row" id="blindAChips"></div>
+        <div class="hero-actions"><button class="btn primary small" id="blindUseResult" type="button">현재 분석 결과로 A 실행</button></div>
+      </div>
+      <div id="blindAFormWrap">
+        <div id="blindQuickForm"></div>
+        <button class="btn primary" id="blindSubmitA" type="button">A. 사주만으로 분석</button>
+        <div class="inline-error" id="blindAError" role="alert"></div>
+      </div>
+      <div id="blindSealedA"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h3>B. 실제 성향 입력</h3><span class="badge" id="badgeB">대기</span></div>
+      <p class="notice" style="margin-top:0">사주 결과를 보지 않은 상태에서 지금의 자신에 가장 가까운 답을 고르세요. 정답은 없고, 메모는 선택입니다.</p>
+      <div id="blindQuestions"></div>
+      <div class="field" style="margin-top:12px">
+        <label for="blindMemo">실제 경험·행동 메모 (선택)</label>
+        <textarea id="blindMemo" rows="3" placeholder="예: 지난달 회의에서 의견을 미루다 놓친 일이 세 번 있었다. 마감 전날에 몰아서 한다."></textarea>
+        <span class="desc">구체적인 행동과 시점을 적을수록 비교가 의미 있어집니다. 이 내용은 이 브라우저 밖으로 나가지 않습니다.</span>
+      </div>
+      <button class="btn primary" id="blindSubmitB" type="button">B. 실제 성향 분석</button>
+      <div class="inline-error" id="blindBError" role="alert"></div>
+    </div>
+
+    <div id="blindBody"></div>
+    <div id="blindCompare"></div>
+  </section>
+
+  <!-- ===================== 궁합 분석 ===================== -->
+  <section class="view" id="view-compat" aria-labelledby="compatTitle">
+    <div class="card">
+      <div class="card-title">
+        <div>
+          <div class="section-label">PHASE 5 · 궁합 분석</div>
+          <h2 id="compatTitle">두 사람의 원국 비교</h2>
+        </div>
+        <span class="badge done">PHASE 5</span>
+      </div>
+      <p class="notice" style="margin-top:0">두 사람의 출생 정보를 각각 계산해 일간·일지·오행·십성 관계만 비교합니다. 관계의 좋고 나쁨이나 지속 여부를 단정하지 않고, 임의의 서열이나 등급을 만들지 않습니다.</p>
+      <div class="compat-forms">
+        <div class="compat-person">
+          <div class="compat-person-head"><b>A</b><span>첫 번째 사람</span></div>
+          <div id="compatFormA"></div>
+        </div>
+        <div class="compat-person">
+          <div class="compat-person-head"><b>B</b><span>두 번째 사람</span></div>
+          <div id="compatFormB"></div>
+        </div>
+      </div>
+      <button class="btn primary block" id="compatSubmit" type="button">궁합 분석하기</button>
+      <div class="inline-error" id="compatError" role="alert"></div>
+    </div>
+    <div id="compatBody"></div>
+  </section>
+
+  <!-- ===================== 분석 기록 ===================== -->
+  <section class="view" id="view-records" aria-labelledby="recordsTitle">
+    <div class="card">
+      <div class="card-title">
+        <div>
+          <div class="section-label">PHASE 6 · 분석 기록</div>
+          <h2 id="recordsTitle">분석 기록</h2>
+        </div>
+        <span class="badge done">PHASE 6</span>
+      </div>
+      <p class="notice" style="margin-top:0">기록은 <b>이 기기의 브라우저 저장소(localStorage)</b>에만 저장됩니다. 서버 저장·전송이 없고, 백업 파일은 사용자가 직접 내려받습니다.</p>
+      <div class="rec-toolbar">
+        <input type="search" id="recordSearch" placeholder="이름·별명·생년월일로 검색" aria-label="분석 기록 검색" autocomplete="off">
+        <button class="btn small" id="recordSaveCurrent" type="button">현재 결과 저장</button>
+        <button class="btn ghost small" id="recordSort" type="button" aria-label="정렬 바꾸기">최신순</button>
+      </div>
+      <div class="rec-stats" id="recordStats" aria-live="polite"></div>
+      <div class="inline-error" id="recordError" role="alert"></div>
+      <div id="recordList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>분석 결과 비교</h2><span class="hint">저장된 기록 2개</span></div>
+      <div class="rec-compare-pick">
+        <div class="field"><label for="compareA">기록 A</label><select id="compareA"></select></div>
+        <div class="field"><label for="compareB">기록 B</label><select id="compareB"></select></div>
+        <button class="btn primary" id="compareBtn" type="button">나란히 비교</button>
+      </div>
+      <p class="notice">원국·오행 세력·신강/신약·격국·용신을 같은 기준으로 나란히 놓습니다. 우열이나 점수를 매기지 않습니다.</p>
+      <div class="inline-error" id="compareError" role="alert"></div>
+    </div>
+    <div id="recordCompareBody"></div>
+
+    <div id="recordDataPanel"></div>
+  </section>
+
+  <!-- ===================== 설정 ===================== -->
+  <section class="view" id="view-settings" aria-labelledby="settingsTitle">
+    <div class="card">
+      <div class="card-title"><h2 id="settingsTitle">설정</h2></div>
+
+      <div class="fieldset">
+        <div class="fieldset-title">화면</div>
+        <div class="field-grid cols-2">
+          <div class="field">
+            <span class="field-label">테마</span>
+            <div class="seg" role="group" aria-label="테마">
+              <label><input type="radio" name="themeChoice" value="dark"><span>다크</span></label>
+              <label><input type="radio" name="themeChoice" value="light"><span>라이트</span></label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fieldset">
+        <div class="fieldset-title">명리학 계산 기준 기본값</div>
+        <label class="check" for="defaultTST">
+          <input type="checkbox" id="defaultTST">
+          <span><b>진태양시 기본 적용</b> — 새 분석을 시작할 때 이 값을 기본으로 씁니다.</span>
+        </label>
+        <div class="field" style="margin-top:12px">
+          <span class="field-label">자시 처리 기본값</span>
+          <div class="seg" role="group" aria-label="자시 기본값">
+            <label><input type="radio" name="defaultJaSi" value="jo"><span>조자시</span></label>
+            <label><input type="radio" name="defaultJaSi" value="ya"><span>야자시</span></label>
+          </div>
+        </div>
+        <p class="notice">학파·프로그램에 따라 기본 기준이 다릅니다. 결과 화면의 계산 근거에서 언제든 확인할 수 있습니다.</p>
+      </div>
+
+      <div class="fieldset">
+        <div class="fieldset-title">개인정보</div>
+        <p class="notice">이 앱은 입력한 생년월일·시간을 서버로 보내지 않습니다. 분석을 저장하면 기록이 이 브라우저의 localStorage에 남고, 저장하지 않으면 남지 않습니다. 화면 설정값·캐릭터 설정·AI 키도 이 기기에만 저장됩니다. AI 연결을 켜지 않으면 어떤 데이터도 외부로 나가지 않습니다.</p>
+        <button class="btn ghost small" id="clearSettings" type="button">저장된 설정 초기화</button>
+      </div>
+
+      <div class="fieldset">
+        <div class="fieldset-title">분석 기록 저장</div>
+        <label class="check" for="autoSaveRecords">
+          <input type="checkbox" id="autoSaveRecords">
+          <span><b>분석할 때마다 자동 저장</b> — 결과를 계산하면 이 기기의 기록에 남깁니다. 같은 출생 정보는 새로 쌓지 않고 갱신합니다.</span>
+        </label>
+        <p class="notice" id="autoSaveHint">자동 저장을 켜지 않아도 결과 화면의 <b>이 분석 저장</b> 버튼으로 직접 저장할 수 있습니다.</p>
+      </div>
+
+      <div class="fieldset">
+        <div class="fieldset-title">캐릭터 (해설자)</div>
+        <div class="seg" role="group" aria-label="해설자 설정">
+          <label><input type="radio" name="personaChoice" value="auto" checked><span>자동</span></label>
+          <label><input type="radio" name="personaChoice" value="assi"><span>아씨 고정</span></label>
+          <label><input type="radio" name="personaChoice" value="doryeong"><span>도령 고정</span></label>
+        </div>
+        <p class="notice" style="margin-top:8px">자동이면 사주를 보는 분이 <b>남성이면 아씨</b>, <b>여성이면 도령</b>이 해설합니다. 포즈는 홈(기본)·원국 분석·조언·HARD ROAST에 따라 바뀝니다.</p>
+        <div class="persona-preview">
+          <img id="personaPreview" src="assets/characters/assi-base.webp" alt="선택한 해설자 미리보기" width="120" height="180">
+          <div><b id="personaName">아씨</b><span id="personaRole">연구실의 여성 명리학자</span></div>
+        </div>
+      </div>
+
+      <div class="fieldset">
+        <div class="fieldset-title">HARD ROAST 기본 강도</div>
+        <div class="seg roast-seg" role="group" aria-label="HARD ROAST 기본 강도">
+          <label><input type="radio" name="roastChoice" value="0"><span>0</span></label>
+          <label><input type="radio" name="roastChoice" value="3"><span>3</span></label>
+          <label><input type="radio" name="roastChoice" value="5" checked><span>5</span></label>
+          <label><input type="radio" name="roastChoice" value="8"><span>8</span></label>
+          <label><input type="radio" name="roastChoice" value="10"><span>10</span></label>
+        </div>
+        <p class="notice" id="roastChoiceHint">5 · 현실적 직설 — 새 분석을 시작할 때 이 강도를 기본으로 씁니다. 결과 화면에서 언제든 바꿀 수 있습니다.</p>
+      </div>
+
+      <div class="fieldset">
+        <div class="fieldset-title">선택적 AI 연결</div>
+        <p class="notice" style="margin-top:0">기본 해석은 100% 규칙 기반으로 이 브라우저 안에서 계산됩니다. 외부 AI 연결은 <b>선택</b>이며, 키를 넣지 않으면 외부 호출을 하지 않습니다. 키는 이 브라우저의 localStorage에만 저장됩니다.</p>
+        <div class="field-grid cols-2" style="margin-top:10px">
+          <div class="field">
+            <label for="setAiProvider">제공자</label>
+            <select id="setAiProvider">
+              <option value="openai">OpenAI</option>
+              <option value="gemini">Google Gemini</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="setAiModel">모델</label>
+            <input type="text" id="setAiModel" placeholder="gpt-4o-mini" autocomplete="off" spellcheck="false">
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label for="setAiKey">API 키 (이 브라우저에만 저장)</label>
+          <input type="password" id="setAiKey" placeholder="sk-..." autocomplete="off" spellcheck="false">
+          <span class="desc" id="setAiState">저장된 키 없음 — 키 없이도 모든 해석 기능이 동작합니다.</span>
+        </div>
+        <div class="ai-actions" style="margin-top:10px">
+          <button class="btn small" id="setAiSave" type="button">키 저장</button>
+          <button class="btn ghost small" id="setAiClear" type="button">키 삭제</button>
+        </div>
+        <p class="notice ai-warn">AI 연결을 켜고 요청하면 <b>사주 원국·이름(입력한 경우)·해석 요약이 선택한 제공자(OpenAI / Google)로 전송</b>됩니다. 전송을 원하지 않으면 키를 넣지 마세요. 요금은 제공자 정책을 따릅니다.</p>
+      </div>
+
+      <div class="fieldset">
+        <div class="fieldset-title">데이터 관리</div>
+        <p class="notice" style="margin-top:0">기록 전체를 JSON 파일로 백업하거나 복원하고, 전체 데이터를 지웁니다. 백업 파일은 이 기기에 내려받아 보관하세요.</p>
+        <div id="settingsDataPanel"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><h2>만세력 계산 기준</h2></div>
+      <div class="kv">
+        <div class="row"><span class="k">년주</span><span class="v">입춘 절입 시각 기준</span></div>
+        <div class="row"><span class="k">월주</span><span class="v">12절(입춘·경칩·청명…) 절입 시각 기준</span></div>
+        <div class="row"><span class="k">일주</span><span class="v">율리우스일 기반 60갑자, 자정 또는 23시(조자시) 경계</span></div>
+        <div class="row"><span class="k">시주</span><span class="v">2시간 단위 12시진, 일간에 따른 시간(時干)</span></div>
+        <div class="row"><span class="k">표준시</span><span class="v">1908-04-01 이전 서울 평균시, 1908~1911·1954~1961 UTC+8:30, 그 외 UTC+9</span></div>
+        <div class="row"><span class="k">서머타임</span><span class="v">1948~1951, 1955~1960, 1987~1988년 12개 구간</span></div>
+        <div class="row"><span class="k">대운</span><span class="v">년간 음양 + 성별로 순행/역행, 3일=1년으로 기산</span></div>
+        <div class="row"><span class="k">지장간</span><span class="v">연해자평 계열 배분(문헌에 따라 차이 있음)</span></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p><strong>NOAH SAJU</strong> · NOAH SYSTEM · 계산 엔진 NOAH PRECISION SAJU v1.0 · 구조 분석 NOAH STRUCTURE ANALYSIS v2.0</p>
+  <p>인생 흐름 NOAH TIMELINE v1.0 · 블라인드 NOAH BLIND AUDIT v1.0 · 궁합 NOAH COMPATIBILITY v1.0</p>
+  <p>사주명리학은 과학적으로 검증된 성격 진단이나 미래 예측 수단이 아닙니다. 이 앱의 결과는 전통 명리학의 계산 규칙에 따른 참고 자료입니다.</p>
+  <p>계산은 브라우저에서만 이루어지며, 입력한 출생 정보는 서버로 전송되지 않습니다. 저장한 분석 기록은 이 기기의 브라우저에만 남고, 서버에는 아무것도 보관하지 않습니다.</p>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<noscript>
+  <div style="max-width:720px;margin:24px auto;padding:16px;border:1px solid #d9b665;border-radius:12px;color:#ece9e2;background:#111827;font-family:system-ui,sans-serif">
+    이 앱은 브라우저에서 직접 계산합니다. JavaScript를 켜 주세요.
+  </div>
+</noscript>
+
+<script src="data/lunar-table.js"></script>
+<script src="js/solar-terms-data.js"></script>
+<script src="js/lunar.js"></script>
+<script src="js/solar-terms.js"></script>
+<script src="js/timezone.js"></script>
+<script src="js/manseryeok.js"></script>
+<script src="js/saju-analysis.js"></script>
+<script src="js/character.js"></script>
+<script src="js/saju-interpretation.js"></script>
+<script src="js/saju-ai.js"></script>
+<script src="js/saju-timeline.js"></script>
+<script src="js/saju-blind.js"></script>
+<script src="js/saju-compatibility.js"></script>
+<script src="js/saju-storage.js"></script>
+<script src="js/saju-export.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
