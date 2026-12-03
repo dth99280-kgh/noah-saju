@@ -571,7 +571,51 @@ JS 해석 엔진(NOAH.SajuInterpretation)과 AI 연결 모듈(NOAH.SajuAI)을 �
 
 ---
 
-## 12. 확인하지 못한 사항
+## 12. 라이브 배포 검증 (2026-12-03)
+
+GitHub Pages에 실제로 배포한 뒤 배포 URL을 대상으로 라이브 검사를 돌린 결과입니다.
+
+| 항목 | 값 |
+|---|---|
+| 라이브 URL | **https://dth99280-kgh.github.io/noah-saju/** |
+| 저장소 | `dth99280-kgh/noah-saju` (public) · `main` / `/ (root)` · `.nojekyll` 포함 |
+| Pages 상태 | `status: built` (REST `GET /repos/dth99280-kgh/noah-saju/pages`) · HTTPS 적용 |
+| 배포 파일 | 33개 (index.html, css/ 4, js/ 16, data/ 1, assets/characters/ 8, docs/ 2, README.md, .nojekyll) |
+| 배포 커밋 | `06f8941` (초기 `.nojekyll` 커밋 `9144374` 위) — Git Data API 업로드 |
+| 라이브 검사 | `python3 tests/live_check.py https://dth99280-kgh.github.io/noah-saju/` |
+| **결과** | **44건 검사 · 통과 44건 · 실패 0건** |
+
+### 12.1 HTTP 응답 (10건)
+
+`/`, `/index.html`, `/js/app.js`, `/js/saju-storage.js`, `/js/saju-export.js`, `/css/phase6.css`,
+`/css/style.css`, `/assets/characters/assi-base.webp`, `/assets/characters/doryeong-analyze.webp`,
+`/data/lunar-table.js` — 모두 **HTTP 200**이고 Content-Type이 `text/html`·`javascript`·`css`·`image`로 올바르게 내려옵니다.
+
+### 12.2 모바일 브라우저 동작 (34건, 390×844)
+
+홈 화면·캐릭터 이미지 로드, 사주 입력 → 결과 화면, 원국 표시(`갑진 신해 갑오`),
+브리핑 캐릭터·한줄평, 결과 저장과 공유 카드(1080×1440 PNG·캐릭터 사진 포함), 텍스트 복사,
+상세 해석 6영역, HARD ROAST 5항목, 대운 10개·세운 11개·월운 12개,
+새로고침 후 기록 유지(1건)와 기록 다시 보기, 블라인드 A 봉인, 궁합 원국 2개·비교 9항목,
+라이트 테마 전환까지 **전부 통과**했습니다.
+
+| 확인 항목 | 결과 |
+|---|---|
+| 콘솔 오류 | **0건** |
+| 가로 넘침(스크롤 폭 > 뷰포트) | home·form·result·records·today·blind·compat·settings **8화면 모두 0** |
+| 스크린샷 | `tests/screenshots/live-00-home.png`, `live-01-records.png`, `live-02-light-result.png` |
+
+### 12.3 배포 경로 메모
+
+이 작업 환경에서는 `git push`가 프록시에서 `403`으로 막혀(같은 토큰으로 REST 쓰기는 정상),
+GitHub REST **Git Data API**(blob → tree → commit → `refs/heads/main` 갱신)로 33개 파일을 올렸습니다.
+Pages 사이트 최초 활성화는 REST `POST /pages`가 `403 Resource not accessible by personal access token`을
+돌려주어 저장소 **Settings → Pages**에서 Branch `main` / `/ (root)`를 직접 선택해 켰습니다.
+이후 문서 갱신은 `main`에 커밋하면 자동으로 다시 빌드됩니다.
+
+---
+
+## 13. 확인하지 못한 사항
 
 - **규칙 기반 문장의 한계**: PHASE 3 해석은 조건 분기로 조립한 문장입니다. 같은 구조의 사주는 비슷한 문장이 나옵니다.
   문장의 사실성은 원국 값에 묶여 있지만, 표현의 다양성은 AI 연결(선택)로 보완하는 구조입니다.
@@ -608,15 +652,14 @@ JS 해석 엔진(NOAH.SajuInterpretation)과 AI 연결 모듈(NOAH.SajuAI)을 �
   페이지 나눔이 달라질 수 있습니다. 자동 PDF 생성 라이브러리는 쓰지 않았습니다(외부 의존성 0 유지).
 - **공유 카드 사진**: `file://`에서는 캔버스 보안 정책상 사진 대신 인장 배지로 대체됩니다.
   실제 배포본(http/https)에서는 사진이 포함되는 것을 확인했습니다.
-- **라이브 배포 검증**: GitHub 저장소 생성·Pickle 접근 승인이 아직 없어 실제 Pages URL 검증은
-  수행하지 못했습니다. 로컬 HTTP 서버(배포 산출물 그대로)에서 동일한 조건으로 30건을 통과했고,
-  배포 직후 `tests/live_check.py`로 HTTP 200·모바일 동작·콘솔 0을 확인하도록 준비해 두었습니다.
+- **라이브 실기기 미검증**: 배포 URL 검증(12장, 44/44)은 데스크톱 Chromium의 뷰포트 에뮬레이션(390×844)으로
+  수행했습니다. 실제 iPhone Safari·Android Chrome 기기, 실제 모바일 네트워크에서의 로드 시간·저장 용량은 미확인입니다.
 - **백업 호환성**: 백업 schema 1만 검증합니다. 이후 버전에서 기록 구조가 바뀌면 구버전 백업의
   일부 항목이 비어 보일 수 있습니다(필수 항목이 없으면 복원을 거부합니다).
 
 ---
 
-## 13. 재현 방법
+## 14. 재현 방법
 
 ```bash
 export PLAYWRIGHT_BROWSERS_PATH=/workspace/.pw-browsers

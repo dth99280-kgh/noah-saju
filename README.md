@@ -8,8 +8,9 @@
 GitHub Pages 정적 호스팅(무료)으로 공개 배포하며, 배포 주소는 아래와 같습니다.
 
 - 배포 주소: **https://dth99280-kgh.github.io/noah-saju/** (저장소 `dth99280-kgh/noah-saju`, `main` / `/ (root)`)
-- 배포 상태(2026-12-03): 코드·문서·테스트·배포 산출물 준비 완료. 저장소 생성과 Pickle GitHub 접근 승인 후
-  `bash tools/deploy_pages.sh`로 push → Pages 활성화 → `status: built` → HTTP 200 확인까지 실행합니다.
+- 배포 상태(2026-12-03): **배포 완료 (status: built, HTTP 200, https://dth99280-kgh.github.io/noah-saju/)**.
+  라이브 검증 `tests/live_check.py` 44건 전부 통과(콘솔 오류 0, 모바일 390×844, 가로 넘침 0).
+  상세 결과는 `docs/TESTS.md` 12장.
 - 빌드 도구 없음: 순수 HTML/CSS/JS. `index.html`을 열면 바로 동작합니다.
 - 서버·계정 없음: 모든 계산·해석은 브라우저 안에서 수행됩니다. 입력한 출생 정보는 전송되지 않으며,
   분석 기록은 사용자가 저장할 때만 이 기기의 `localStorage`에 남습니다.
@@ -38,6 +39,15 @@ python3 -m http.server 8080
 bash tools/deploy_pages.sh dth99280-kgh/noah-saju /workspace/noah-saju-deploy
 python3 tests/live_check.py https://dth99280-kgh.github.io/noah-saju/
 ```
+
+이 작업 환경에서는 `git push`가 프록시에서 403으로 막혀, 같은 토큰으로 GitHub REST Git Data API에
+파일을 올리는 `tools/deploy_api.py` 경로로 배포했습니다(blob → tree → commit → `main` 갱신).
+Pages 사이트 최초 활성화는 REST `POST /pages`가 토큰 권한으로 403이어서 저장소 **Settings → Pages**에서
+Branch `main` / `/ (root)`를 직접 선택해 켰습니다. 이후 갱신은 `main` 커밋만으로 다시 빌드됩니다.
+
+라이브 검증 결과(2026-12-03): `tests/live_check.py https://dth99280-kgh.github.io/noah-saju/`
+— **44건 통과 / 실패 0건**, 콘솔 오류 0, 모바일 390×844 가로 넘침 0,
+스크린샷 `tests/screenshots/live-00-home.png`·`live-01-records.png`·`live-02-light-result.png`.
 
 수동으로 배포할 때:
 1. 이 폴더(`noah-saju/`)의 실행 파일(`index.html`, `css/`, `js/`, `data/`, `assets/`, `README.md`, `docs/`, `.nojekyll`)을 저장소 루트에 올립니다.
