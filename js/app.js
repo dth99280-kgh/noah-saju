@@ -1124,8 +1124,8 @@
   /* 다음 단계 */
   function nextCard() {
     var html = '<div class="card">';
-    html += '<div class="card-title"><h2>다음 단계</h2><span class="badge soon">PHASE 6 예정</span></div>';
-    html += '<p style="font-size:.88rem;color:var(--text-dim)">PHASE 5까지 구현했습니다. 운세 탭에서 평생 대운·세운·월운·오늘 일진을 보고, 홈의 블라인드 검증과 궁합 분석도 사용할 수 있습니다. 저장·공유 기능은 PHASE 6에서 이어집니다.</p>';
+    html += '<div class="card-title"><h2>이어서 해볼 것</h2><span class="badge done">저장 · 공유 가능</span></div>';
+    html += '<p style="font-size:.88rem;color:var(--text-dim)">위의 <b>이 분석 저장</b> 카드에서 결과를 이 기기에 저장하고, 텍스트 복사·PDF·공유 카드로 남길 수 있습니다. <b>운세</b> 탭에서는 큰 흐름과 오늘의 운세를, 홈에서는 궁합 분석과 블라인드 검증을 볼 수 있습니다.</p>';
     html += '<div class="hero-actions"><button class="btn primary" id="againBtn" type="button">다른 사주 계산</button>';
     html += '<button class="btn ghost" id="basisJump" type="button">계산 근거 보기</button></div>';
     html += '</div>';
@@ -1154,6 +1154,9 @@
     var meta = CH.meta(persona);
     var pose = briefPoseFor();
     var line = interp ? interp.briefing.line : '해석을 만들지 못했습니다. 원국 계산 결과만 표시합니다.';
+    var base = interp && interp.briefing.baseLine
+      ? '<details class="brief-more"><summary>명리 근거 보기</summary><p>' + esc(interp.briefing.baseLine) + '</p></details>'
+      : '';
     return '<div class="brief-card" id="briefCard" data-persona="' + persona + '" data-pose="' + pose + '">' +
       '<div class="brief-portrait">' +
       '<img id="briefPortrait" src="' + CH.src(persona, pose) + '" alt="' + esc(meta.alt) + ' · 한줄평" width="600" height="900">' +
@@ -1161,27 +1164,84 @@
       '<div class="brief-bubble" role="note">' +
       '<div class="brief-who"><b>' + esc(meta.name) + '</b><span>' + esc(meta.title) + '</span></div>' +
       '<p class="brief-line" id="briefLine">' + esc(line) + '</p>' +
+      base +
       '<div class="brief-sign"><span class="seal-mini" aria-hidden="true">命</span><span id="briefSign">' + esc(meta.signature) + '</span></div>' +
       '</div></div>';
   }
 
+  /* ---------- 쉬운 성질 분석 카드 ---------- */
+  function easyElementBars(block) {
+    if (!block.elements) return '';
+    return '<div class="easy-elements">' + block.elements.map(function (e) {
+      return '<div class="easy-el-row"><div class="el-top"><span class="el-name"><i class="' + tc(e.element) + '">' + esc(e.hanja) + '</i>' + esc(e.plain) + '</span>' +
+        '<span class="el-val">' + pct1(e.ratio) + '</span></div>' +
+        '<span class="pbar bar-' + MR.ELEMENT_COLOR[e.element] + '"><span style="width:' + Math.min(e.ratio, 100) + '%"></span></span></div>';
+    }).join('') + '</div>';
+  }
+
+  function easyProfileCard(interp, opts) {
+    var d = interp && interp.easy;
+    if (!d) return '';
+    opts = opts || {};
+    var compact = !!opts.compact;
+    var html = '<div class="card easy-card" id="' + (compact ? 'easyProfileCompact' : 'easyProfile') + '">';
+    html += '<div class="easy-head"><div><div class="easy-kicker">쉬운 설명 · 성질 분석</div>' +
+      '<h2>내 사주로 보는 성질</h2></div><span class="badge done">쉬운 말</span></div>';
+    html += '<div class="easy-nick"><span class="easy-nick-label">한 줄 별명</span><b>' + esc(d.nickname) + '</b></div>';
+    html += '<p class="easy-oneliner">' + esc(d.oneLiner) + '</p>';
+    html += '<div class="easy-tags">' + (d.tags || []).map(function (t) {
+      return '<span class="easy-tag">#' + esc(t) + '</span>';
+    }).join('') + '</div>';
+    d.blocks.forEach(function (b, i) {
+      html += '<article class="easy-block" data-block="' + esc(b.key) + '">';
+      html += '<h3><span class="easy-no">' + (i + 1) + '</span>' + esc(b.title) + '</h3>';
+      html += '<p class="easy-lead">' + esc(b.lead) + '</p>';
+      if (!compact) {
+        if (b.elements) html += easyElementBars(b);
+        html += '<ul class="easy-points">' + b.points.map(function (p) {
+          return '<li><b>' + esc(p.k) + '</b>' + esc(p.t) + '</li>';
+        }).join('') + '</ul>';
+        html += '<div class="easy-tip"><b>오늘 해볼 것</b><span>' + esc(b.tip) + '</span></div>';
+        html += '<details class="easy-basis"><summary>명리 용어·근거 보기</summary><ul>' +
+          b.basis.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
+      } else {
+        html += '<details class="easy-basis"><summary>자세히 보기 · 예시와 팁</summary><ul class="easy-points">' +
+          b.points.map(function (p) { return '<li><b>' + esc(p.k) + '</b>' + esc(p.t) + '</li>'; }).join('') +
+          '</ul><div class="easy-tip"><b>오늘 해볼 것</b><span>' + esc(b.tip) + '</span></div>' +
+          '<ul>' + b.basis.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></details>';
+      }
+      html += '</article>';
+    });
+    html += '<p class="notice" style="margin:12px 0 0">이 설명은 위 계산값(일간·월지·기운의 세기·비율)만으로 만든 참고 자료입니다. 사주명리학은 과학적으로 검증된 진단 수단이 아닙니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
   function renderIntItem(it) {
+    var ez = it.easy || {};
+    var label = ez.label || it.label;
     return '<article class="int-item">' +
-      '<div class="int-head"><h4>' + esc(it.label) + '</h4>' + gradeBadge(it.strength) + '</div>' +
+      '<div class="int-head"><h4>' + esc(label) + '</h4></div>' +
+      '<p class="int-plain">' + esc(ez.line || it.modern) + '</p>' +
+      '<div class="int-tip"><b>오늘 해볼 것</b><span>' + esc(ez.tip || it.action) + '</span></div>' +
+      '<details class="easy-basis"><summary>명리 용어·근거 보기</summary>' +
+      '<div class="int-head" style="margin:2px 0 6px"><h4 style="font-size:.86rem;color:var(--muted)">' + esc(it.label) + '</h4>' + gradeBadge(it.strength) + '</div>' +
       '<div class="int-evidence"><span class="int-tag">명리학적 근거</span>' + esc(it.evidence) + '</div>' +
       '<dl class="int-chain">' +
       '<div class="int-row"><dt>전통적 해석</dt><dd>' + esc(it.traditional) + '</dd></div>' +
       '<div class="int-row"><dt>현대적 행동 가설</dt><dd>' + esc(it.modern) + '</dd></div>' +
       '<div class="int-row counter"><dt>반대 가능성</dt><dd>' + esc(it.counter) + '</dd></div>' +
       '<div class="int-row action"><dt>현실적인 대응</dt><dd>' + esc(it.action) + '</dd></div>' +
-      '</dl></article>';
+      '</dl>' +
+      '<p style="margin:8px 0 0;font-size:.74rem;color:var(--muted)">명리 표기: ' + esc(it.label) + ' · 근거 강도 ' + esc(it.strength) + '</p>' +
+      '</details></article>';
   }
 
   function renderCategoryPanel(cat, active) {
     var html = '<section class="icat-panel' + (active ? ' active' : '') + '" id="icat-' + cat.key + '" role="tabpanel"' + (active ? '' : ' hidden') + '>';
     html += '<div class="icat-head"><div><div class="section-label">' + esc(cat.hanja) + ' · ' + esc(cat.title) + '</div>' +
       '<h3>' + esc(cat.title) + '</h3></div><span class="icat-count">' + cat.items.length + '개 항목</span></div>';
-    html += '<p class="icat-intro">' + esc(CAT_INTRO[cat.key] || '') + '</p>';
+    html += '<p class="icat-intro">' + esc(cat.easyIntro || CAT_INTRO[cat.key] || '') + '</p>';
     if (cat.lists) {
       html += '<div class="int-lists two-col">' +
         '<div class="col-box"><div class="col-title good">강점</div><ul class="plain">' + cat.lists.strengths.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
@@ -1240,19 +1300,20 @@
     }).join('');
     var panels = interp.categories.map(function (c, i) { return renderCategoryPanel(c, i === 0); }).join('');
     var chips = [
-      '일간 ' + interp.facts.dayHanja + ' ' + interp.facts.dayKo,
-      '신강·신약 ' + interp.facts.strength,
-      '격국 ' + interp.facts.gyeok,
-      '억부용신 ' + interp.facts.eokbu,
-      '조후 ' + interp.facts.johu
+      '나의 기운 ' + interp.facts.dayHanja + ' ' + interp.facts.dayKo,
+      '힘의 세기 ' + interp.facts.strength,
+      '성격 유형 ' + interp.facts.gyeok,
+      '잘 맞는 기운 ' + interp.facts.eokbu,
+      '계절 보정 ' + interp.facts.johu
     ].map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
     return '<div class="rpanel" id="panel-detail" hidden>' +
       '<div class="card interp-head"><div class="card-title"><h2>상세 해석</h2>' +
       '<span class="badge done">PHASE 3 · 규칙 기반</span>' +
       (interp.facts.threePillar ? '<span class="badge soon">시주 미상 · 삼주 해석</span>' : '') + '</div>' +
-      '<p class="notice" style="margin-top:0">6개 영역 · 항목마다 <b>명리학적 근거 → 전통적 해석 → 현대적 행동 가설 → 반대 가능성 → 근거 강도 → 현실적인 대응</b> 순서로 정리했습니다.</p>' +
-      '<div class="chip-row" style="margin-top:10px">' + chips + '</div>' +
+      '<p class="notice" style="margin-top:0">먼저 <b>쉬운 말</b>로 읽고, 항목마다 <b>[명리 용어·근거 보기]</b>를 펼치면 <b>명리학적 근거 → 전통적 해석 → 현대적 행동 가설 → 반대 가능성 → 근거 강도 → 현실적인 대응</b> 6단이 나옵니다.</p>' +
+      '<details class="easy-basis"><summary>명리 표기 보기</summary><div class="chip-row" style="margin:8px 0 4px">' + chips + '</div></details>' +
       '</div>' +
+      easyProfileCard(interp, { compact: true }) +
       '<div class="icat-nav" role="tablist" aria-label="상세 해석 영역">' + nav + '</div>' +
       panels + aiPanel() +
       '<div class="card"><p class="notice" style="margin-top:0">' + esc(interp.meta.evidenceNote) + '</p>' +
@@ -1271,9 +1332,11 @@
     var v = roast.voice;
     return roast.core.top.map(function (t, i) {
       return '<li class="roast-item">' +
-        '<div class="roast-item-head"><span class="roast-rank">' + t.rank + '</span><h4>' + esc(t.title) + '</h4></div>' +
-        '<p class="roast-core">' + esc(v.lead + t.core + roastTailAt(roast, i)) + '</p>' +
-        '<div class="roast-basis">' + t.basis.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') + '</div>' +
+        '<div class="roast-item-head"><span class="roast-rank">' + t.rank + '</span><h4>' + esc(t.easyTitle || t.title) + '</h4></div>' +
+        '<p class="roast-easy">' + esc(v.lead + (t.easyCore || t.core) + roastTailAt(roast, i)) + '</p>' +
+        '<details class="easy-basis"><summary>명리 근거·전문 표현 보기</summary>' +
+        '<p>' + esc(t.title + ' — ' + t.core) + '</p>' +
+        '<div class="roast-basis">' + t.basis.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') + '</div></details>' +
         '<div class="roast-action"><b>대응</b> ' + esc(t.action) + '</div>' +
         '</li>';
     }).join('');
@@ -1283,8 +1346,11 @@
     var v = roast.voice;
     var secs = [roast.core.habits, roast.core.patterns, roast.core.flip, roast.core.stubborn, roast.core.relations];
     var html = secs.map(function (s, i) {
-      return '<div class="roast-section"><h4>' + esc(s.title) + '</h4><p>' + esc(v.lead + s.core + roastTailAt(roast, i + roast.core.top.length)) + '</p>' +
-        '<div class="roast-basis">' + s.basis.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') + '</div>' +
+      return '<div class="roast-section"><h4>' + esc(s.title) + '</h4>' +
+        '<p class="roast-easy">' + esc(v.lead + (s.easy || s.core) + roastTailAt(roast, i + roast.core.top.length)) + '</p>' +
+        '<details class="easy-basis"><summary>명리 근거·전문 표현 보기</summary>' +
+        '<p class="roast-pro">' + esc(s.core) + '</p>' +
+        '<div class="roast-basis">' + s.basis.map(function (b) { return '<span>' + esc(b) + '</span>'; }).join('') + '</div></details>' +
         '<div class="roast-action"><b>대응</b> ' + esc(s.action) + '</div></div>';
     }).join('');
     html += '<div class="roast-section strategy"><h4>' + esc(roast.core.strategy.title) + '</h4><ol>' +
@@ -1322,7 +1388,8 @@
       '<div id="roastSections">' + roastSectionsHTML(interp.roast) + '</div>' +
       '<div class="roast-final"><div class="roast-final-label">최종 팩트폭격</div>' +
       '<p id="roastFinal">' + esc(interp.roast.finalLine) + '</p>' +
-      '<p class="roast-final-base" id="roastBase">' + esc(interp.roast.finalBase) + '</p></div>' +
+      '<p class="roast-final-base" id="roastBase">' + esc(interp.roast.core.easyFinalBase || interp.roast.finalBase) + '</p>' +
+      '<details class="easy-basis"><summary>명리 표기 보기</summary><p>' + esc(interp.roast.finalBase) + '</p></details></div>' +
       '<p class="notice">' + esc(interp.roast.disclaimer) + '</p>' +
       '<p class="notice">사주명리학은 과학적으로 검증된 진단·예측 수단이 아닙니다. 강도를 올려도 새로운 단점을 만들지 않습니다.</p>' +
       '</div></div>';
@@ -1474,7 +1541,7 @@
     if ($('#roastTop')) $('#roastTop').innerHTML = roastTopHTML(roast);
     if ($('#roastSections')) $('#roastSections').innerHTML = roastSectionsHTML(roast);
     if ($('#roastFinal')) $('#roastFinal').textContent = roast.finalLine;
-    if ($('#roastBase')) $('#roastBase').textContent = roast.finalBase;
+    if ($('#roastBase')) $('#roastBase').textContent = roast.core.easyFinalBase || roast.finalBase;
     if ($('#roastRange')) $('#roastRange').value = roast.level;
     if ($('#roastOut')) $('#roastOut').textContent = roast.level;
     $$('#roastPresets .roast-preset').forEach(function (b) {
@@ -1578,6 +1645,7 @@
     var html = '';
     html += summaryCard(r);
     html += briefingCard(r, interp);
+    html += easyProfileCard(interp);
     html += exportCard(r);
     if (!a) {
       html += '<div class="card"><div class="inline-error show">구조 분석을 계산하지 못했습니다. 계산 엔진 결과만 표시합니다.</div></div>';
@@ -1586,10 +1654,15 @@
     }
     html += resultTabs();
     html += '<div class="rpanel" id="panel-summary">';
-    if (a) html += structureSummaryCard(a);
     html += pillarCard(r, a);
-    html += elementCard(r, a);
-    if (a) { html += ohaengDiagram(a); html += relationVisualCard(a); }
+    if (a) {
+      html += '<details class="easy-fold" id="structureFold"><summary><b>명리 구조 자세히 보기</b><span>구조 요약 · 기운 비율 · 관계도</span></summary><div class="easy-fold-body">';
+      html += structureSummaryCard(a);
+      html += elementCard(r, a);
+      html += ohaengDiagram(a);
+      html += relationVisualCard(a);
+      html += '</div></details>';
+    }
     html += nextCard();
     html += '</div>';
 
@@ -1856,14 +1929,33 @@
   }
 
   /* ---------- 인생 흐름 카드 (결과 · 운세 탭) ---------- */
+  function EZ() { return global.NOAH.SajuEasy || null; }
+  function godEasy(g) {
+    var E = EZ();
+    if (!g) return '';
+    return E ? E.godEasy(g) : g;
+  }
+  function groupEasy(g) {
+    var E = EZ();
+    return E ? E.groupEasy(g) : g;
+  }
+  function fitEasy(v) {
+    var E = EZ();
+    return E ? E.fitEasy(v) : v;
+  }
+  function themeEasy(it) {
+    var E = EZ();
+    return E && it ? E.themeEasy(it) : '';
+  }
+
   function timelineTodayCard(tl) {
     var day = tl.today.day;
     var html = '<div class="card">';
-    html += '<div class="card-title"><h2>오늘의 일진</h2><span class="hint">' + esc(day.date) + ' · ' + esc(day.hanja + ' ' + day.ko) + '</span></div>';
-    html += '<p style="font-size:.9rem;color:var(--text-dim)">' + esc(tl.today.line) + '</p>';
-    html += '<div class="chip-row" style="margin:8px 0">' +
-      '<span class="chip">천간 ' + esc(day.stemGod) + '</span><span class="chip">지지 ' + esc(day.branchGod) + '</span>' +
-      '<span class="chip">용신·기신 ' + esc(day.fit.verdict) + '</span></div>';
+    html += '<div class="card-title"><h2>오늘의 운세</h2><span class="hint">' + esc(day.date) + '</span></div>';
+    html += '<div class="chip-row" style="margin:0 0 8px">' +
+      '<span class="chip easy-chip">오늘의 기운 ' + esc(godEasy(day.stemGod)) + ' · ' + esc(godEasy(day.branchGod)) + '</span>' +
+      '<span class="chip easy-chip">내게 ' + esc(fitEasy(day.fit.verdict)) + '</span></div>';
+    html += '<p class="tl-easy">' + esc(tl.today.line) + '</p>';
     html += '<div class="today-do">';
     html += '<div class="box good"><b>하면 좋은 일</b><ul>' + day.do.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     html += '<div class="box bad"><b>피하면 좋은 일</b><ul>' + day.avoid.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
@@ -1884,8 +1976,8 @@
       html += '<button type="button" class="tl-item' + (it.current ? ' current' : '') + '" data-kind="daeun" data-idx="' + i + '">' +
         '<span class="tl-age">' + it.ageRange + '</span>' +
         '<span class="tl-gz">' + esc(it.hanja) + '<small>' + esc(it.ko) + '</small></span>' +
-        '<span class="tl-god">' + esc(it.stemGod) + ' · ' + esc(it.branchGod) + '</span>' +
-        '<span class="tl-flag fit-' + fitClass(it.fit.verdict) + '">' + esc(it.fit.verdict) + '</span>' +
+        '<span class="tl-god">' + esc(it.theme.title) + '</span>' +
+        '<span class="tl-flag fit-' + fitClass(it.fit.verdict) + '">' + esc(fitEasy(it.fit.verdict)) + '</span>' +
         '</button>';
     });
     html += '</div>';
@@ -1903,8 +1995,8 @@
       html += '<button type="button" class="tl-item' + (it.current ? ' current' : '') + '" data-kind="seun" data-idx="' + i + '">' +
         '<span class="tl-age">' + it.year + '년 · ' + it.age + '세</span>' +
         '<span class="tl-gz">' + esc(it.hanja) + '<small>' + esc(it.ko) + '</small></span>' +
-        '<span class="tl-god">' + esc(it.stemGod) + ' · ' + esc(it.branchGod) + '</span>' +
-        '<span class="tl-flag fit-' + fitClass(it.fit.verdict) + '">' + esc(it.fit.verdict) + '</span>' +
+        '<span class="tl-god">' + esc(it.theme.title) + '</span>' +
+        '<span class="tl-flag fit-' + fitClass(it.fit.verdict) + '">' + esc(fitEasy(it.fit.verdict)) + '</span>' +
         '</button>';
     });
     html += '</div>';
@@ -1922,8 +2014,8 @@
       html += '<button type="button" class="tl-item" data-kind="wolun" data-idx="' + i + '">' +
         '<span class="tl-age">' + esc(it.name) + '</span>' +
         '<span class="tl-gz">' + esc(it.hanjaGanzi) + '<small>' + esc(it.ko) + '</small></span>' +
-        '<span class="tl-god">' + esc(it.stemGod) + ' · ' + esc(it.branchGod) + '</span>' +
-        '<span class="tl-flag fit-' + fitClass(it.fit.verdict) + '">' + esc(it.fit.verdict) + '</span>' +
+        '<span class="tl-god">' + esc(it.theme.title) + '</span>' +
+        '<span class="tl-flag fit-' + fitClass(it.fit.verdict) + '">' + esc(fitEasy(it.fit.verdict)) + '</span>' +
         '</button>';
     });
     html += '</div>';
@@ -1935,47 +2027,59 @@
 
   function daeunDetailHTML(it, r) {
     var html = '<h4>' + it.order + '번째 대운 · ' + esc(it.ko) + ' <small>(' + esc(it.hanja) + ')</small>' + (it.current ? ' <span class="badge">현재</span>' : '') + '</h4>';
-    html += '<div class="tl-sub">' + it.ageRange + ' · ' + it.startYear + '~' + (it.endYear - 1) + '년 · 천간 ' + esc(it.stemGod) + ' · 지지 ' + esc(it.branchGod) + '</div>';
-    html += '<div class="chip-row"><span class="chip">핵심 테마 ' + esc(it.theme.title) + '</span>' +
-      '<span class="chip">용신·기신 ' + esc(it.fit.verdict) + '</span>' +
-      '<span class="chip">원국 관계 ' + (it.relations.counts && Object.keys(it.relations.counts).length ? esc(it.relations.summary) : '없음') + '</span></div>';
-    html += '<div class="tl-sec"><b>핵심 테마</b><p style="margin:0;font-size:.86rem;color:var(--text-dim)">' + esc(it.theme.text) + '</p></div>';
-    html += '<div class="tl-sec"><b>용신·기신 부합 근거</b><p style="margin:0 0 4px;font-size:.84rem;color:var(--text-dim)">' + esc(it.fit.line) + '</p>' +
-      '<ul class="tl-list">' + it.fit.parts.map(function (p) { return '<li>' + esc(p.text) + '</li>'; }).join('') + '</ul></div>';
-    html += '<div class="tl-sec"><b>원국과의 관계</b><div class="tl-rel-list">' + relPills(it.relations) + '</div></div>';
-    html += '<div class="tl-sec"><b>이 시기의 자기 점검 주제</b><ul class="tl-list">' + it.checks.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="tl-sub">' + it.ageRange + ' · ' + it.startYear + '~' + (it.endYear - 1) + '년</div>';
+    html += '<p class="tl-easy">' + esc(themeEasy(it)) + ' ' + esc(it.fit.easyLine || it.fit.line) + '</p>';
+    html += '<div class="chip-row"><span class="chip easy-chip">분위기 ' + esc(it.theme.title) + '</span>' +
+      '<span class="chip easy-chip">내게 ' + esc(fitEasy(it.fit.verdict)) + '</span></div>';
+    html += '<div class="tl-sec"><b>이 시기의 분위기</b><p style="margin:0;font-size:.88rem;color:var(--text-dim)">' + esc(it.theme.text) + '</p></div>';
+    html += '<div class="tl-sec"><b>이 시기에 챙길 일</b><ul class="tl-list">' + it.checks.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul></div>';
+    html += '<div class="tl-sec"><b>내 사주와 부딪히는 지점</b><div class="tl-rel-list">' + relPills(it.relations) + '</div></div>';
     html += '<div class="tl-sec"><b>포함된 해</b><div class="tl-years">' + it.years.map(function (y) {
       return '<span class="y' + (y.current ? ' current' : '') + '">' + y.year + ' ' + esc(y.ko) + '</span>';
     }).join('') + '</div></div>';
-    html += '<p class="notice" style="margin-top:8px">' + esc(it.fit.note) + '</p>';
+    html += '<details class="easy-basis"><summary>명리 용어·근거 보기</summary>' +
+      '<p>천간 ' + esc(it.stemGod) + ' · 지지 ' + esc(it.branchGod) + ' · 용신·기신 ' + esc(it.fit.verdict) + ' · 핵심 테마 ' + esc(it.theme.title) + '</p>' +
+      '<ul>' + it.fit.parts.map(function (p) { return '<li>' + esc(p.text) + '</li>'; }).join('') + '</ul>' +
+      '<p>' + esc(it.fit.note) + '</p></details>';
     return html;
   }
 
   function seunDetailHTML(it) {
     var html = '<h4>' + it.year + '년 · ' + esc(it.ko) + ' <small>(' + esc(it.hanja) + ')</small>' + (it.current ? ' <span class="badge">올해</span>' : '') + '</h4>';
-    html += '<div class="tl-sub">' + it.age + '세 · 천간 ' + esc(it.stemGod) + ' · 지지 ' + esc(it.branchGod) + ' · 용신·기신 ' + esc(it.fit.verdict) + '</div>';
-    html += '<div class="tl-sec"><b>십성 흐름</b><p style="margin:0;font-size:.86rem;color:var(--text-dim)">' + esc(it.flow.text) + '</p></div>';
-    html += '<div class="tl-sec"><b>원국과의 관계</b><div class="tl-rel-list">' + relPills(it.relations) + '</div></div>';
+    html += '<div class="tl-sub">' + it.age + '세</div>';
+    html += '<p class="tl-easy">' + esc(themeEasy(it)) + ' ' + esc(it.fit.easyLine || it.fit.line) + '</p>';
+    html += '<div class="chip-row"><span class="chip easy-chip">이 해의 기운 ' + esc(godEasy(it.stemGod)) + '</span>' +
+      '<span class="chip easy-chip">내게 ' + esc(fitEasy(it.fit.verdict)) + '</span></div>';
+    html += '<div class="tl-sec"><b>이 해의 분위기</b><p style="margin:0;font-size:.88rem;color:var(--text-dim)">' + esc(it.flow.text) + '</p></div>';
+    html += '<div class="tl-sec"><b>내 사주와 부딪히는 지점</b><div class="tl-rel-list">' + relPills(it.relations) + '</div></div>';
     if (it.daeun) {
-      html += '<div class="tl-sec"><b>현재 대운과의 관계</b><p style="margin:0;font-size:.84rem;color:var(--text-dim)">' +
-        it.daeun.order + '번째 대운 ' + esc(it.daeun.ko) + (it.daeun.summary ? ' — ' + esc(it.daeun.summary) : ' — 뚜렷한 합·충 없음') + '</p></div>';
+      html += '<div class="tl-sec"><b>지금 큰 흐름과의 관계</b><p style="margin:0;font-size:.86rem;color:var(--text-dim)">' +
+        it.daeun.order + '번째 큰 흐름(' + it.ageRange + ') ' + esc(it.daeun.ko) + (it.daeun.summary ? ' — ' + esc(it.daeun.summary) : ' — 뚜렷한 부딪힘 없음') + '</p></div>';
     }
     html += '<div class="tl-sec"><b>주의 · 활용 포인트</b><ul class="tl-list">' +
       it.cautions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') +
       it.do.map(function (c) { return '<li>활용: ' + esc(c) + '</li>'; }).join('') + '</ul></div>';
-    html += '<div class="tl-sec"><b>용신·기신 근거</b><ul class="tl-list">' + it.fit.parts.map(function (p) { return '<li>' + esc(p.text) + '</li>'; }).join('') + '</ul></div>';
+    html += '<details class="easy-basis"><summary>명리 용어·근거 보기</summary>' +
+      '<p>십성 흐름 — 천간 ' + esc(it.stemGod) + ' · 지지 ' + esc(it.branchGod) + ' · 용신·기신 ' + esc(it.fit.verdict) + '</p>' +
+      '<ul>' + it.fit.parts.map(function (p) { return '<li>' + esc(p.text) + '</li>'; }).join('') + '</ul></details>';
     return html;
   }
 
   function wolunDetailHTML(it) {
     var html = '<h4>' + esc(it.name) + ' 월 · ' + esc(it.ko) + ' <small>(' + esc(it.hanjaGanzi) + ')</small></h4>';
-    html += '<div class="tl-sub">절입 ' + esc(it.start) + ' · 천간 ' + esc(it.stemGod) + ' · 지지 ' + esc(it.branchGod) + ' · 용신·기신 ' + esc(it.fit.verdict) + '</div>';
-    html += '<div class="tl-sec"><b>십성 흐름</b><p style="margin:0;font-size:.86rem;color:var(--text-dim)">' + esc(it.flow.text) + '</p></div>';
-    html += '<div class="tl-sec"><b>원국과의 관계</b><div class="tl-rel-list">' + relPills(it.relations) + '</div></div>';
-    html += '<div class="tl-sec"><b>행동 가이드</b><ul class="tl-list">' +
+    html += '<div class="tl-sub">이 달의 시작 ' + esc(it.start) + '</div>';
+    html += '<p class="tl-easy">' + esc(themeEasy(it)) + ' ' + esc(it.fit.easyLine || it.fit.line) + '</p>';
+    html += '<div class="chip-row"><span class="chip easy-chip">이 달의 기운 ' + esc(godEasy(it.stemGod)) + '</span>' +
+      '<span class="chip easy-chip">내게 ' + esc(fitEasy(it.fit.verdict)) + '</span></div>';
+    html += '<div class="tl-sec"><b>이 달의 분위기</b><p style="margin:0;font-size:.88rem;color:var(--text-dim)">' + esc(it.flow.text) + '</p></div>';
+    html += '<div class="tl-sec"><b>내 사주와 부딪히는 지점</b><div class="tl-rel-list">' + relPills(it.relations) + '</div></div>';
+    html += '<div class="tl-sec"><b>이번 달 행동 가이드</b><ul class="tl-list">' +
       it.do.map(function (c) { return '<li>하면 좋은 일: ' + esc(c) + '</li>'; }).join('') +
       it.avoid.map(function (c) { return '<li>피하면 좋은 일: ' + esc(c) + '</li>'; }).join('') +
       it.checks.map(function (c) { return '<li>점검: ' + esc(c) + '</li>'; }).join('') + '</ul></div>';
+    html += '<details class="easy-basis"><summary>명리 용어·근거 보기</summary>' +
+      '<p>십성 흐름 — 천간 ' + esc(it.stemGod) + ' · 지지 ' + esc(it.branchGod) + ' · 용신·기신 ' + esc(it.fit.verdict) + '</p>' +
+      '<ul>' + it.fit.parts.map(function (p) { return '<li>' + esc(p.text) + '</li>'; }).join('') + '</ul></details>';
     return html;
   }
 
@@ -2045,23 +2149,23 @@
   function todayContextHTML(tl) {
     var html = '<div class="today-grid">';
     var d = tl.daeun.current;
-    html += '<div class="today-ctx"><div class="tc-k">현재 대운</div>' +
+    html += '<div class="today-ctx"><div class="tc-k">지금 지나가는 큰 흐름</div>' +
       (d ? '<div class="tc-v">' + esc(d.ko) + ' <small>' + esc(d.ageRange) + '</small></div>' +
-        '<div class="tc-s">' + esc(d.theme.title) + ' · ' + esc(d.stemGod) + '·' + esc(d.branchGod) + '</div>' +
-        '<div class="tc-fit">용신·기신 ' + esc(d.fit.verdict) + ' · ' + esc(d.fit.line) + '</div>'
-        : '<div class="tc-v">첫 대운 전</div><div class="tc-s">대운이 시작되기 전이라 세운만으로 봅니다.</div>') +
+        '<div class="tc-s">' + esc(d.theme.title) + ' — ' + esc(godEasy(d.stemGod)) + '</div>' +
+        '<div class="tc-fit">내게 ' + esc(fitEasy(d.fit.verdict)) + ' · ' + esc(d.fit.easyLine || d.fit.line) + '</div>'
+        : '<div class="tc-v">아직 시작 전</div><div class="tc-s">큰 흐름이 시작되기 전이라 한 해 흐름만으로 봐요.</div>') +
       '</div>';
     var y = tl.today.year;
-    html += '<div class="today-ctx"><div class="tc-k">올해 세운</div>' +
+    html += '<div class="today-ctx"><div class="tc-k">올해의 기운</div>' +
       (y ? '<div class="tc-v">' + y.year + '년 ' + esc(y.ko) + '</div>' +
-        '<div class="tc-s">' + esc(y.stemGod) + ' · ' + esc(y.branchGod) + ' — ' + esc(y.flow) + '</div>' +
-        '<div class="tc-fit">용신·기신 ' + esc(y.fit) + '</div>'
+        '<div class="tc-s">' + esc(y.flow) + '</div>' +
+        '<div class="tc-fit">내게 ' + esc(fitEasy(y.fit)) + '</div>'
         : '<div class="tc-v">계산 없음</div>') + '</div>';
     var m = tl.today.month;
-    html += '<div class="today-ctx"><div class="tc-k">이번 달 월운</div>' +
+    html += '<div class="today-ctx"><div class="tc-k">이번 달의 기운</div>' +
       (m ? '<div class="tc-v">' + esc(m.name) + ' · ' + esc(m.ko) + '</div>' +
-        '<div class="tc-s">' + esc(m.stemGod) + ' · ' + esc(m.branchGod) + ' · 절입 ' + esc(m.start) + '</div>'
-        : '<div class="tc-v">월운 범위 밖</div><div class="tc-s">기준 연도의 12개월 월운 범위를 벗어난 날짜입니다.</div>') + '</div>';
+        '<div class="tc-s">' + esc(godEasy(m.stemGod)) + (m.branchGod && m.branchGod !== m.stemGod ? ' · ' + esc(godEasy(m.branchGod)) : '') + '</div>'
+        : '<div class="tc-v">범위 밖</div><div class="tc-s">기준 연도의 12개월 범위를 벗어난 날짜예요.</div>') + '</div>';
     html += '</div>';
     return html;
   }
@@ -2069,11 +2173,11 @@
   function weekStripHTML(week) {
     var html = '<div class="week-strip">';
     week.forEach(function (d) {
-      var tag = d.relations.chung.length ? '충' : (d.relations.hap.length ? '합' : (d.relations.hyeong.length ? '형' : ''));
+      var tag = d.relations.chung.length ? '부딪힘' : (d.relations.hap.length ? '묶임' : (d.relations.hyeong.length ? '답답' : '무난'));
       var cls = d.relations.chung.length ? 'chung' : (d.relations.hap.length ? 'hap' : '');
       html += '<div class="wd' + (d.current ? ' current' : '') + '">' +
         '<span>' + d.date.slice(5) + '</span><b>' + esc(d.ko) + '</b>' +
-        '<span class="wtag ' + cls + '">' + esc(d.stemGod) + (tag ? ' · ' + tag : '') + '</span></div>';
+        '<span class="wtag ' + cls + '">' + esc(tag) + '</span></div>';
     });
     html += '</div>';
     return html;
@@ -2099,8 +2203,8 @@
       '<div class="brief-sign"><span class="seal-mini" aria-hidden="true">命</span><span>' + esc(meta.signature) + '</span></div></div></div>';
 
     html += '<div class="card">';
-    html += '<div class="card-title"><h2>' + esc(t.date) + ' · ' + esc(t.day.hanja + ' ' + t.day.ko) + '</h2>' +
-      '<span class="hint">천간 ' + esc(t.day.stemGod) + ' · 지지 ' + esc(t.day.branchGod) + '</span></div>';
+    html += '<div class="card-title"><h2>' + esc(t.date) + '</h2>' +
+      '<span class="hint">' + esc(godEasy(t.day.stemGod)) + '</span></div>';
     html += '<div class="today-date-row"><label for="todayDate">다른 날짜 보기</label>' +
       '<input type="date" id="todayDate" min="1900-01-01" max="2050-12-31" value="' +
       todayViewDate.year + '-' + pad2(todayViewDate.month) + '-' + pad2(todayViewDate.day) + '">' +
@@ -2496,17 +2600,22 @@
     html += '<div class="cc-pillars">' +
       '<span>' + esc(c.pillars.year) + '</span><span>' + esc(c.pillars.month) + '</span>' +
       '<span>' + esc(c.pillars.day) + '</span><span>' + esc(c.pillars.hour || '?') + '</span></div>';
-    html += '<div class="cc-meta">일간 <b>' + esc(c.dayHanja + ' ' + c.dayKo) + '</b> · ' + esc(c.strength) + ' · ' + esc(c.gyeok) + '</div>';
-    html += '<div class="cc-meta">최강 십성 ' + esc(c.topGroup) + ' ' + pct1(c.topGroupRatio) + '</div>';
+    html += '<div class="cc-meta">' + esc(c.dayKo) + ' 기운 · 힘은 ' + esc(EZ() ? EZ().strengthShort(c.strength) : c.strength) + ' · ' + esc(c.gyeok) + '</div>';
+    html += '<div class="cc-meta">제일 센 성질 ' + esc(groupEasy(c.topGroup)) + ' ' + pct1(c.topGroupRatio) + '</div>';
+    html += '<details class="easy-basis"><summary>명리 표기 보기</summary><p>일간 ' + esc(c.dayHanja + ' ' + c.dayKo) +
+      ' · 신강·신약 ' + esc(c.strength) + ' · 격국 ' + esc(c.gyeok) + ' · 최강 십성 ' + esc(c.topGroup) + '</p></details>';
     html += '</div>';
     return html;
   }
 
   function compatCardHTML(card) {
     var html = '<div class="compat-card">';
-    html += '<div class="cc-head"><h4>' + esc(card.title) + '</h4>' + gradeBadge(card.strength) + '</div>';
-    html += '<div class="cc-basis">' + esc(card.basis) + '</div>';
-    html += '<div class="cc-text">' + esc(card.text) + '</div>';
+    html += '<div class="cc-head"><h4>' + esc(card.easyTitle || card.title) + '</h4>' + gradeBadge(card.strength) + '</div>';
+    if (card.easy) {
+      html += '<div class="cc-easy">' + esc(card.easy) + '</div>';
+    } else {
+      html += '<div class="cc-text">' + esc(card.text) + '</div>';
+    }
     if (card.points) {
       html += '<ul class="cc-points">' + card.points.map(function (p) {
         return '<li class="p-' + (p.strength === '높음' ? 'high' : p.strength === '보통' ? 'mid' : 'low') + '">' + esc(p.text) + '</li>';
@@ -2522,6 +2631,7 @@
       }).join('') + '</div>';
     }
     if (card.counter) html += '<div class="cc-counter">반대 해석: ' + esc(card.counter) + '</div>';
+    html += '<details class="easy-basis"><summary>명리 용어·근거 보기</summary><p>' + esc(card.basis) + '</p>' + (card.text && card.easy ? '<p>' + esc(card.text) + '</p>' : '') + '</details>';
     html += '</div>';
     return html;
   }
@@ -2529,12 +2639,18 @@
   function renderCompat(res) {
     var body = $('#compatBody');
     if (!body) return;
+    var ez = (EZ() && EZ().compatEasy) ? EZ().compatEasy(res) : null;
     var html = '';
     html += '<div class="card"><div class="card-title"><h2>두 사람의 원국</h2><span class="hint">각각 만세력·구조 분석으로 계산</span></div>' +
       '<div class="compat-charts">' + compatChartHTML(res.a) + compatChartHTML(res.b) + '</div>' +
       (res.samePerson ? '<p class="notice">같은 사람의 출생 정보를 양쪽에 입력했습니다. 자기 자신과의 비교는 원래 용도가 아니므로 참고용으로만 보세요.</p>' : '') +
       '</div>';
-    html += '<div class="card"><div class="card-title"><h2>관계 비교</h2><span class="hint">일간 · 일지 · 오행 · 십성</span></div>';
+    html += '<div class="card"><div class="card-title"><h2>관계 비교</h2><span class="hint">쉬운 말 우선</span></div>';
+    if (ez) {
+      html += '<div class="compat-easy"><h3>' + esc(res.a.label + ' · ' + res.b.label) + ' 궁합 한눈에</h3>' +
+        '<p>' + esc(ez.lead) + '</p><p>' + esc(ez.branch) + '</p>' +
+        '<p><b>오늘 해볼 것</b> ' + esc(ez.tip) + '</p></div>';
+    }
     ['dayStem', 'dayBranch', 'hourBranch', 'elements', 'tenGods', 'personality', 'communication', 'conflict', 'strategy'].forEach(function (k) {
       if (res.cards[k]) html += compatCardHTML(res.cards[k]);
     });
@@ -3323,6 +3439,7 @@
     syncSettingsUI();
     applyDefaultsToForm();
     renderHomeCharacter();
+    bindPrintDetails();
     currentRoast = settings.roastIntensity;
     bindEvents();
     bindTodayView();
@@ -3334,11 +3451,30 @@
     else setView('home', { noScroll: true });
   }
 
+  /* 인쇄(PDF)할 때는 접힌 근거까지 모두 펼쳐서 출력하고, 끝나면 다시 접는다. */
+  function bindPrintDetails() {
+    if (!global.addEventListener) return;
+    global.addEventListener('beforeprint', function () {
+      $$('details').forEach(function (d) {
+        if (!d.open) { d.open = true; d.setAttribute('data-print-open', '1'); }
+      });
+    });
+    global.addEventListener('afterprint', function () {
+      $$('details[data-print-open]').forEach(function (d) {
+        d.open = false;
+        d.removeAttribute('data-print-open');
+      });
+    });
+  }
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
   global.NOAH.App = {
     setView: setView,
+    openAllDetails: function () {
+      $$('details').forEach(function (d) { d.open = true; });
+    },
     renderResult: renderResult,
     renderRecords: renderRecords,
     openRecord: openRecord,

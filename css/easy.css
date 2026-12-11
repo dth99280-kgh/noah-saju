@@ -1,0 +1,415 @@
+/* ============================================================
+   NOAH SAJU — 쉬운 설명 레이어 (EASY)
+   한 줄 별명 · 성질 분석 · 쉬운 항목 · 접힌 명리 근거
+   ============================================================ */
+
+.easy-card {
+  border: 1px solid var(--line-strong);
+  background:
+    radial-gradient(700px 260px at 100% 0%, rgba(217, 182, 101, 0.1), transparent 62%),
+    linear-gradient(180deg, rgba(217, 182, 101, 0.06), transparent 46%),
+    var(--surface);
+}
+
+.easy-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.easy-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.easy-head h2 { margin: 2px 0 0; }
+
+.easy-nick {
+  display: block;
+  padding: 14px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(217, 182, 101, 0.3);
+  background: rgba(217, 182, 101, 0.07);
+  margin-bottom: 10px;
+}
+
+.easy-nick-label {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  color: var(--gold);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.easy-nick b {
+  display: block;
+  font-size: clamp(1.06rem, 4.4vw, 1.34rem);
+  line-height: 1.4;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.easy-oneliner {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--text-dim);
+  word-break: keep-all;
+}
+
+.easy-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.easy-tag {
+  font-size: 0.76rem;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--gold-soft);
+}
+
+.easy-block {
+  padding: 14px 0 0;
+  border-top: 1px dashed var(--line);
+  margin-top: 14px;
+}
+
+.easy-block:first-of-type { border-top: 0; margin-top: 0; padding-top: 0; }
+
+.easy-block h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 1rem;
+  color: var(--text);
+}
+
+.easy-block h3 .easy-no {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(217, 182, 101, 0.16);
+  color: var(--gold);
+  font-size: 0.76rem;
+  font-weight: 700;
+  flex: 0 0 auto;
+}
+
+.easy-lead {
+  margin: 0 0 10px;
+  font-size: 0.95rem;
+  line-height: 1.7;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.easy-points {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.easy-points li {
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  font-size: 0.9rem;
+  line-height: 1.62;
+  color: var(--text-dim);
+  word-break: keep-all;
+}
+
+.easy-points li b {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+  margin-bottom: 2px;
+}
+
+.easy-tip {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(88, 184, 148, 0.32);
+  background: rgba(88, 184, 148, 0.08);
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+  word-break: keep-all;
+}
+
+.easy-tip b {
+  color: var(--ok);
+  flex: 0 0 auto;
+  font-size: 0.76rem;
+  padding-top: 2px;
+}
+
+/* 기운 비율 막대 */
+.easy-elements {
+  margin: 4px 0 12px;
+  display: grid;
+  gap: 7px;
+}
+
+.easy-el-row {
+  display: block;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+  margin-bottom: 2px;
+}
+
+.easy-el-row .el-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 3px;
+}
+
+.easy-el-row .pbar { display: block; width: 100%; height: 8px; border-radius: 999px; overflow: hidden; }
+.easy-el-row .pbar > span { display: block; height: 100%; border-radius: 999px; }
+.easy-el-row .el-name { display: flex; align-items: center; gap: 6px; word-break: keep-all; min-width: 0; }
+.easy-el-row .el-name i { font-style: normal; font-weight: 700; }
+.easy-el-row .el-val { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* 접힌 명리 근거 */
+.easy-basis {
+  margin-top: 10px;
+  border-top: 1px dashed var(--line);
+  padding-top: 8px;
+}
+
+.easy-basis > summary {
+  cursor: pointer;
+  list-style: none;
+  font-size: 0.78rem;
+  color: var(--gold);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 0;
+}
+
+.easy-basis > summary::-webkit-details-marker { display: none; }
+
+.easy-basis > summary::before {
+  content: "＋";
+  font-size: 0.8rem;
+  color: var(--gold);
+}
+
+.easy-basis[open] > summary::before { content: "－"; }
+
+.easy-basis ul {
+  margin: 6px 0 2px;
+  padding-left: 16px;
+  font-size: 0.78rem;
+  line-height: 1.62;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.easy-basis p {
+  margin: 6px 0 2px;
+  font-size: 0.8rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* 구조 요약 등 기존 카드를 접는 래퍼 */
+.easy-fold {
+  margin: 16px 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.easy-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.88rem;
+  color: var(--text-dim);
+  background: var(--surface-2);
+}
+
+.easy-fold > summary::-webkit-details-marker { display: none; }
+.easy-fold > summary b { color: var(--text); font-size: 0.94rem; }
+.easy-fold > summary span { color: var(--gold); font-size: 0.78rem; }
+.easy-fold > summary::after { content: "▾"; color: var(--gold); font-size: 0.8rem; }
+.easy-fold[open] > summary::after { content: "▴"; }
+.easy-fold .easy-fold-body { padding: 12px 12px 4px; }
+.easy-fold .card { margin: 0 0 12px; box-shadow: none; }
+
+/* 상세 해석 항목: 쉬운 설명 먼저 */
+.int-plain {
+  margin: 0 0 8px;
+  font-size: 0.95rem;
+  line-height: 1.72;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.int-tip {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+  padding: 9px 11px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(88, 184, 148, 0.28);
+  background: rgba(88, 184, 148, 0.07);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+  word-break: keep-all;
+  margin-bottom: 4px;
+}
+
+.int-tip b { color: var(--ok); flex: 0 0 auto; font-size: 0.74rem; padding-top: 2px; }
+
+.int-item .easy-basis { margin-top: 8px; }
+.int-item .easy-basis .int-evidence,
+.int-item .easy-basis .int-chain { margin-top: 8px; }
+
+/* 브리핑 말풍선 아래 명리 근거 */
+.brief-more {
+  margin-top: 6px;
+  font-size: 0.74rem;
+}
+
+.brief-more > summary {
+  cursor: pointer;
+  list-style: none;
+  color: var(--gold);
+  font-size: 0.72rem;
+}
+
+.brief-more > summary::-webkit-details-marker { display: none; }
+.brief-more p { margin: 5px 0 0; font-size: 0.76rem; line-height: 1.55; color: var(--muted); word-break: keep-all; }
+
+/* HARD ROAST 쉬운 본문 */
+.roast-item .roast-easy {
+  margin: 0 0 6px;
+  font-size: 0.98rem;
+  line-height: 1.68;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.roast-section .roast-easy {
+  margin: 0 0 6px;
+  font-size: 0.93rem;
+  line-height: 1.66;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.roast-section .roast-pro {
+  margin: 0 0 6px;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+/* 오늘의 운세·타임라인 쉬운 말 */
+.tl-easy {
+  margin: 2px 0 8px;
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.chip.easy-chip {
+  border-color: rgba(217, 182, 101, 0.36);
+  background: rgba(217, 182, 101, 0.08);
+  color: var(--gold-soft);
+}
+
+.compat-easy {
+  border: 1px solid rgba(217, 182, 101, 0.32);
+  background: rgba(217, 182, 101, 0.06);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.compat-easy h3 {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: var(--gold-soft);
+}
+
+.compat-easy p {
+  margin: 0 0 8px;
+  font-size: 0.93rem;
+  line-height: 1.68;
+  color: var(--text-dim);
+  word-break: keep-all;
+}
+
+.compat-easy p:last-child { margin-bottom: 0; }
+
+.cc-easy {
+  margin: 0 0 6px;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.compat-card .easy-basis { margin-top: 6px; }
+
+/* 공유 카드 미리보기 아래 안내 */
+.easy-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.6;
+  word-break: keep-all;
+}
+
+@media (max-width: 520px) {
+  .easy-nick b { font-size: 1.05rem; }
+  .easy-lead, .int-plain { font-size: 0.93rem; }
+  .easy-el-row { grid-template-columns: 62px 1fr 48px; }
+  .easy-points li, .easy-tip { font-size: 0.86rem; }
+}
+
+@media print {
+  .easy-basis { display: block; }
+  .easy-basis > summary { display: none; }
+  .easy-fold { border: 0; }
+  .easy-fold > summary { display: none; }
+}

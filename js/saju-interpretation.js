@@ -16,7 +16,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var ELS = ['목', '화', '토', '금', '수'];
   var HANJA = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
   var GEN = { 목: '화', 화: '토', 토: '금', 금: '수', 수: '목' };
@@ -49,43 +49,43 @@
   var TONES = {
     0: {
       level: 0, key: 'soft', label: '부드러운 분석', pose: 'advice', accent: 0,
-      open: '차분하게, 있는 그대로 짚어 보겠습니다.',
+      open: '차분하게, 있는 그대로 짚어 볼게요.',
       lead: '조심스럽게 말하면, ',
-      tail: ' — 지금 알아차리면 충분히 조정할 수 있는 부분입니다.',
-      tails: [' — 지금 알아차리면 충분히 조정할 수 있는 부분입니다.', ' — 서두르지 않아도 괜찮습니다.', ' — 이 결을 알고 있으면 훨씬 수월합니다.'],
-      close: '이 구조를 탓할 필요는 없습니다. 다만 반복되는 지점은 한 번쯤 들여다볼 만합니다.'
+      tail: ' — 지금 알아차리면 충분히 조정할 수 있어요.',
+      tails: [' — 지금 알아차리면 충분히 조정할 수 있어요.', ' — 서두르지 않아도 괜찮아요.', ' — 이 결을 알고 있으면 훨씬 수월해요.'],
+      close: '이 구조를 탓할 필요는 없어요. 다만 반복되는 지점은 한 번쯤 들여다볼 만해요.'
     },
     3: {
       level: 3, key: 'balanced', label: '균형 잡힌 분석', pose: 'analyze', accent: 0.25,
-      open: '좋은 점과 불편한 점을 같은 무게로 놓고 보겠습니다.',
+      open: '좋은 점과 불편한 점을 같은 무게로 놓고 볼게요.',
       lead: '솔직히 짚으면, ',
-      tail: ' — 장점과 같은 뿌리에서 나온 결이라 함께 다뤄야 합니다.',
-      tails: [' — 장점과 같은 뿌리에서 나온 결이라 함께 다뤄야 합니다.', ' — 그래서 딱 잘라 말하기 어렵습니다.', ' — 한쪽만 보면 놓치는 부분입니다.'],
-      close: '강점을 살리는 일과 약점을 줄이는 일은 결국 같은 작업입니다.'
+      tail: ' — 장점과 같은 뿌리에서 나온 결이에요.',
+      tails: [' — 장점과 같은 뿌리에서 나온 결이에요.', ' — 그래서 딱 잘라 말하기 어려워요.', ' — 한쪽만 보면 놓치는 부분이에요.'],
+      close: '강점을 살리는 일과 약점을 줄이는 일은 결국 같은 작업이에요.'
     },
     5: {
       level: 5, key: 'direct', label: '현실적 직설', pose: 'analyze', accent: 0.5,
-      open: '돌려 말하지 않고 현실적으로 말하겠습니다.',
+      open: '돌려 말하지 않고 현실적으로 말할게요.',
       lead: '지금 구조대로면, ',
-      tail: ' — 이건 성격 문제가 아니라 구조의 문제입니다.',
-      tails: [' — 이건 성격 문제가 아니라 구조의 문제입니다.', ' — 좋게 말하면 강점, 나쁘게 말하면 반복입니다.', ' — 지금 구조대로면 같은 일이 다시 생깁니다.'],
-      close: '구조를 알면 바꿀 수 있고, 모르면 같은 자리에서 반복됩니다.'
+      tail: ' — 이건 성격 문제가 아니라 구조의 문제예요.',
+      tails: [' — 이건 성격 문제가 아니라 구조의 문제예요.', ' — 좋게 말하면 강점, 나쁘게 말하면 반복이에요.', ' — 지금 구조대로면 같은 일이 다시 생겨요.'],
+      close: '구조를 알면 바꿀 수 있고, 모르면 같은 자리에서 반복돼요.'
     },
     8: {
       level: 8, key: 'sharp', label: '강한 비판', pose: 'roast', accent: 0.8,
-      open: '불편해도 들어야 할 부분부터 말하겠습니다.',
+      open: '불편해도 들어야 할 부분부터 말할게요.',
       lead: '변명할 여지 없이, ',
-      tail: ' — 이 부분은 이미 여러 번 반복됐을 가능성이 큽니다.',
-      tails: [' — 이 부분은 이미 여러 번 반복됐을 가능성이 큽니다.', ' — 변명할 여지가 없는 구조입니다.', ' — 이건 운이 아니라 패턴입니다.'],
-      close: '아픈 말은 미워서가 아니라, 같은 손실을 줄이려고 하는 것입니다.'
+      tail: ' — 이 부분은 이미 여러 번 반복됐을 가능성이 커요.',
+      tails: [' — 이 부분은 이미 여러 번 반복됐을 가능성이 커요.', ' — 변명할 여지가 없는 구조예요.', ' — 이건 운이 아니라 패턴이에요.'],
+      close: '아픈 말은 미워서가 아니라, 같은 손실을 줄이려고 하는 거예요.'
     },
     10: {
       level: 10, key: 'roast', label: 'HARD ROAST', pose: 'roast', accent: 1,
-      open: '각오하세요. 사주는 당신 편이 아니라 사실 편입니다.',
+      open: '각오하세요. 사주는 당신 편이 아니라 사실 편이에요.',
       lead: '팩트만 말하면, ',
-      tail: ' — 좋게 포장해 줄 생각은 없습니다.',
-      tails: [' — 좋게 포장해 줄 생각은 없습니다.', ' — 이게 당신이 반복해 온 방식입니다.', ' — 듣기 싫어도 사실입니다.'],
-      close: '이 말이 불편하다면, 그 불편함이 정확히 다음 숙제입니다.'
+      tail: ' — 좋게 포장해 줄 생각은 없어요.',
+      tails: [' — 좋게 포장해 줄 생각은 없어요.', ' — 이게 당신이 반복해 온 방식이에요.', ' — 듣기 싫어도 사실이에요.'],
+      close: '이 말이 불편하다면, 그 불편함이 정확히 다음 숙제예요.'
     }
   };
   var LEVELS = [0, 3, 5, 8, 10];
@@ -367,7 +367,7 @@
     };
   }
 
-  function category(key, title, hanja, pose, items, extra) {
+  function category(key, title, hanja, pose, items, extra, f) {
     var c = {
       key: key, title: title, hanja: hanja, pose: pose,
       items: items,
@@ -375,6 +375,14 @@
       lists: extra && extra.lists ? extra.lists : null,
       checklist: extra && extra.checklist ? extra.checklist : null
     };
+    /* 쉬운 설명 레이어: 화면은 easy를 먼저 보여 주고, 위의 6단 근거는 접힌 토글로 보낸다. */
+    var Easy = global.NOAH && global.NOAH.SajuEasy;
+    if (Easy && f) {
+      try {
+        c.easyIntro = Easy.categoryIntro(key, f);
+        c.items.forEach(function (it) { it.easy = Easy.itemText(key, it, f); });
+      } catch (e) { /* 쉬운 설명을 못 만들면 전문 해석만 표시한다 */ }
+    }
     return c;
   }
 
@@ -530,7 +538,7 @@
 
     return category('personality', '기본 성향', '性', 'analyze', items, {
       headlines: ['타고난 결', '사고와 판단', '실행과 감정']
-    });
+    }, f);
   }
 
   /* ---------- 2. 장점과 약점 ---------- */
@@ -664,7 +672,7 @@
     return category('strengths', '장점과 약점', '優', 'analyze', items, {
       lists: { strengths: uniq(strengths).slice(0, 4), weaknesses: uniq(weaknesses).slice(0, 4) },
       checklist: checklist
-    });
+    }, f);
   }
 
   /* ---------- 3. 연애·결혼 ---------- */
@@ -758,7 +766,7 @@
       '관계 개선은 상대를 바꾸는 일이 아니라 대화의 규칙을 정하는 일에 가깝습니다.',
       '일주일에 한 번, 서로의 상태를 묻는 10분을 정해 두세요.'));
 
-    return category('love', '연애·결혼', '緣', 'advice', items);
+    return category('love', '연애·결혼', '緣', 'advice', items, null, f);
   }
 
   /* ---------- 4. 인간관계 ---------- */
@@ -822,7 +830,7 @@
       '갈등을 참는 것은 관리가 아닙니다. 참은 갈등은 다른 자리에서 터집니다.',
       '갈등이 생기면 ① 사실 ② 내 감정 ③ 요청 세 문장으로 나눠 말해 보세요.'));
 
-    return category('relation', '인간관계', '和', 'advice', items);
+    return category('relation', '인간관계', '和', 'advice', items, null, f);
   }
 
   /* ---------- 5. 재물·경제 ---------- */
@@ -906,7 +914,7 @@
       '의지로 관리하려는 계획은 대부분 3개월을 넘기지 못합니다. 구조로 관리해야 합니다.',
       '월 1회 15분, 세 줄(수입·고정지출·남은 돈)만 확인하는 루틴을 만드세요.'));
 
-    return category('wealth', '재물·경제', '財', 'advice', items);
+    return category('wealth', '재물·경제', '財', 'advice', items, null, f);
   }
 
   /* ---------- 6. 직업·사업 ---------- */
@@ -985,7 +993,7 @@
       '실패 가능성은 예측이 아니라 대비의 문제입니다. 어떤 사주도 실패를 확정하지 않습니다.',
       '중단 기준을 미리 정하세요. 예: 6개월 안에 최소 목표의 50%에 못 미치면 방향을 바꾼다.'));
 
-    return category('career', '직업·사업', '業', 'advice', items);
+    return category('career', '직업·사업', '業', 'advice', items, null, f);
   }
 
   /* ---------- 7. HARD ROAST ---------- */
@@ -993,7 +1001,10 @@
   function struggleCandidates(f) {
     var c = [];
     function add(score, key, title, basis, core, action) {
-      c.push({ score: score, key: key, title: title, basis: basis.filter(Boolean), core: core, action: action });
+      var E = global.NOAH && global.NOAH.SajuEasy;
+      var ez = null;
+      if (E) { try { ez = E.roast(key, f); } catch (e) { ez = null; } }
+      c.push({ score: score, key: key, title: title, basis: basis.filter(Boolean), core: core, action: action, easy: ez });
     }
     var strong = f.strengthKey === '신강' || f.strengthKey === '태왕';
     var weak = f.strengthKey === '신약' || f.strengthKey === '태약';
@@ -1122,12 +1133,18 @@
   function roastCore(f) {
     var cands = struggleCandidates(f).slice(0, 5);
     var top = cands.map(function (x, i) {
-      return { rank: i + 1, key: x.key, title: x.title, basis: x.basis, core: x.core, action: x.action };
+      return {
+        rank: i + 1, key: x.key, title: x.title, basis: x.basis, core: x.core, action: x.action,
+        easyTitle: x.easy ? x.easy.title : x.title,
+        easyCore: x.easy ? x.easy.core : x.core
+      };
     });
+    var Easy = global.NOAH && global.NOAH.SajuEasy;
+    function sec(key, text) { var v = ''; if (Easy) { try { v = Easy.roastSection(key, f); } catch (e) { v = ''; } } return v || text; }
 
     var habitEl = f.topGroup;
     var habits = {
-      title: '자기파괴적 습관 가능성',
+      title: '스스로 망치는 습관',
       basis: ['십성 1위 ' + f.topGroup + ' ' + p1(f.topGroupRatio), '관성 ' + p1(f.g.gwan)],
       core: GROUP_TEXT[habitEl].strong + ' 그런데 이 힘을 ' + (habitEl === '인성' ? '준비' : habitEl === '식상' ? '말' : habitEl === '재성' ? '계산' : habitEl === '관성' ? '규칙' : '밀어붙이기') + '에만 쓰면, ' +
         (habitEl === '인성' ? '시작하지 않는 것이 습관이 됩니다.' : habitEl === '식상' ? '마무리하지 않는 것이 습관이 됩니다.' : habitEl === '재성' ? '사람을 계산하는 것이 습관이 됩니다.' : habitEl === '관성' ? '융통성 없는 사람이 됩니다.' : '주변을 피곤하게 만드는 것이 습관이 됩니다.'),
@@ -1135,7 +1152,7 @@
     };
 
     var patterns = {
-      title: '반복하기 쉬운 실패 패턴',
+      title: '반복되는 실패 패턴',
       basis: [f.monthHits.length ? '월지 ' + hitsText(f.monthHits) : '월지 관계 단순', f.noRoot ? '일간 무근' : '일간 ' + f.dayRoot + ' 통근'],
       core: f.monthHits.length
         ? '어느 정도 올라간 뒤 중심에서 끊기는 패턴입니다. 끊기는 시점이 비슷하다면 그것은 운이 아니라 구조입니다.'
@@ -1153,14 +1170,14 @@
       관성: '책임이 강점일 때는 신뢰지만, 과해지면 융통성 없는 규칙이 됩니다.'
     };
     var flip = {
-      title: '장점이 단점으로 변하는 과정',
+      title: '장점이 단점으로 바뀌는 순간',
       basis: ['십성 1위 ' + f.topGroup + ' ' + p1(f.topGroupRatio), '격국 ' + f.gyeok],
       core: flipMap[f.topGroup] + ' 변하는 지점은 대개 성과가 나기 시작할 때입니다. 칭찬이 같은 습관을 강화하기 때문입니다.',
       action: '성과가 난 직후에 같은 방식을 한 번 의심해 보세요.'
     };
 
     var stubborn = {
-      title: '고집과 판단 오류',
+      title: '고집 때문에 생기는 판단 착오',
       basis: ['비겁 ' + p1(f.g.bi), '관성 ' + p1(f.g.gwan), f.overlaps[0] || '겹치는 관계 없음'],
       core: f.g.bi >= 22
         ? '비겁 ' + p1(f.g.bi) + '로 자기 판단의 확신이 강합니다. 확신이 강할수록 틀렸을 때 발견이 늦습니다.'
@@ -1179,11 +1196,17 @@
       action: '관계가 불편해질 때 “내가 옳은가”보다 “이 말이 도움이 되는가”를 먼저 물으세요.'
     };
 
+    habits.easy = sec('habits', habits.core);
+    patterns.easy = sec('patterns', patterns.core);
+    flip.easy = sec('flip', flip.core);
+    stubborn.easy = sec('stubborn', stubborn.core);
+    rel.easy = sec('relations', rel.core);
+
     var strategy = {
       title: '현실적인 개선 전략',
       items: [
         top[0].action,
-        '가장 약한 영역(' + f.lowGroup + ' ' + p1(f.lowGroupRatio) + ')을 사람이나 절차로 대신할 방법을 하나 정하기',
+        '가장 약한 영역(' + GROUP_TEXT[f.lowGroup].keyword + ' ' + p1(f.lowGroupRatio) + ')을 사람이나 절차로 대신할 방법을 하나 정하기',
         '월 1회, 같은 실수가 반복됐는지 세 줄로 점검하기',
         (f.g.in >= 25 ? '준비를 멈추는 마감 규칙 만들기' : '시작 전 10분 계획 규칙 만들기'),
         '결정 후 24시간 안에 뒤집지 않는다는 원칙 지키기'
@@ -1202,16 +1225,17 @@
       stubborn: stubborn,
       relations: rel,
       strategy: strategy,
-      finalBase: finalBase
+      finalBase: finalBase,
+      easyFinalBase: Easy ? (function () { try { return Easy.roastFinalBase(f, f.strengthKey); } catch (e) { return finalBase; } })() : finalBase
     };
   }
 
   var FINAL_LINES = {
-    0: '구조를 알았으니, 서두르지 말고 하나씩 고쳐 가면 됩니다.',
-    3: '강점과 약점이 같은 뿌리라는 것, 그것만 기억해도 절반은 달라집니다.',
-    5: '바꾸지 않으면 같은 자리에서 같은 방식으로 넘어집니다. 선택은 지금입니다.',
-    8: '이 구조를 알고도 그대로 산다면, 그건 사주 탓이 아니라 선택입니다.',
-    10: '사주는 변명이 아닙니다. 같은 패턴을 또 반복한다면, 이제 핑계는 없습니다.'
+    0: '구조를 알았으니, 서두르지 말고 하나씩 고쳐 가면 돼요.',
+    3: '강점과 약점이 같은 뿌리라는 것, 그것만 기억해도 절반은 달라져요.',
+    5: '바꾸지 않으면 같은 자리에서 같은 방식으로 넘어져요. 선택은 지금이에요.',
+    8: '이 구조를 알고도 그대로 산다면, 그건 사주 탓이 아니라 선택이에요.',
+    10: '사주는 변명이 아니에요. 같은 패턴을 또 반복한다면, 이제 핑계는 없어요.'
   };
 
   function roastOf(f, tone) {
@@ -1239,11 +1263,11 @@
     out.push('[' + roast.label + '] ' + v.open);
     var n = 0;
     roast.core.top.forEach(function (t) {
-      out.push(t.rank + '. ' + t.title + ' — ' + v.lead + t.core + tailAt(n++));
+      out.push(t.rank + '. ' + (t.easyTitle || t.title) + ' — ' + v.lead + (t.easyCore || t.core) + tailAt(n++));
       out.push('   대응: ' + t.action);
     });
     [roast.core.habits, roast.core.patterns, roast.core.flip, roast.core.stubborn, roast.core.relations].forEach(function (sec) {
-      out.push('· ' + sec.title + ' — ' + v.lead + sec.core + tailAt(n++));
+      out.push('· ' + sec.title + ' — ' + v.lead + (sec.easy || sec.core) + tailAt(n++));
     });
     out.push('· 개선 전략 — ' + roast.core.strategy.items.join(' / '));
     out.push('· 최종 한 문장 — ' + roast.finalLine);
@@ -1270,9 +1294,15 @@
       else core = '균형은 있으나 결단의 순간에 흔들리는 구조';
     }
     var hook = { 0: ' 이 결을 알면 훨씬 편하게 갈 수 있습니다.', 3: ' 장점과 약점이 같은 뿌리입니다.', 5: ' 그래서 같은 자리에서 반복됩니다.', 8: ' 이건 변명할 수 없는 구조입니다.', 10: ' 포장하지 않겠습니다. 이게 당신의 구조입니다.' }[tone.level] || '';
+    var baseLine = f.dayHanja + ' ' + f.dayKo + ' 일간 · ' + f.monthKo + '월(' + f.monthHanja + '월) ' + f.gyeok + ' — ' + core + '.' + hook;
+    var Easy = global.NOAH && global.NOAH.SajuEasy;
+    var easy = null;
+    if (Easy) { try { easy = Easy.briefing(f, tone.level); } catch (e) { easy = null; } }
     return {
-      line: f.dayHanja + ' ' + f.dayKo + ' 일간 · ' + f.monthKo + '월(' + f.monthHanja + '월) ' + f.gyeok + ' — ' + core + '.' + hook,
-      core: core,
+      line: easy ? easy.line : baseLine,
+      core: easy ? easy.core : core,
+      baseLine: baseLine,
+      nickname: easy ? Easy.nicknameOf(f) : '',
       pose: 'analyze'
     };
   }
@@ -1303,6 +1333,9 @@
       caveats.push('출생시간을 몰라 시주 없이 삼주로 해석했습니다. 시주가 더해지면 판정과 해석이 달라질 수 있습니다.');
     }
 
+    var E = global.NOAH && global.NOAH.SajuEasy;
+    var easy = null;
+    if (E) { try { easy = E.build(f); } catch (e) { easy = null; } }
     return {
       version: VERSION,
       tone: { level: tone.level, key: tone.key, label: tone.label, pose: tone.pose, accent: tone.accent },
@@ -1316,6 +1349,7 @@
         elements: f.el
       },
       briefing: briefingOf(f, tone),
+      easy: easy,
       categories: cats,
       roast: roastOf(f, tone),
       meta: {
@@ -1328,22 +1362,33 @@
     };
   }
 
-  /* 해석 전체를 평문으로 (복사·내보내기용) */
+  /* 해석 전체를 평문으로 (복사·내보내기용) — 쉬운 설명을 먼저, 전문 근거는 뒤로 */
   function renderText(interp) {
     if (!interp) return '';
     var out = [];
-    out.push('NOAH SAJU — 상세 해석 (' + interp.meta.engine + ')');
+    out.push('NOAH SAJU — 사주 풀이 (' + interp.meta.engine + ')');
     out.push(interp.briefing.line);
     out.push('');
+    if (interp.easy) {
+      out.push('■ 한 줄 별명');
+      out.push(interp.easy.nickname);
+      out.push(interp.easy.oneLiner);
+      out.push('');
+      interp.easy.blocks.forEach(function (b) {
+        out.push('■ ' + b.title);
+        out.push(b.lead);
+        (b.points || []).forEach(function (p) { out.push('· ' + p.k + ': ' + p.t); });
+        out.push('→ 오늘 해볼 것: ' + b.tip);
+        out.push('');
+      });
+    }
     interp.categories.forEach(function (c) {
       out.push('■ ' + c.title + ' (' + c.hanja + ')');
+      if (c.easyIntro) out.push(c.easyIntro);
       c.items.forEach(function (it) {
-        out.push('· ' + it.label + ' [근거 ' + it.strength + ']');
-        out.push('  근거: ' + it.evidence);
-        out.push('  전통: ' + it.traditional);
-        out.push('  현대: ' + it.modern);
-        out.push('  반대: ' + it.counter);
-        out.push('  대응: ' + it.action);
+        out.push('· ' + (it.easy && it.easy.label ? it.easy.label : it.label));
+        if (it.easy && it.easy.line) out.push('  ' + it.easy.line);
+        if (it.easy && it.easy.tip) out.push('  → ' + it.easy.tip);
       });
       if (c.lists) {
         out.push('  강점: ' + c.lists.strengths.join(' / '));
@@ -1353,6 +1398,15 @@
     });
     out.push('■ HARD ROAST (' + interp.roast.label + ')');
     out.push(renderRoastText(interp.roast));
+    out.push('');
+    out.push('■ 명리학적 근거 (전문 용어)');
+    out.push('일간 ' + interp.facts.dayHanja + ' ' + interp.facts.dayKo + ' · 월령 ' + interp.facts.monthKo +
+      ' · 신강·신약 ' + interp.facts.strength + ' · 격국 ' + interp.facts.gyeok + ' · 용신 ' + interp.facts.eokbu + '/' + interp.facts.johu);
+    interp.categories.forEach(function (c) {
+      c.items.forEach(function (it) {
+        out.push('· ' + it.label + ' [근거 ' + it.strength + '] ' + it.evidence);
+      });
+    });
     out.push('');
     out.push(interp.meta.disclaimer);
     return out.join('\n');

@@ -175,8 +175,16 @@
       verdict = '중립';
       line = '세 관점의 용신·기신에 뚜렷이 걸리지 않는 기운입니다. 원국의 기본 성향이 그대로 드러납니다.';
     }
+    var easyLine = {
+      '부합': '내게 잘 맞는 기운이 오는 때예요. 미뤄 둔 일을 일정에 넣어 보기 좋아요.',
+      '부분 부합': '직접 잘 맞는 기운은 아니지만 도움은 되는 때예요. 작은 시도부터 쌓기 좋아요.',
+      '혼재': '좋은 기운과 버거운 기운이 섞인 때예요. 벌이는 일과 지키는 일을 나눠서 하세요.',
+      '어긋남': '내게 버거운 기운이 오는 때예요. 새로 벌이기보다 정리와 회복에 힘을 쓰세요.',
+      '견제': '힘이 새는 지점이 있는 때예요. 먼저 새는 곳을 막으세요.',
+      '중립': '특별히 밀거나 당기는 기운이 없는 때예요. 평소 방식이 그대로 나와요.'
+    }[verdict];
     return {
-      verdict: verdict, line: line, parts: parts,
+      verdict: verdict, line: line, easyLine: easyLine, parts: parts,
       favor: favor, sub: sub, against: against, guard: guard, conflict: conflict,
       note: '용신·기신은 학파와 관점(억부·조후·통관)에 따라 달라질 수 있습니다. 이 판정은 후보 비교이며 사건의 발생 여부를 뜻하지 않습니다.'
     };
@@ -486,12 +494,20 @@
 
   function dayLine(rel, flow, fit) {
     var parts = [];
-    if (rel && rel.chung.length) parts.push('흐름이 한 번 끊기는 날이라 확정보다 확인이 낫습니다');
-    if (rel && rel.hap.length) parts.push('사람과 일이 묶이기 쉬운 날이라 조건을 분명히 하면 좋습니다');
+    if (rel && rel.chung.length) parts.push('흐름이 한 번 끊기는 날이라 확정보다 확인이 나아요');
+    if (rel && rel.hap.length) parts.push('사람과 일이 묶이기 쉬운 날이라 조건을 분명히 하면 좋아요');
     if (rel && rel.hyeong.length) parts.push('말과 서류에서 마찰이 생기기 쉬우니 한 번 더 보세요');
     if (rel && (rel.pa.length || rel.hae.length)) parts.push('약속이 어긋나기 쉬운 날이라 기록으로 남기세요');
-    if (!parts.length) parts.push('원국과 크게 부딪히지 않는 담백한 날입니다. 미뤄 둔 일을 정리하기 좋습니다');
-    return '오늘은 ' + flow.stem + '·' + flow.branch + '의 기운이 도착합니다. ' + parts.slice(0, 2).join('. ') + '.';
+    if (!parts.length) parts.push('내 사주와 크게 부딪히지 않는 담백한 날이에요. 미뤄 둔 일을 정리하기 좋아요');
+    var E = global.NOAH && global.NOAH.SajuEasy;
+    var name;
+    if (E) {
+      var a = E.godEasy(flow.stem), b = E.godEasy(flow.branch);
+      name = a + (b && b !== a ? '과 ' + b : '');
+    } else {
+      name = flow.stem + '·' + flow.branch + '의 기운';
+    }
+    return '오늘은 ' + name + '이 함께 오는 날이에요. ' + parts.slice(0, 2).join('. ') + '.';
   }
 
   function sevenDays(result, analysis, dateParts) {
@@ -545,8 +561,8 @@
     var monthCtx = monthContextAt(day);
     var daeunCurrent = daeunTimeline(result, analysis, refYear).current;
     var personaLine = day.line;
-    if (day.fit && day.fit.verdict === '부합') personaLine += ' 용신과 겹치는 기운이라, 미뤄 둔 작은 일 하나를 처리하기에 좋습니다.';
-    else if (day.fit && day.fit.verdict === '어긋남') personaLine += ' 기신이 겹치는 날이라, 새로 시작하기보다 정리와 회복에 시간을 쓰는 편이 낫습니다.';
+    if (day.fit && day.fit.verdict === '부합') personaLine += ' 내게 잘 맞는 기운이 오는 날이라, 미뤄 둔 작은 일 하나를 처리하기 좋아요.';
+    else if (day.fit && day.fit.verdict === '어긋남') personaLine += ' 내게 버거운 기운이 오는 날이라, 새로 시작하기보다 정리와 회복에 시간을 쓰는 편이 나아요.';
     return {
       date: day.date, day: day,
       month: monthCtx ? {

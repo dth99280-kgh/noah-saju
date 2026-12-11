@@ -250,7 +250,19 @@ JS 해석 엔진(NOAH.SajuInterpretation)과 AI 연결 모듈(NOAH.SajuAI)을 �
 | 브리핑에 일간·월령·격국 포함 | 통과 |
 | 연애 항목에 배우자궁(일지) 근거 / 재물 항목에 재성 구조 | 통과 |
 
-**PHASE 3 소계: 검사 73건 + 개별 확인 1,040건 · 실패 0건**
+## J. 쉬운 설명 레이어 (EASY) — 2026-12-11 추가
+
+| 검사 | 결과 |
+|---|---|
+| 한 줄 별명·핵심 요약·성질 분석 3블록(타고난 성격 / 일·공부·돈 / 사람) | 통과 |
+| 블록마다 요약·예시(3개 이상)·오늘 해볼 것 팁·명리 근거 | 통과 |
+| 기운 비율 5행 | 통과 |
+| 쉬운 설명(별명·요약·블록·40개 항목 라벨/문장/팁)에 명리 전문 용어 0건 | 통과 |
+| 쉬운 설명에 확정 예언·임의 확률·인신공격 0건 | 통과 |
+| HARD ROAST TOP 5·5개 고정 항목에 쉬운 제목·본문 | 통과 |
+| 평문 해석이 한 줄 별명으로 시작 | 통과 |
+
+**PHASE 3 소계: 검사 88건 + 개별 확인 1,040건 · 실패 0건**
 
 ---
 
@@ -505,11 +517,11 @@ JS 해석 엔진(NOAH.SajuInterpretation)과 AI 연결 모듈(NOAH.SajuAI)을 �
 | 절기(DE421·KASI·입춘) | 3,847 | 실패 0 |
 | 사주 계산 (PHASE 1) | 2,450 | 실패 0 |
 | 구조 분석 (PHASE 2) | 4,667 | 실패 0 |
-| 상세 해석·HARD ROAST·AI (PHASE 3) | 1,113 | 실패 0 |
+| 상세 해석·HARD ROAST·AI·쉬운 설명 (PHASE 3) | 1,128 | 실패 0 |
 | 인생 흐름·블라인드·궁합 (PHASE 4·5) | 500 | 실패 0 |
-| 브라우저 E2E (PHASE 1~6, 모바일·PC) | 476 | 실패 0 |
-| 기록·저장·공유·백업·인쇄 (PHASE 6) | 153 | 실패 0 |
-| **합계** | **123,497건** | **실패 0** |
+| 브라우저 E2E (PHASE 1~6, 모바일·PC) | 506 | 실패 0 |
+| 기록·저장·공유·백업·인쇄 (PHASE 6) | 154 | 실패 0 |
+| **합계** | **123,543건** | **실패 0** |
 
 ---
 
@@ -675,7 +687,7 @@ python3 tests/verify_lunar.py        # 110,291건
 python3 tests/verify_solar_terms.py  # 절기 3,624 + KASI 72 + 입춘 151
 python3 tests/verify_manseryeok.py   # 2,450건
 python3 tests/verify_analysis.py     # PHASE 2: 33건 + 개별 대조 4,634건
-python3 tests/verify_interpretation.py  # PHASE 3: 73건 + 개별 확인 1,040건
+python3 tests/verify_interpretation.py  # PHASE 3: 88건 + 개별 확인 1,040건
 python3 tests/verify_phase45.py      # PHASE 4·5: 131건 + 개별 확인 369건
 python3 tests/verify_phase6.py       # PHASE 6: 153건 (기록·백업·공유 카드·인쇄·UI)
 python3 tests/e2e_test.py            # 브라우저 E2E 476건 (모바일·PC)

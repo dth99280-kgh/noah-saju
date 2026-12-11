@@ -5,6 +5,9 @@
 **PHASE 3**(캐릭터 UI/UX 리뉴얼 + 6대 영역 상세 해석 + HARD ROAST + 선택적 AI 연결),
 **PHASE 4**(인생 흐름 타임라인 · 오늘의 운세), **PHASE 5**(블라인드 검증 · 궁합 분석),
 **PHASE 6**(분석 기록·저장·공유·PDF/이미지·백업/복원)까지 구현되어 있습니다.
+2026-12-11에는 **쉬운 설명 레이어**로 개편했습니다 — 결과 화면 맨 위에 한 줄 별명과 통합 성질 분석
+(타고난 성격 / 일·공부·돈 / 사람을 대하는 스타일)을 일상어로 먼저 보여 주고, 한자·명리 용어·계산 근거는
+각 영역의 접힌 `[명리 용어·근거 보기]` 토글 안에 담았습니다.
 GitHub Pages 정적 호스팅(무료)으로 공개 배포하며, 배포 주소는 아래와 같습니다.
 
 - 배포 주소: **https://dth99280-kgh.github.io/noah-saju/** (저장소 `dth99280-kgh/noah-saju`, `main` / `/ (root)`)
@@ -66,7 +69,8 @@ noah-saju/
 │   ├── style.css            다크 기본(네이비·블랙·골드) + 라이트 테마, 모바일 우선
 │   ├── phase3.css           금박 아치·세로 족자·상세 해석·HARD ROAST·AI 패널 스타일
 │   ├── phase45.css          오늘의 운세·대운 타임라인·블라인드·궁합 스타일
-│   └── phase6.css           분석 기록·저장/공유·백업·인쇄(@media print) 스타일
+│   ├── phase6.css           분석 기록·저장/공유·백업·인쇄(@media print) 스타일
+│   └── easy.css             쉬운 설명 레이어(한 줄 별명·성질 분석·접힌 근거) 스타일
 ├── assets/characters/       아씨·도령 포즈 8종 WebP (base·analyze·advice·roast)
 ├── data/lunar-table.js      KASI 호환 음양력 테이블 1900~2050 (자동 생성)
 ├── js/
@@ -78,6 +82,7 @@ noah-saju/
 │   ├── saju-analysis.js     구조 분석(PHASE 2): 통근·투간·득령·득지·득세, 오행 세력,
 │   │                        신강·신약(학파 비교), 격국, 용신 후보, 합충형파해, 생극제화, 삼주 민감도
 │   ├── character.js         해설자(아씨·도령) 매칭·포즈 선택·이미지 경로
+│   ├── saju-easy.js         쉬운 설명 엔진: 한 줄 별명, 통합 성질 분석(성격·일·사람), 40개 항목 일상어, HARD ROAST 쉬운 말
 │   ├── saju-interpretation.js 상세 해석(PHASE 3): 6대 영역 6단 구조, HARD ROAST 0~10
 │   ├── saju-ai.js           선택적 AI 연결: 프롬프트 생성·복사, 키 저장, 외부 호출·폴백
 │   ├── saju-timeline.js     인생 흐름(PHASE 4): 대운 타임라인·세운·월운·일진·오늘의 운세

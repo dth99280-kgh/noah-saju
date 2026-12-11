@@ -49,18 +49,27 @@
       var pl = map[p];
       line.push(p + '주 ' + (pl ? pl.hanja + '(' + pl.ko + ')' : '미상'));
     });
-    out.push('사주팔자: ' + line.join('  '));
-    out.push('일간: ' + result.dayMaster.stemHanja + ' ' + result.dayMaster.stemKo + ' · ' + result.dayMaster.element + ' · ' + result.dayMaster.yinYang);
+    out.push('사주팔자(타고난 여덟 글자): ' + line.join('  '));
+    out.push('나의 기운(일간): ' + result.dayMaster.stemHanja + ' ' + result.dayMaster.stemKo + ' · ' + result.dayMaster.element);
 
+    var E = global.NOAH && global.NOAH.SajuEasy;
     if (analysis) {
       var els = analysis.elementPower.map(function (e) { return e.element + ' ' + (Math.round(e.ratio * 10) / 10) + '%'; });
-      out.push('오행 세력: ' + els.join(' / '));
-      out.push('신강·신약: ' + analysis.strength.traditional.label + ' ' + analysis.strength.traditional.score +
-        ' · 현대 ' + analysis.strength.modern.label + ' ' + (Math.round(analysis.strength.modern.ratio * 10) / 10) + '%');
-      out.push('격국: ' + analysis.gyeokguk.name + (analysis.gyeokguk.hanja ? ' ' + analysis.gyeokguk.hanja : ''));
-      out.push('용신 후보: 억부 ' + analysis.yongsin.eokbu.element + ' ' + analysis.yongsin.eokbu.tenGod +
-        ' · 조후 ' + analysis.yongsin.johu.element +
+      out.push('기운의 비율(오행 세력): ' + els.join(' / '));
+      out.push('힘의 세기: ' + (E ? E.strengthShort(analysis.strength.traditional.label) : analysis.strength.traditional.label) +
+        ' (' + analysis.strength.traditional.label + ' ' + analysis.strength.traditional.score + '/100 · 요즘 방식 ' +
+        analysis.strength.modern.label + ' ' + (Math.round(analysis.strength.modern.ratio * 10) / 10) + '%)');
+      out.push('성격 유형: ' + analysis.gyeokguk.name + (analysis.gyeokguk.hanja ? ' (' + analysis.gyeokguk.hanja + ')' : ''));
+      out.push('잘 맞는 기운: ' + analysis.yongsin.eokbu.element + ' ' + analysis.yongsin.eokbu.tenGod +
+        (analysis.yongsin.johu && analysis.yongsin.johu.element ? ' · 계절 보정 ' + analysis.yongsin.johu.element : '') +
         (analysis.yongsin.tonggwan && analysis.yongsin.tonggwan.element ? ' · 통관 ' + analysis.yongsin.tonggwan.element : ''));
+    }
+    if (interp && interp.easy) {
+      out.push('');
+      out.push('한 줄 별명: ' + interp.easy.nickname);
+      out.push(interp.easy.oneLiner);
+      var base = interp.easy.blocks && interp.easy.blocks[0];
+      if (base && base.tip) out.push('오늘 해볼 것: ' + base.tip);
     }
     if (interp && interp.briefing) {
       out.push('');
@@ -187,6 +196,22 @@
       strength: analysis ? (analysis.strength.traditional.label + ' ' + analysis.strength.traditional.score) : '',
       gyeok: analysis ? (analysis.gyeokguk.name + (analysis.gyeokguk.hanja ? ' ' + analysis.gyeokguk.hanja : '')) : '',
       yong: analysis ? (analysis.yongsin.eokbu.element + ' ' + analysis.yongsin.eokbu.tenGod) : '',
+      strengthPlain: analysis
+        ? ((global.NOAH && global.NOAH.SajuEasy) ? global.NOAH.SajuEasy.strengthShort(analysis.strength.traditional.label) : analysis.strength.traditional.label)
+        : '',
+      tagPlain: interp && interp.facts && interp.facts.groups ? (function () {
+        var g = interp.facts.groups, best = '비겁', bestV = -1;
+        var map = { 비겁: g['비겁'], 인성: g['인성'], 식상: g['식상'], 재성: g['재성'], 관성: g['관성'] };
+        Object.keys(map).forEach(function (k) { if (map[k] > bestV) { bestV = map[k]; best = k; } });
+        return (global.NOAH && global.NOAH.SajuEasy) ? global.NOAH.SajuEasy.groupEasy(best) : best;
+      })() : '',
+      fitPlain: analysis ? (function () {
+        var el = analysis.yongsin.eokbu.element;
+        var ez = (global.NOAH && global.NOAH.SajuEasy) ? global.NOAH.SajuEasy.elementEasy(el) : null;
+        return (ez ? ez.noun : el) + ' 기운';
+      })() : '',
+      nick: interp && interp.easy ? interp.easy.nickname : '',
+      oneLiner: interp && interp.easy ? interp.easy.oneLiner : '',
       line: interp && interp.briefing ? interp.briefing.line : '',
       persona: opts.persona || '',
       personaName: opts.personaName || '',
@@ -337,9 +362,9 @@
     /* 요약 지표 */
     var sy = 1024;
     var chips = [];
-    if (data.strength) chips.push(['신강·신약', data.strength]);
-    if (data.gyeok) chips.push(['격국', data.gyeok]);
-    if (data.yong) chips.push(['억부용신', data.yong]);
+    if (data.strengthPlain) chips.push(['타고난 힘', data.strengthPlain]);
+    if (data.tagPlain) chips.push(['대표 성질', data.tagPlain]);
+    if (data.fitPlain) chips.push(['잘 맞는 기운', data.fitPlain]);
     chips.forEach(function (c, i) {
       var x = 92 + i * 300;
       ctx.fillStyle = 'rgba(19,26,40,0.9)';
@@ -357,14 +382,17 @@
       ctx.fillText(c[1].slice(0, 12), x + 18, sy + 26);
     });
 
-    /* 핵심 한줄평 */
-    var ly = 1124;
+    /* 한 줄 별명 */
+    var ly = 1092;
     ctx.fillStyle = 'rgba(217,182,101,0.9)';
     ctx.font = '700 24px ' + FONT;
-    ctx.fillText('핵심 한줄평', 92, ly);
-    ctx.fillStyle = '#ece9e2';
-    ctx.font = '400 30px ' + FONT;
-    wrapText(ctx, data.line || '해석을 만들지 못했습니다.', 92, ly + 46, 700, 42, 3);
+    ctx.fillText('한 줄 별명', 92, ly);
+    ctx.fillStyle = '#f5e3b8';
+    ctx.font = '700 33px ' + FONT;
+    var nickLines = wrapText(ctx, data.nick || data.strengthPlain || '사주 분석', 92, ly + 44, 700, 40, 2);
+    ctx.fillStyle = 'rgba(236,233,226,0.86)';
+    ctx.font = '400 23px ' + FONT;
+    wrapText(ctx, data.oneLiner || data.line || '해석을 만들지 못했습니다.', 92, ly + 50 + nickLines * 40, 700, 32, 2);
 
     /* 캐릭터 배지 */
     var bx = CARD_W - 156, by = 1218, br = 62;

@@ -395,6 +395,118 @@
     };
   }
 
+  /* ---------- 쉬운 말 요약 (EASY LAYER) ---------- */
+  var EASY_TITLE = {
+    dayStem: '첫인상에서 끌리는 힘',
+    dayBranch: '가까이서 생활할 때',
+    hourBranch: '속마음 자리',
+    elements: '서로 채워 주는 기운',
+    tenGods: '서로를 보는 눈',
+    personality: '성격 차이',
+    communication: '말하는 방식',
+    conflict: '부딪히는 지점',
+    strategy: '관계를 좋게 하는 방법'
+  };
+
+  function attachEasy(res) {
+    var E = global.NOAH && global.NOAH.SajuEasy;
+    var c = res.cards || {};
+    function elNoun(el) {
+      var x = E && E.elementEasy ? E.elementEasy(el) : null;
+      return x ? x.noun : el;
+    }
+    function set(k, text) {
+      if (c[k] && text) { c[k].easyTitle = EASY_TITLE[k]; c[k].easy = text; }
+    }
+
+    var st = c.dayStem && c.dayStem.relation ? c.dayStem.relation.type : '';
+    set('dayStem', {
+      '합': '첫인상부터 서로 끌리는 힘이 있어요. 빨리 가까워지는 대신, 서로 방식을 고집하는 지점이 남아요.',
+      '생': '한쪽이 먼저 챙겨 주고 다른 쪽이 받는 구조예요. 베푸는 쪽이 지치지 않게 중간에 확인해 주세요.',
+      '극': '주도권을 잡으려는 힘이 부딪혀요. 역할을 번갈아 맡으면 훨씬 편해져요.',
+      '비화': '비슷한 사람끼리 만난 조합이에요. 이해가 빠른 대신 같은 약점이 같이 나와요.',
+      '무관': '첫인상에 큰 끌림이나 거부감은 없어요. 관계의 방향은 두 사람이 정하기 나름이에요.'
+    }[st] || '두 사람의 관계는 두 사람이 만드는 거예요.');
+
+    var br = (c.dayBranch && c.dayBranch.relations) || [];
+    var btypes = br.map(function (x) { return x.type; });
+    set('dayBranch', btypes.indexOf('충') >= 0
+      ? '생활 리듬이 정면으로 부딪히는 자리예요. 시간·공간 규칙을 먼저 정하면 훨씬 편해요.'
+      : btypes.indexOf('형') >= 0
+        ? '말과 절차에서 서로 답답하게 만드는 자리예요. 말투를 한 번 더 다듬으면 좋아요.'
+        : (btypes.indexOf('파') >= 0 || btypes.indexOf('해') >= 0)
+          ? '약속이 어긋나거나 서운함이 쌓이기 쉬운 자리예요. 구두 약속은 글로 남기세요.'
+          : (btypes.indexOf('육합') >= 0 || btypes.indexOf('반합') >= 0 || btypes.indexOf('합') >= 0)
+            ? '가까이서 묶이는 힘이 있어요. 함께 있는 시간이 편한 조합이에요.'
+            : btypes.indexOf('비화') >= 0
+              ? '생활 리듬이 비슷해요. 따로 정할 것만 정하면 편해요.'
+              : '생활 리듬에서 크게 부딪히는 지점은 적어요.');
+
+    var hb = c.hourBranch || {};
+    set('hourBranch', hb.skipped
+      ? '한쪽이나 양쪽의 출생시간을 몰라 비교하지 않았어요.'
+      : ((hb.relations && hb.relations.length)
+        ? '속마음 자리에서 ' + hb.relations.map(function (r) { return r.type; }).join(', ') + ' 관계가 있어요. 말하지 않은 기대가 쌓일 수 있어요.'
+        : '속마음 자리에서는 크게 부딪히는 지점이 없어요.'));
+
+    var el = c.elements && c.elements.detail ? c.elements.detail : null;
+    var elTexts = [];
+    if (el) {
+      (el.complement || []).forEach(function (x) {
+        var ra = el.a[x], rb = el.b[x];
+        elTexts.push((ra >= 15 ? 'A의 ' : 'B의 ') + elNoun(x) + ' 기운이 상대의 부족을 채워 줘요.');
+      });
+      (el.excess || []).forEach(function (x) {
+        elTexts.push('두 사람을 합치면 ' + elNoun(x) + ' 기운이 ' + p1(el.combined[x]) + '로 겹쳐요. 같이 있으면 그 성향이 더 세져요.');
+      });
+      (el.missing || []).forEach(function (x) {
+        elTexts.push('두 사람 모두 ' + elNoun(x) + ' 기운이 거의 없어요. 이건 관계 밖에서 채워야 해요.');
+      });
+    }
+    set('elements', elTexts.length ? elTexts.join(' ') : '서로 크게 채우거나 겹치는 기운은 없어요. 오히려 담백한 조합이에요.');
+
+    var tg = c.tenGods || {};
+    var gA = E ? E.godEasy(tg.toA) : tg.toA;
+    var gB = E ? E.godEasy(tg.toB) : tg.toB;
+    var diffLine = '';
+    if (tg.diffs && tg.diffs.length && tg.diffs[0].diff >= 12) {
+      diffLine = ' 특히 ' + tg.diffs[0].group + '을 쓰는 방식이 많이 달라요.';
+    }
+    set('tenGods', 'A는 B를 「' + gA + '」으로, B는 A를 「' + gB + '」으로 느껴요.' + diffLine);
+
+    var pA = (E && E.groupEasy(res.a.topGroup)) || res.a.topGroup;
+    var pB = (E && E.groupEasy(res.b.topGroup)) || res.b.topGroup;
+    set('personality', res.a.topGroup === res.b.topGroup
+      ? '두 사람 모두 ' + pA + ' 쪽이 강해요. 취향이 비슷해 편한 대신, 약점도 같이 나와요.'
+      : 'A는 ' + pA + ' 쪽, B는 ' + pB + ' 쪽이 강해요. 서로 없는 걸 채워 주는 조합이에요.');
+
+    var broad = {
+      비겁: '결론부터 직설적으로 말하는 편', 식상: '감정과 생각을 말로 바로 꺼내는 편',
+      재성: '실무와 결과 중심으로 말하는 편', 관성: '절차와 약속을 확인하며 말하는 편',
+      인성: '정리한 뒤에 말하는 편'
+    };
+    set('communication', 'A는 ' + (broad[res.a.topGroup] || '자기 방식대로 말하는 편') + ', B는 ' +
+      (broad[res.b.topGroup] || '자기 방식대로 말하는 편') + '이에요. ' +
+      (res.a.topGroup === res.b.topGroup ? '말의 방식이 비슷해 통하는 대신, 같이 부딪히면 물러설 사람이 없어요.' : '말의 속도와 순서가 달라서, 서로의 방식이 무례하게 느껴질 수 있어요.'));
+
+    var pts = (c.conflict && c.conflict.points) || [];
+    var plainPts = pts.map(function (p) {
+      var t = p.text;
+      if (t.indexOf('일간의 극') >= 0) return '결정 방식과 주도권에서 부딪혀요.';
+      if (t.indexOf('일지의 충') >= 0) return '생활 리듬과 가까운 거리에서 마찰이 생겨요.';
+      if (t.indexOf('일지의 형') >= 0) return '말과 절차에서 서로 답답하게 만들어요.';
+      if (t.indexOf('파·해') >= 0) return '약속이 어긋나고 서운함이 쌓여요.';
+      if (t.indexOf('오행 편중') >= 0) return '같은 기운이 겹쳐서 고집이 세져요.';
+      if (t.indexOf('최강 십성이 같음') >= 0) return '약점도 닮아서, 위기에 같은 방식으로 흔들려요.';
+      return '구조적인 충돌은 적어요. 갈등은 생활 조건에서 생기기 쉬워요.';
+    });
+    set('conflict', plainPts.join(' '));
+
+    var stg = (c.strategy && c.strategy.items) || [];
+    set('strategy', stg.length ? '이 중에 하나만 해 보세요. ' + stg.slice(0, 2).join(' ') : '');
+    return res;
+  }
+
   /* ---------- 전체 ---------- */
   function analyze(inputA, inputB) {
     var va = validatePerson(inputA, 'A');
@@ -439,7 +551,7 @@
     var conflict = conflictItem(stem, branch, elements, a, b);
     var strategy = strategyItem(a, b, stem, branch, elements);
 
-    return {
+    var resp = {
       ok: true,
       version: VERSION,
       a: sumA,
@@ -468,8 +580,8 @@
       },
       disclaimer: '사주명리학은 과학적으로 검증된 관계 진단 수단이 아닙니다. 이 결과는 두 원국의 구조 비교이며, 관계의 방향을 결정하지 않습니다.'
     };
+    return attachEasy(resp);
   }
-
   global.NOAH = global.NOAH || {};
   global.NOAH.SajuCompatibility = {
     VERSION: VERSION,
