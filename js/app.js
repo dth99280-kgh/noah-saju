@@ -17,6 +17,7 @@
   var TL = global.NOAH.SajuTimeline;
   var BL = global.NOAH.SajuBlind;
   var CP = global.NOAH.SajuCompatibility;
+  var NY = global.NOAH.SajuNewYear;
 
   var STORE_KEY = 'noah.saju.settings.v2';
   var LEGACY_KEY = 'noah.saju.settings.v1';
@@ -34,6 +35,11 @@
   var blindComparison = null;
   var compatReady = false;
   var blindQuestionsReady = false;
+  var nyResult = null;
+  var nyAnalysis = null;
+  var nyData = null;
+  var nyShare = null;
+  var nyBusy = false;
   var lastPersona = 'assi';
   var currentView = 'home';
   var currentPanel = 'summary';
@@ -141,6 +147,7 @@
     var target = name;
     if (name === 'result' && !lastResult) target = 'form';
     if (target === 'today') openTodayView();
+    else if (target === 'newyear') openNewYearView();
     else if (target === 'blind') initBlindView();
     else if (target === 'compat') initCompatView();
     else if (target === 'records' && ST) renderRecords();
@@ -149,7 +156,7 @@
     if (node) node.classList.add('active');
     $$('.nav-btn').forEach(function (b) {
       var v = b.getAttribute('data-view');
-      b.classList.toggle('active', v === target || (v === 'form' && target === 'result'));
+      b.classList.toggle('active', v === target || (v === 'form' && target === 'result') || (v === 'home' && target === 'newyear'));
     });
     currentView = target;
     var back = $('#backToResult');
@@ -1644,6 +1651,7 @@
 
     var html = '';
     html += summaryCard(r);
+    html += newYearEntryCard();
     html += briefingCard(r, interp);
     html += easyProfileCard(interp);
     html += exportCard(r);
@@ -1729,6 +1737,8 @@
     bindRoastPanel();
     bindTimeline(lastTimeline);
     bindExportPanel();
+    var nyFrom = $('#nyFromResult');
+    if (nyFrom) nyFrom.addEventListener('click', function () { setView('newyear'); });
     updatePoseImages();
     renderHomeCharacter();
   }
@@ -2308,6 +2318,271 @@
       $('#todayHaveResult').hidden = true;
       renderTodayBody(got.result, got.analysis);
       var body = $('#todayBody');
+      if (body) body.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  /* ---------- 신년운세 ---------- */
+  function nyAvailable() { return !!(NY && NY.isActive()); }
+
+  function renderNewYearBanner() {
+    var box = $('#homeNewYearBanner');
+    var on = nyAvailable();
+    if (box) box.hidden = !on;
+    if (!on) return;
+    var gz = NY.yearGanji(NY.NEW_YEAR);
+    var kicker = $('#homeNewYearKicker');
+    if (kicker) kicker.textContent = gz.year + ' · ' + gz.ko + '년';
+    var title = $('#homeNewYearTitle');
+    if (title) title.textContent = NY.yearTitle(NY.NEW_YEAR) + ' — 나의 한 해 미리 보기';
+    var nyKicker = $('#nyYearKicker');
+    if (nyKicker) nyKicker.textContent = gz.year + ' ' + gz.ko + '년';
+    var nyTitle = $('#newYearTitle');
+    if (nyTitle) nyTitle.textContent = NY.yearTitle(NY.NEW_YEAR);
+  }
+
+  function newYearEntryCard() {
+    if (!nyAvailable()) return '';
+    var gz = NY.yearGanji(NY.NEW_YEAR);
+    return '<div class="card ny-banner" style="margin:0 0 14px">' +
+      '<div class="ny-banner-body">' +
+      '<span class="ny-banner-kicker">' + esc(gz.year + ' · ' + gz.ko + '년') + '</span>' +
+      '<b>' + esc(NY.yearTitle(NY.NEW_YEAR)) + '</b>' +
+      '<span class="ny-banner-desc">이 사주로 ' + esc(gz.year + '년') + ' 한 해를 일·돈·사랑·건강 네 가지로 미리 봅니다.</span>' +
+      '</div>' +
+      '<button class="btn primary" type="button" id="nyFromResult">신년운세 보기</button></div>';
+  }
+
+  function nyPointHTML(p) {
+    var mark = { '일': '業', '돈': '財', '사랑': '緣', '건강': '健' }[p.key] || p.key.charAt(0);
+    var html = '<div class="ny-point" data-point="' + esc(p.key) + '">';
+    html += '<h3><span class="ny-ico" aria-hidden="true">' + esc(mark) + '</span>' + esc(p.label) + '</h3>';
+    html += '<p>' + esc(p.text) + '</p>';
+    if (p.note) html += '<span class="ny-note">' + esc(p.note) + '</span>';
+    html += '<details class="easy-basis ny-basis"><summary>명리 용어·근거 보기</summary><ul>' +
+      (p.basis || []).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></details>';
+    html += '</div>';
+    return html;
+  }
+
+  function nyMonthListHTML(list, tone, title) {
+    var html = '<div class="ny-month ' + (tone === 'good' ? 'good' : 'caution') + '">';
+    html += '<span class="ny-month-k">' + esc(title) + '</span><ul>';
+    list.forEach(function (m) {
+      html += '<li data-month="' + m.month + '">' +
+        '<div class="ny-m-head"><span class="ny-m-num">' + m.label + '</span>' +
+        '<span class="ny-m-jeol">' + esc(m.jeol) + '월 · ' + esc(m.ko) + '</span></div>' +
+        '<span class="ny-m-why">' + esc(m.why) + '</span>' +
+        '<details class="easy-basis ny-basis"><summary>명리 용어·근거 보기</summary><ul>' +
+        '<li>' + esc(m.month + '월 ' + m.jeol + '월 ' + m.ko + '(' + m.hanja + ') — 천간 ' + m.stemGod + ' · 지지 ' + m.branchGod) + '</li>' +
+        '<li>' + esc('내게 ' + m.fit.verdict + ' — ' + m.fit.parts.map(function (x) { return x.text; }).join(' / ')) + '</li>' +
+        '<li>' + esc('원국 관계: ' + (m.relations.summary || '뚜렷한 합·충 없음')) + '</li>' +
+        '</ul></details></li>';
+    });
+    html += '</ul></div>';
+    return html;
+  }
+
+  function renderNewYearBody(result, analysis) {
+    if (!result || !NY) return;
+    var body = $('#newYearBody');
+    if (!body) return;
+    var data = null;
+    try { data = NY.build(result, analysis); } catch (e) { data = null; }
+    if (!data) {
+      body.innerHTML = '<div class="card"><div class="inline-error show">신년운세를 계산하지 못했습니다. 생년월일을 다시 확인해 주세요.</div></div>';
+      return;
+    }
+    nyData = data;
+    nyResult = result;
+    nyAnalysis = analysis;
+    var persona = settings.persona === 'auto' ? CH.resolve('auto', result.input.gender) : settings.persona;
+    var meta = CH.meta(persona);
+
+    var html = '';
+    html += '<div class="card ny-hero">';
+    html += '<span class="ny-ribbon">' + esc(data.kicker) + '</span>';
+    html += '<h2 class="ny-title" id="nyTitle">' + esc(data.title) + '</h2>';
+    html += '<p class="ny-sub">' + (data.name ? esc(data.name) + ' 님 · ' : '') + '세운과 12개월 월운을 기존 계산 그대로 쉬운 말로 풀었습니다.</p>';
+    html += '<span class="ny-nick"><span>올해의 별명</span><b>' + esc(data.nickname) + '</b></span>';
+    html += '<p class="ny-summary">' + esc(data.summary) + '</p>';
+    html += '<div class="chip-row" style="margin-top:10px">' +
+      '<span class="chip easy-chip">세운 ' + esc(data.seun.ko) + ' ' + esc(data.seun.hanja) + '</span>' +
+      '<span class="chip easy-chip">내게 ' + esc(fitEasy(data.seun.fit.verdict)) + '</span>' +
+      '<span class="chip easy-chip">' + esc(data.seun.theme.title) + '</span></div>';
+    html += '<details class="easy-basis ny-basis"><summary>명리 용어·근거 보기</summary><ul>' +
+      '<li>' + esc(data.basis.seunRule) + '</li>' +
+      '<li>' + esc('세운 천간 ' + data.seun.ko.charAt(0) + ' = 일간 ' + result.dayMaster.stemKo + ' 기준 ' + data.seun.stemGod + ' · 지지 ' + data.seun.ko.charAt(1) + ' 본기 기운 = ' + data.seun.branchGod) + '</li>' +
+      '<li>' + esc('내 사주와의 관계: ' + (data.seun.relations.summary || '뚜렷한 합·충 없음')) + '</li>' +
+      (data.seun.daeun ? '<li>' + esc('지금 큰 흐름(' + data.seun.daeun.ageRange + ') ' + data.seun.daeun.ko + (data.seun.daeun.summary ? ' — ' + data.seun.daeun.summary : ' — 뚜렷한 부딪힘 없음')) + '</li>' : '') +
+      '<li>' + esc(data.basis.pickRule) + '</li></ul><p>' + esc(data.basis.note) + '</p></details>';
+    html += '</div>';
+
+    html += '<div class="brief-card today-brief" data-persona="' + persona + '" data-pose="advice">' +
+      '<div class="brief-portrait"><img src="' + CH.src(persona, 'advice') + '" alt="' + esc(meta.alt) + ' · 신년운세" width="600" height="900"></div>' +
+      '<div class="brief-bubble" role="note"><div class="brief-who"><b>' + esc(meta.name) + '</b><span>신년운세</span></div>' +
+      '<p class="brief-line" id="nyBriefLine">' + esc(data.personaLine) + '</p>' +
+      '<div class="brief-sign"><span class="seal-mini" aria-hidden="true">命</span><span>' + esc(meta.signature) + '</span></div></div></div>';
+
+    html += '<div class="card">';
+    html += '<div class="card-title"><h2>상반기 · 하반기 흐름</h2><span class="hint">1~6월 / 7~12월</span></div>';
+    html += '<div class="ny-halves">';
+    data.halves.forEach(function (h) {
+      html += '<div class="ny-half" data-half="' + esc(h.key) + '">' +
+        '<h3><span class="ny-half-no">' + esc(h.months[0] + '~' + h.months[h.months.length - 1]) + '</span>' + esc(h.key) + '</h3>' +
+        '<p>' + esc(h.text) + '</p>' +
+        '<details class="easy-basis ny-basis"><summary>명리 용어·근거 보기</summary><ul>' +
+        h.basis.map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></details></div>';
+    });
+    html += '</div></div>';
+
+    html += '<div class="card">';
+    html += '<div class="card-title"><h2>일 · 돈 · 사랑 · 건강</h2><span class="hint">한 해의 네 가지</span></div>';
+    html += '<div class="ny-points">' + data.points.map(nyPointHTML).join('') + '</div></div>';
+
+    html += '<div class="card">';
+    html += '<div class="card-title"><h2>좋은 달 · 조심할 달</h2><span class="hint">기존 월운 12개월에서</span></div>';
+    html += '<div class="ny-months">' +
+      nyMonthListHTML(data.goodMonths, 'good', '좋은 달') +
+      nyMonthListHTML(data.badMonths, 'caution', '조심할 달') + '</div>';
+    html += '<p class="notice" style="margin-top:10px">' + esc(data.basis.pickRule) + '</p></div>';
+
+    html += '<div class="card">';
+    html += '<div class="card-title"><h2>12개월 한눈에</h2><span class="hint">' + esc(data.year) + '년 · 절입 기준</span></div>';
+    html += '<div class="ny-months-all">' + data.months.map(function (m) {
+      return '<span class="ny-mchip' + (m.tone ? ' ' + m.tone : '') + '" data-month="' + m.month + '"><b>' + m.label + '</b>' +
+        esc(m.jeol) + ' ' + esc(m.ko) + ' · ' + esc(fitEasy(m.fit.verdict)) + '</span>';
+    }).join('') + '</div>';
+    html += '<details class="easy-basis ny-basis"><summary>월별 명리 근거 보기</summary><ul>' +
+      data.months.map(function (m) {
+        return '<li>' + esc(m.month + '월 ' + m.jeol + '월 ' + m.ko + '(' + m.hanja + ') — 천간 ' + m.stemGod + ' · 지지 ' + m.branchGod + ' · 내게 ' + m.fit.verdict + (m.relations.summary ? ' · 원국 ' + m.relations.summary : '')) + '</li>';
+      }).join('') + '</ul></details></div>';
+
+    html += '<div class="card">';
+    html += '<div class="card-title"><h2>올해의 한마디</h2><span class="hint">행동 제안 3가지</span></div>';
+    html += '<div class="ny-word"><span>' + esc(data.year + '년 한마디') + '</span><b>' + esc(data.word.line) + '</b></div>';
+    html += '<ol class="ny-actions">' + data.word.actions.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ol>';
+    if (data.word.avoid.length) {
+      html += '<p class="ny-avoid">피하면 좋은 일: ' + data.word.avoid.map(esc).join(' · ') + '</p>';
+    }
+    html += '</div>';
+
+    html += '<div class="card" id="nyShareCard">';
+    html += '<div class="card-title"><h2>신년운세 카드</h2><span class="hint">1080×1440 PNG</span></div>';
+    html += '<p class="notice" style="margin-top:0">제목·별명·상하반기·네 가지 포인트·좋은 달/조심할 달을 한 장으로 만듭니다. 이미지는 이 브라우저에서만 그려지고 서버로 보내지지 않습니다.</p>';
+    html += '<div class="ny-share-actions"><button class="btn primary small" id="nyCardBtn" type="button">신년운세 카드 만들기</button>' +
+      '<button class="btn ghost small" id="nyCloseBtn" type="button" hidden>미리보기 닫기</button></div>';
+    html += '<div class="inline-error" id="nyCardError" role="alert"></div>';
+    html += '<div class="ny-share-preview" id="nyPreview" hidden><img id="nyPreviewImg" alt="신년운세 공유 카드 미리보기" width="1080" height="1440">' +
+      '<div class="ny-share-actions"><button class="btn primary small" id="nyDownloadBtn" type="button">PNG 다운로드</button></div>' +
+      '<p class="ny-card-note" id="nyCardNote"></p></div></div>';
+
+    html += '<div class="card"><p class="notice" style="margin:0">' + esc(data.disclaimer) + '</p></div>';
+
+    body.innerHTML = html;
+
+    var cardBtn = $('#nyCardBtn');
+    if (cardBtn) cardBtn.addEventListener('click', function () { buildNewYearCard(persona); });
+    var dl = $('#nyDownloadBtn');
+    if (dl) dl.addEventListener('click', function () {
+      if (!nyShare || !EX) return;
+      EX.downloadDataUrl(nyShare.dataUrl, nyShare.filename);
+      toast('신년운세 카드 PNG를 내려받았습니다.');
+    });
+    var close = $('#nyCloseBtn');
+    if (close) close.addEventListener('click', function () {
+      $('#nyPreview').hidden = true;
+      close.hidden = true;
+    });
+  }
+
+  function buildNewYearCard(persona) {
+    if (!nyData || !nyResult || !NY || !EX || nyBusy) return;
+    var errBox = $('#nyCardError');
+    if (errBox) { errBox.innerHTML = ''; errBox.classList.remove('show'); }
+    nyBusy = true;
+    var btn = $('#nyCardBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '카드 그리는 중…'; }
+    var nm = (nyResult.input.name || '사주').trim() || '사주';
+    NY.renderCard(nyResult, nyAnalysis, nyData, {}).then(function (res) {
+      nyBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '신년운세 카드 다시 만들기'; }
+      if (!res || !res.dataUrl) throw new Error('카드를 만들지 못했습니다.');
+      nyShare = {
+        dataUrl: res.dataUrl,
+        filename: 'noah-saju-2027-' + EX.sanitizeFilename(nm) + '-' + pad2(new Date().getMonth() + 1) + pad2(new Date().getDate()) + '.png'
+      };
+      $('#nyPreviewImg').src = res.dataUrl;
+      $('#nyPreview').hidden = false;
+      $('#nyCloseBtn').hidden = false;
+      $('#nyCardNote').textContent = 'PNG ' + res.width + '×' + res.height + ' · 제목·올해의 별명·상하반기 흐름·4포인트·좋은 달/조심할 달·낙관 인장 포함';
+      toast('신년운세 카드를 만들었습니다. PNG로 내려받을 수 있습니다.');
+    }).catch(function (e) {
+      nyBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '신년운세 카드 만들기'; }
+      if (errBox) {
+        errBox.innerHTML = '<ul><li>' + esc('카드를 만들지 못했습니다: ' + (e && e.message ? e.message : e)) + '</li></ul>';
+        errBox.classList.add('show');
+      } else {
+        toast('카드를 만들지 못했습니다.');
+      }
+    });
+  }
+
+  function openNewYearView() {
+    var have = !!lastResult;
+    var haveBox = $('#nyHaveResult');
+    var formWrap = $('#nyFormWrap');
+    if (haveBox) haveBox.hidden = !have;
+    if (formWrap) formWrap.hidden = have;
+    if (have) {
+      var chips = $('#nyChartChips');
+      if (chips) chips.innerHTML = chartChipsHTML(lastResult);
+      if (!lastAnalysis) {
+        try { lastAnalysis = SA.analyze(lastResult); } catch (e) { lastAnalysis = null; }
+      }
+      if (lastAnalysis) renderNewYearBody(lastResult, lastAnalysis);
+    } else if (nyResult && nyAnalysis) {
+      if (haveBox) haveBox.hidden = true;
+      if (formWrap) formWrap.hidden = true;
+      renderNewYearBody(nyResult, nyAnalysis);
+    } else {
+      var body = $('#newYearBody');
+      if (body) body.innerHTML = '';
+    }
+  }
+
+  function bindNewYearView() {
+    if (!NY) return;
+    setupPersonForm('nyQuickForm', 'ny', { year: 1992, month: 4, day: 5, hour: 12, minute: 0 });
+    var useBtn = $('#nyUseResult');
+    if (useBtn) useBtn.addEventListener('click', function () {
+      if (!lastResult) return;
+      renderNewYearBody(lastResult, lastAnalysis || SA.analyze(lastResult));
+      $('#nyFormWrap').hidden = true;
+    });
+    var otherBtn = $('#nyOtherBtn');
+    if (otherBtn) otherBtn.addEventListener('click', function () {
+      $('#nyHaveResult').hidden = true;
+      $('#nyFormWrap').hidden = false;
+      $('#nyExampleNote').hidden = false;
+      $('#newYearBody').innerHTML = '';
+    });
+    var submit = $('#nySubmit');
+    if (submit) submit.addEventListener('click', function () {
+      var got = computePersonForm('ny', '#nyError');
+      if (!got || !got.analysis) {
+        if (!got) return;
+        setInlineError('#nyError', ['구조 분석을 계산하지 못했습니다.']);
+        return;
+      }
+      nyResult = got.result;
+      nyAnalysis = got.analysis;
+      $('#nyFormWrap').hidden = true;
+      $('#nyExampleNote').hidden = true;
+      $('#nyHaveResult').hidden = true;
+      renderNewYearBody(got.result, got.analysis);
+      var body = $('#newYearBody');
       if (body) body.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
   }
@@ -3371,7 +3646,7 @@
     global.addEventListener('hashchange', function () {
       var h = (global.location.hash || '#home').replace('#', '');
       if (h === 'result' && !lastResult) h = 'form';
-      if (['home', 'form', 'result', 'settings', 'today', 'blind', 'compat', 'records'].indexOf(h) >= 0 && h !== currentView) setView(h, { noScroll: true });
+      if (['home', 'form', 'result', 'settings', 'today', 'newyear', 'blind', 'compat', 'records'].indexOf(h) >= 0 && h !== currentView) setView(h, { noScroll: true });
     });
   }
 
@@ -3439,15 +3714,17 @@
     syncSettingsUI();
     applyDefaultsToForm();
     renderHomeCharacter();
+    renderNewYearBanner();
     bindPrintDetails();
     currentRoast = settings.roastIntensity;
     bindEvents();
     bindTodayView();
+    bindNewYearView();
     bindBlindView();
     bindCompatView();
     bindRecordsView();
     var h = (global.location.hash || '#home').replace('#', '');
-    if (['home', 'form', 'settings', 'today', 'blind', 'compat', 'records'].indexOf(h) >= 0) setView(h, { noScroll: true });
+    if (['home', 'form', 'settings', 'today', 'newyear', 'blind', 'compat', 'records'].indexOf(h) >= 0) setView(h, { noScroll: true });
     else setView('home', { noScroll: true });
   }
 
