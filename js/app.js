@@ -161,17 +161,127 @@
     var node = $('#view-' + target);
     if (node) node.classList.add('active');
     if (target === 'result' && V14) V14.unlock.apply(node);
-    $$('.nav-btn').forEach(function (b) {
-      var v = b.getAttribute('data-view');
-      b.classList.toggle('active', v === target || (v === 'form' && target === 'result') || (v === 'home' && target === 'newyear'));
-    });
+    syncNav(target);
     currentView = target;
     var back = $('#backToResult');
     if (back) back.hidden = !lastResult;
     if (global.location.hash !== '#' + target) {
       try { history.replaceState(null, '', '#' + target); } catch (e) { }
     }
+    updateFloatNav();
     if (!opts || !opts.noScroll) global.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  /* ---------- v1.6: 상단 탭 4개 + 세부 메뉴 ----------
+   * 탭은 ‘대표 메뉴’만 보여 주고, 같은 묶음의 다른 화면은 바로 아래 한 줄로 전환한다.
+   * 모든 화면은 홈 메뉴 카드에서도 그대로 들어갈 수 있다(기존 접근 경로 유지). */
+  var NAV_GROUPS = [
+    { key: 'home', label: '홈', items: [{ view: 'home', label: '홈' }] },
+    { key: 'saju', label: '사주 분석', items: [
+      { view: 'form', label: '사주 분석' },
+      { view: 'newyear', label: '신년운세' },
+      { view: 'blind', label: '블라인드' }
+    ] },
+    { key: 'today', label: '오늘·택일', items: [
+      { view: 'today', label: '오늘의 운세' },
+      { view: 'taekil', label: '길일·택일' }
+    ] },
+    { key: 'compat', label: '궁합·리포트', items: [
+      { view: 'compat', label: '궁합 분석' },
+      { view: 'topics', label: '주제별 리포트' }
+    ] }
+  ];
+
+  function groupOfView(view) {
+    var v = view === 'result' ? 'form' : view;
+    for (var i = 0; i < NAV_GROUPS.length; i++) {
+      var items = NAV_GROUPS[i].items;
+      for (var j = 0; j < items.length; j++) {
+        if (items[j].view === v) return NAV_GROUPS[i];
+      }
+    }
+    return null;
+  }
+
+  function renderSubnav(group) {
+    var box = $('#subnav');
+    if (!box) return;
+    if (!group || group.items.length < 2) {
+      box.hidden = true;
+      box.innerHTML = '';
+      return;
+    }
+    box.innerHTML = group.items.map(function (it) {
+      return '<button class="nav-btn sub-btn" type="button" data-view="' + esc(it.view) + '">' + esc(it.label) + '</button>';
+    }).join('');
+    box.hidden = false;
+    $$('.sub-btn', box).forEach(function (b) {
+      b.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        setView(b.getAttribute('data-view'));
+      });
+    });
+  }
+
+  function syncNav(view) {
+    var group = groupOfView(view);
+    var current = view === 'result' ? 'form' : view;
+    renderSubnav(group);
+    $$('.tab-btn').forEach(function (b) {
+      var on = !!group && b.getAttribute('data-group') === group.key;
+      b.classList.toggle('active', on);
+      if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    $$('.sub-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-view') === current);
+    });
+    $$('.tool-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-view') === view);
+    });
+  }
+
+  /* ---------- v1.6: 긴 결과 화면의 떠 있는 목차·위로 버튼 ---------- */
+  function updateFloatNav() {
+    var box = $('#floatNav');
+    if (!box) return;
+    var y = global.pageYOffset || document.documentElement.scrollTop || 0;
+    var show = currentView === 'result' && y > 420;
+    box.hidden = !show;
+    box.classList.toggle('show', show);
+  }
+
+  function bindFloatNav() {
+    var box = $('#floatNav');
+    if (!box) return;
+    var top = $('#floatTopBtn'), toc = $('#floatTocBtn');
+    if (top) top.addEventListener('click', function () { global.scrollTo({ top: 0, behavior: 'smooth' }); });
+    if (toc) toc.addEventListener('click', function () {
+      var node = $('#tocCard');
+      if (!node) { global.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      var header = $('.app-header');
+      var offset = header ? header.getBoundingClientRect().height + 12 : 12;
+      var y = node.getBoundingClientRect().top + (global.pageYOffset || 0) - offset;
+      global.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+      try { node.classList.remove('flash'); void node.offsetWidth; node.classList.add('flash'); } catch (e) { }
+    });
+    global.addEventListener('scroll', updateFloatNav, { passive: true });
+    global.addEventListener('resize', updateFloatNav);
+    updateFloatNav();
+  }
+
+  /* ---------- v1.6: 입력 폼 세부 설정 접기/펼치기 ---------- */
+  function bindAdvancedFields() {
+    var btn = $('#advancedToggle');
+    var box = $('#advancedFields');
+    if (!btn || !box) return;
+    btn.addEventListener('click', function () {
+      var willOpen = box.hidden;
+      box.hidden = !willOpen;
+      btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+      btn.classList.toggle('open', willOpen);
+      var t = $('#advancedTitle');
+      if (t) t.textContent = willOpen ? '세부 설정 접기' : '세부 설정 펼치기';
+    });
   }
 
   /* ---------- 폼 초기화 ---------- */
@@ -374,7 +484,7 @@
     var name = hasName ? esc(r.input.name.trim()) + ' 님' : '';
     var html = '<div class="card">';
     html += '<div class="summary-head"><h2 id="resultTitle">' + (hasName ? name + '의 사주' : '사주 분석 결과') + '</h2>';
-    html += '<span class="badge done">PHASE 3 해석 완료</span>';
+    html += '<span class="badge done">계산 · 해석 완료</span>';
     if (r.input.unknownTime) html += '<span class="badge soon">시주 미상 · 삼주</span>';
     html += '</div>';
     html += '<div class="summary-meta">';
@@ -446,8 +556,8 @@
   function tocCard() {
     return '<div class="card toc-card" id="tocCard">' +
       '<div class="card-title"><h2>목차</h2><span class="hint" id="tocCount">이 리포트는 —장</span></div>' +
-      '<p class="notice toc-notice">장을 누르면 그 자리로 이동합니다. 접힌 근거는 그 장에서 펼칠 수 있어요.</p>' +
-      '<div class="toc-list" id="tocList"></div>' +
+      '<p class="notice toc-notice">장을 누르면 그 자리로 이동합니다.</p>' +
+      '<ol class="toc-list" id="tocList"></ol>' +
       '<div class="toc-links" id="tocLinks"></div>' +
       '</div>';
   }
@@ -483,8 +593,9 @@
     if (!list) return;
     var chs = buildChapters(interp);
     list.innerHTML = chs.map(function (ch) {
-      return '<button type="button" class="toc-item" data-target="' + esc(ch.target) + '">' +
-        '<span class="toc-no">' + ch.no + '</span><span class="toc-t">' + esc(ch.title) + '</span></button>';
+      return '<li class="toc-row"><button type="button" class="toc-item" data-target="' + esc(ch.target) + '">' +
+        '<span class="toc-no">' + ch.no + '</span><span class="toc-t">' + esc(ch.title) + '</span>' +
+        '<span class="toc-arrow" aria-hidden="true">›</span></button></li>';
     }).join('');
     if ($('#tocCount')) $('#tocCount').textContent = '이 리포트는 ' + chs.length + '장';
 
@@ -647,7 +758,7 @@
     var g = a.gyeokguk;
     var eb = a.yongsin.eokbu;
     var html = '<div class="card">';
-    html += '<div class="card-title"><h2>구조 요약</h2><span class="hint">PHASE 2 · 확정값이 아닌 후보</span></div>';
+    html += '<div class="card-title"><h2>구조 요약</h2><span class="hint">확정값이 아닌 후보</span></div>';
     html += '<div class="mini-grid">';
     html += miniTile('신강 · 신약',
       esc(st.traditional.label) + ' <small>정통 ' + st.traditional.score + '</small>',
@@ -1562,7 +1673,7 @@
     ].map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
     return '<div class="rpanel" id="panel-detail" hidden>' +
       '<div class="card interp-head" id="interpHead"><div class="card-title"><h2>상세 해석</h2>' +
-      '<span class="badge done">PHASE 3 · 규칙 기반</span>' +
+      '<span class="badge done">규칙 기반</span>' +
       (interp.facts.threePillar ? '<span class="badge soon">시주 미상 · 삼주 해석</span>' : '') + '</div>' +
       '<p class="notice" style="margin-top:0">먼저 <b>쉬운 말</b>로 읽고, 항목마다 <b>[명리 용어·근거 보기]</b>를 펼치면 <b>명리학적 근거 → 전통적 해석 → 현대적 행동 가설 → 반대 가능성 → 근거 강도 → 현실적인 대응</b> 6단이 나옵니다.</p>' +
       '<details class="easy-basis"><summary>명리 표기 보기</summary><div class="chip-row" style="margin:8px 0 4px">' + chips + '</div></details>' +
@@ -4094,7 +4205,7 @@
   /* ---------- 결과 화면: 저장·공유 카드 ---------- */
   function exportCard(r) {
     return '<div class="card export-card" id="exportCard">' +
-      '<div class="card-title"><h2>저장 · 공유</h2><span class="badge done">PHASE 6</span></div>' +
+      '<div class="card-title"><h2>저장 · 공유</h2><span class="badge done">이 기기에만</span></div>' +
       '<p class="notice" style="margin-top:0">기록은 <b>이 기기의 localStorage</b>에만 저장됩니다. 텍스트·이미지는 직접 복사하거나 내려받아 공유하세요.</p>' +
       '<div class="export-actions">' +
       '<button class="btn primary small" id="saveRecordBtn" type="button">이 분석 저장</button>' +
@@ -4798,6 +4909,8 @@
     bindPrintDetails();
     currentRoast = settings.roastIntensity;
     bindEvents();
+    bindAdvancedFields();
+    bindFloatNav();
     bindTodayView();
     bindNewYearView();
     bindBlindView();

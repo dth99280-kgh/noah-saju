@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/v13.css">
 <link rel="stylesheet" href="css/v14.css">
 <link rel="stylesheet" href="css/v15.css">
+<link rel="stylesheet" href="css/v16.css">
 </head>
 <body>
 
@@ -26,19 +27,35 @@
       <strong>NOAH SAJU</strong>
       <span>NOAH 사주명리 연구실</span>
     </a>
-    <button class="icon-btn" id="themeToggle" type="button" aria-label="테마 전환">
-      <span id="themeIcon">☾</span><span id="themeLabel">라이트</span>
-    </button>
+    <div class="header-tools">
+      <button class="nav-btn tool-btn" data-view="records" type="button" aria-label="분석 기록">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6.5 4.5h7.6L18.5 9v10.5h-12z"/><path d="M14.1 4.5V9h4.4M9.2 13h6.2M9.2 16.4h4.4"/></svg>
+        <span class="tool-label">기록</span>
+      </button>
+      <button class="nav-btn tool-btn" data-view="settings" type="button" aria-label="설정">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3.6v2.2M12 18.2v2.2M3.6 12h2.2M18.2 12h2.2M6.1 6.1l1.6 1.6M16.3 16.3l1.6 1.6M17.9 6.1l-1.6 1.6M7.7 16.3l-1.6 1.6"/></svg>
+        <span class="tool-label">설정</span>
+      </button>
+      <button class="icon-btn" id="themeToggle" type="button" aria-label="테마 전환">
+        <span id="themeIcon">☾</span><span id="themeLabel">라이트</span>
+      </button>
+    </div>
   </div>
-  <nav class="main-nav" aria-label="주요 메뉴">
-    <button class="nav-btn active" data-view="home" type="button">홈</button>
-    <button class="nav-btn" data-view="form" type="button">사주 분석</button>
-    <button class="nav-btn" data-view="today" type="button">오늘의 운세</button>
-    <button class="nav-btn" data-view="compat" type="button">궁합 분석</button>
-    <button class="nav-btn" data-view="blind" type="button">블라인드 검증</button>
-    <button class="nav-btn" data-view="records" type="button">분석 기록</button>
-    <button class="nav-btn" data-view="settings" type="button">설정</button>
+  <nav class="main-nav tabbar" id="mainNav" aria-label="주요 메뉴">
+    <button class="nav-btn tab-btn active" data-group="home" data-view="home" type="button">
+      <span class="tab-full">홈</span><span class="tab-short" aria-hidden="true">홈</span>
+    </button>
+    <button class="nav-btn tab-btn" data-group="saju" data-view="form" type="button">
+      <span class="tab-full">사주 분석</span><span class="tab-short" aria-hidden="true">사주</span>
+    </button>
+    <button class="nav-btn tab-btn" data-group="today" data-view="today" type="button">
+      <span class="tab-full">오늘·택일</span><span class="tab-short" aria-hidden="true">택일</span>
+    </button>
+    <button class="nav-btn tab-btn" data-group="compat" data-view="compat" type="button">
+      <span class="tab-full">궁합·리포트</span><span class="tab-short" aria-hidden="true">궁합</span>
+    </button>
   </nav>
+  <nav class="subnav" id="subnav" aria-label="세부 메뉴" hidden></nav>
 </header>
 
 <div class="print-doc-head" aria-hidden="true">
@@ -200,7 +217,7 @@
         </div>
         <div class="form-head-actions">
           <button class="btn ghost small" id="backToResult" type="button" hidden>이전 결과 보기</button>
-          <span class="badge done">PHASE 1 ~ 6</span>
+          <span class="badge done">무료 · 로컬 계산</span>
         </div>
       </div>
 
@@ -278,6 +295,17 @@
           <p class="notice">23시 이후는 자시(子時)입니다. 아래 ‘자시 처리’에서 일주를 어떻게 볼지 정합니다.</p>
         </fieldset>
 
+        <button class="advanced-toggle" id="advancedToggle" type="button" aria-expanded="false" aria-controls="advancedFields">
+          <span class="adv-main">
+            <span class="adv-title" id="advancedTitle">세부 설정 펼치기</span>
+            <span class="adv-desc">출생 지역 · 진태양시 · 자시 처리 · 기준 날짜</span>
+          </span>
+          <span class="adv-arrow" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 9.5l6 6 6-6"/></svg>
+          </span>
+        </button>
+
+        <div class="advanced-fields" id="advancedFields" hidden>
         <fieldset class="fieldset">
           <div class="fieldset-title">출생 지역</div>
           <div class="field-grid cols-2">
@@ -330,6 +358,7 @@
             <input type="date" id="refDate" name="refDate">
           </div>
         </fieldset>
+        </div>
 
         <button class="btn primary block" type="submit" id="submitBtn">사주 계산하기</button>
         <p class="notice">입력 정보는 서버로 전송되지 않습니다. 결과 화면에서 저장할 때만 이 기기의 브라우저에 남습니다.</p>
@@ -345,10 +374,10 @@
     <div class="card">
       <div class="card-title">
         <div>
-          <div class="section-label">PHASE 4 · 오늘의 운세</div>
+          <div class="section-label">오늘의 운세</div>
           <h2 id="todayTitle">오늘의 운세 · 인생 흐름</h2>
         </div>
-        <span class="badge done">PHASE 4</span>
+        <span class="badge done">오늘 · 로컬 계산</span>
       </div>
       <p class="notice" style="margin-top:0">사주 분석 결과가 있으면 그 원국으로 오늘을 보고, 없으면 아래에 생년월일을 입력합니다. 입력 정보는 이 브라우저 밖으로 나가지 않습니다.</p>
       <div id="todayHaveResult" hidden>
@@ -418,10 +447,10 @@
     <div class="card">
       <div class="card-title">
         <div>
-          <div class="section-label">PHASE 5 · 블라인드 검증</div>
+          <div class="section-label">블라인드 검증</div>
           <h2 id="blindTitle">사주만 본 결과 vs 실제 성향</h2>
         </div>
-        <span class="badge done">PHASE 5</span>
+        <span class="badge done">A · B 분리</span>
       </div>
       <ol class="blind-steps" id="blindSteps">
         <li data-step="A"><b>A</b><span>사주만으로 분석</span></li>
@@ -470,10 +499,10 @@
     <div class="card">
       <div class="card-title">
         <div>
-          <div class="section-label">PHASE 5 · 궁합 분석</div>
+          <div class="section-label">궁합 분석</div>
           <h2 id="compatTitle">두 사람의 원국 비교</h2>
         </div>
-        <span class="badge done">PHASE 5</span>
+        <span class="badge done">두 사람 비교</span>
       </div>
       <p class="notice" style="margin-top:0">두 사람의 출생 정보를 각각 계산해 일간·일지·오행·십성 관계만 비교합니다. 관계의 좋고 나쁨이나 지속 여부를 단정하지 않고, 임의의 서열이나 등급을 만들지 않습니다.</p>
       <div class="compat-forms">
@@ -556,10 +585,10 @@
     <div class="card">
       <div class="card-title">
         <div>
-          <div class="section-label">PHASE 6 · 분석 기록</div>
+          <div class="section-label">분석 기록</div>
           <h2 id="recordsTitle">분석 기록</h2>
         </div>
-        <span class="badge done">PHASE 6</span>
+        <span class="badge done">이 기기에만 저장</span>
       </div>
       <p class="notice" style="margin-top:0">기록은 <b>이 기기의 브라우저 저장소(localStorage)</b>에만 저장됩니다. 서버 저장·전송이 없고, 백업 파일은 사용자가 직접 내려받습니다.</p>
       <div class="rec-toolbar">
@@ -715,11 +744,22 @@
 </main>
 
 <footer class="app-footer">
-  <p><strong>NOAH SAJU v1.5</strong> · NOAH SYSTEM · 계산 엔진 NOAH PRECISION SAJU v1.0 · 구조 분석 NOAH STRUCTURE ANALYSIS v2.0</p>
-  <p>인생 흐름 NOAH TIMELINE v1.0 · 블라인드 NOAH BLIND AUDIT v1.0 · 궁합 NOAH COMPATIBILITY v1.1 · 신년운세 NOAH NEW YEAR v1.0 · 질문 답변 v1.2 · 택일·일간 페이지 v1.3 · 주제별 리포트 v1.4 · 한마디·스레드·숏폼 v1.5</p>
+  <p><strong>NOAH SAJU v1.6</strong> · NOAH SYSTEM · 계산 엔진 NOAH PRECISION SAJU v1.0 · 구조 분석 NOAH STRUCTURE ANALYSIS v2.0</p>
+  <p>인생 흐름 NOAH TIMELINE v1.0 · 블라인드 NOAH BLIND AUDIT v1.0 · 궁합 NOAH COMPATIBILITY v1.1 · 신년운세 NOAH NEW YEAR v1.0 · 질문 답변 v1.2 · 택일·일간 페이지 v1.3 · 주제별 리포트 v1.4 · 한마디·스레드·숏폼 v1.5 · 배치·가독성 v1.6</p>
   <p>사주명리학은 과학적으로 검증된 성격 진단이나 미래 예측 수단이 아닙니다. 이 앱의 결과는 전통 명리학의 계산 규칙에 따른 참고 자료입니다.</p>
   <p>계산은 브라우저에서만 이루어지며, 입력한 출생 정보는 서버로 전송되지 않습니다. 저장한 분석 기록은 이 기기의 브라우저에만 남고, 서버에는 아무것도 보관하지 않습니다.</p>
 </footer>
+
+<div class="float-nav" id="floatNav" hidden>
+  <button class="float-btn" id="floatTocBtn" type="button" aria-label="리포트 목차트로 이동">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>
+    <span>목차</span>
+  </button>
+  <button class="float-btn" id="floatTopBtn" type="button" aria-label="맨 위로 이동">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 19V6M6.5 11.5L12 6l5.5 5.5"/></svg>
+    <span>위로</span>
+  </button>
+</div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
