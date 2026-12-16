@@ -502,6 +502,7 @@
     newyear: { menu: '2027 신년운세', pose: 'advice', line: '2027년, 어디에 힘을 줄지 미리 그려 볼까요?' },
     compat: { menu: '궁합', pose: 'advice', line: '두 사람 사이는 점수보다 결을 먼저 봅니다.' },
     taekil: { menu: '택일', pose: 'analyze', line: '날을 고를 때는 그날의 기운과 내 자리를 함께 봅니다.' },
+    topics: { menu: '주제별 리포트', pose: 'advice', line: '궁금한 주제를 고르면, 네 사주 안에서만 답을 찾아 드립니다.' },
     roast: { menu: 'HARD ROAST', pose: 'roast', line: '돌려 말하지 않겠습니다. 대신 근거는 남깁니다.' }
   };
 

@@ -20,6 +20,7 @@
   var NY = global.NOAH.SajuNewYear;
   var V12 = global.NOAH.SajuV12;
   var V13 = global.NOAH.SajuV13;
+  var V14 = global.NOAH.SajuV14;
 
   var STORE_KEY = 'noah.saju.settings.v2';
   var LEGACY_KEY = 'noah.saju.settings.v1';
@@ -153,10 +154,12 @@
     else if (target === 'blind') initBlindView();
     else if (target === 'compat') initCompatView();
     else if (target === 'taekil') openTaekilView();
+    else if (target === 'topics') openTopicsView();
     else if (target === 'records' && ST) renderRecords();
     $$('.view').forEach(function (v) { v.classList.remove('active'); });
     var node = $('#view-' + target);
     if (node) node.classList.add('active');
+    if (target === 'result' && V14) V14.unlock.apply(node);
     $$('.nav-btn').forEach(function (b) {
       var v = b.getAttribute('data-view');
       b.classList.toggle('active', v === target || (v === 'form' && target === 'result') || (v === 'home' && target === 'newyear'));
@@ -489,6 +492,7 @@
     links.push({ view: 'today', label: '오늘의 운세' });
     links.push({ view: 'compat', label: '궁합 분석' });
     links.push({ view: 'taekil', label: '길일 찾기' });
+    links.push({ view: 'topics', label: '주제별 리포트' });
     var linkBox = $('#tocLinks');
     if (linkBox) {
       linkBox.innerHTML = '<span class="toc-links-k">이어 보기</span>' + links.map(function (l) {
@@ -1174,7 +1178,7 @@
   function unknownCard(a) {
     if (!a.threePillar) return '';
     var u = a.unknownTime;
-    var html = '<div class="card">';
+    var html = '<div class="card" id="threePillarCard">';
     html += '<div class="card-title"><h2>출생시간 미상 · 삼주 분석</h2><span class="badge soon">시주 없음</span></div>';
     html += '<p class="notice" style="margin-top:0">시주 없이 년·월·일 세 기둥만으로 계산했습니다. 아래는 시주 12가지를 각각 가정했을 때 판정이 어떻게 달라지는지 보여 주는 민감도입니다.</p>';
     html += '<div class="consensus ' + (u.consistent ? 'same' : 'diff') + '">' + esc(u.note) + '</div>';
@@ -1855,6 +1859,7 @@
       p.classList.toggle('active', on);
       p.hidden = !on;
     });
+    if (V14) V14.unlock.apply($('#view-result'));
     updatePoseImages();
   }
 
@@ -1876,6 +1881,7 @@
       var node = $('#panel-' + k);
       if (node) node.hidden = k !== name;
     });
+    if (V14) V14.unlock.apply($('#view-result'));
     updatePoseImages();
   }
 
@@ -1903,8 +1909,10 @@
 
     var html = '';
     html += summaryCard(r);
+    if (V14) html += V14.unknownTimeHTML(r, a);
     html += tocCard();
     html += toneCardHTML();
+    if (V14) html += nextChapterHTML();
     html += newYearEntryCard();
     html += briefingCard(r, interp);
     html += easyProfileCard(interp);
@@ -2005,6 +2013,11 @@
     bindToneToggle();
     updateToneUI();
     if (V12) bindQuestion(r, a, interp);
+    if (V14) {
+      bindUnknownTimeCard();
+      bindNextChapter();
+      V14.unlock.apply(view);
+    }
     var nyFrom = $('#nyFromResult');
     if (nyFrom) nyFrom.addEventListener('click', function () { setView('newyear'); });
     updatePoseImages();
@@ -3709,12 +3722,203 @@
     var id = speakerPersona();
     var slots = {
       speakerFormSlot: 'form', speakerNewyearSlot: 'newyear',
-      speakerCompatSlot: 'compat', speakerTaekilSlot: 'taekil'
+      speakerCompatSlot: 'compat', speakerTaekilSlot: 'taekil', speakerTopicsSlot: 'topics'
     };
     Object.keys(slots).forEach(function (slotId) {
       var slot = document.getElementById(slotId);
       if (!slot) return;
       slot.innerHTML = V13.speaker.html(slots[slotId], id);
+    });
+  }
+
+  /* ================================================================
+   * v1.4 (주제별 리포트 · 시간 모름 · 잠금 해제 · 다음 장)
+   * ================================================================ */
+  var topicsResult = null;
+  var topicsAnalysis = null;
+  var topicsInterp = null;
+  var topicsTimeline = null;
+  var topicsGroup = 'love';
+  var topicsKey = null;
+  var topicsReady = false;
+
+  function setTopicsChart(r, a) {
+    topicsResult = r;
+    topicsAnalysis = a;
+    topicsInterp = null;
+    topicsTimeline = null;
+    topicsKey = null;
+    if (a && SI) { try { topicsInterp = SI.build(r, a, { intensity: settings.roastIntensity }); } catch (e) { topicsInterp = null; } }
+    if (a && TL) { try { topicsTimeline = TL.build(r, a, { date: todayParts() }); } catch (e) { topicsTimeline = null; } }
+  }
+
+  function openTopicsView() {
+    if (!V14) return;
+    if (!topicsReady) {
+      setupPersonForm('topicsQuickForm', 'tp', { year: 1992, month: 4, day: 5, hour: 12, minute: 0, gender: 'male' });
+      topicsReady = true;
+    }
+    if (!topicsResult && lastResult && lastAnalysis) setTopicsChart(lastResult, lastAnalysis);
+    syncTopicsHave();
+    renderTopicMenu();
+    if (topicsKey && topicsResult) renderTopicReport(topicsKey);
+  }
+
+  function syncTopicsHave() {
+    var have = $('#topicsHaveResult');
+    var wrap = $('#topicsFormWrap');
+    if (!have || !wrap) return;
+    if (topicsResult) {
+      have.hidden = false;
+      wrap.hidden = true;
+      if ($('#topicsChartChips')) $('#topicsChartChips').innerHTML = chartChipsHTML(topicsResult);
+    } else {
+      have.hidden = true;
+      wrap.hidden = false;
+    }
+  }
+
+  function renderTopicMenu() {
+    var groups = $('#topicsGroups');
+    var list = $('#topicsList');
+    if (!groups || !list || !V14) return;
+    groups.innerHTML = V14.GROUPS.map(function (g) {
+      return '<button type="button" class="v14-group" role="tab" data-group="' + g.key + '" aria-selected="' + (g.key === topicsGroup) + '">' + esc(g.label) + '</button>';
+    }).join('');
+    $$('.v14-group', groups).forEach(function (b) {
+      b.addEventListener('click', function () {
+        topicsGroup = b.getAttribute('data-group');
+        renderTopicMenu();
+      });
+    });
+    var items = V14.topicsByGroup(topicsGroup);
+    list.innerHTML = items.map(function (t) {
+      return '<button type="button" class="v14-topic" data-topic="' + t.key + '">' +
+        '<b>' + esc(t.title) + '</b><small>' + esc(t.promise) + '</small></button>';
+    }).join('');
+    $$('.v14-topic', list).forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!topicsResult) {
+          var err = $('#topicsError');
+          if (err) {
+            err.innerHTML = '<ul><li>먼저 생년월일을 넣어 사주를 계산해 주세요.</li></ul>';
+            err.classList.add('show');
+            err.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+          return;
+        }
+        renderTopicReport(b.getAttribute('data-topic'));
+      });
+    });
+  }
+
+  function renderTopicReport(key) {
+    var body = $('#topicsBody');
+    if (!body || !V14 || !topicsResult) return;
+    var rep = null;
+    try { rep = V14.build(topicsResult, topicsAnalysis, topicsInterp, topicsTimeline, key); } catch (e) { rep = null; }
+    if (!rep) {
+      body.innerHTML = '<div class="card"><div class="inline-error show">리포트를 만들지 못했습니다. 다른 주제를 골라 보세요.</div></div>';
+      return;
+    }
+    topicsKey = key;
+    var html = '<div class="card v14-report" id="topicReport" data-topic="' + esc(rep.key) + '">';
+    html += '<div class="v14-report-head"><div class="v14-report-kicker">주제별 리포트 · ' + esc(V14.topicOf(rep.key).group === 'love' ? '연애·인연' : V14.topicOf(rep.key).group === 'work' ? '일·돈' : V14.topicOf(rep.key).group === 'relation' ? '인간관계' : V14.topicOf(rep.key).group === 'family' ? '가족' : '시기·생활') + '</div>';
+    html += '<h2>' + esc(rep.title) + '</h2><p class="v14-promise">' + esc(rep.promise) + '</p></div>';
+    html += '<div class="v14-learn"><b>이 리포트에서 알 수 있는 것</b><ul>' + rep.learn.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    rep.paragraphs.forEach(function (p) {
+      html += '<div class="v14-para"><h3>' + esc(p.title) + '</h3><p>' + esc(p.text) + '</p>' +
+        (p.tags && p.tags.length ? V12.evidence.html(p.tags) : '') + '</div>';
+    });
+    html += '<div class="v14-report-actions">' +
+      '<button class="btn small" type="button" id="topicCopyBtn">리포트 텍스트 복사</button>' +
+      '<button class="btn ghost small" type="button" id="topicPrintBtn">PDF·인쇄</button>' +
+      '</div>';
+    html += '<p class="v14-note">' + esc(rep.note) + '</p>';
+    html += '<p class="v14-note">' + esc(rep.basis) + '</p>';
+    html += '</div>';
+    body.innerHTML = html;
+    V14.unlock.apply(body);
+    var copy = $('#topicCopyBtn');
+    if (copy) copy.addEventListener('click', function () {
+      var name = (topicsResult.input.name || '').trim();
+      var text = 'NOAH SAJU — ' + rep.title + '\n' + (name ? name + ' 님\n' : '') + '\n' +
+        rep.paragraphs.map(function (p) { return '[' + p.title + ']\n' + p.text; }).join('\n\n') +
+        '\n\n' + rep.note + '\n' + rep.basis;
+      EX.copyText(text).then(function (r) {
+        if (r && r.ok) toast('리포트 텍스트를 복사했습니다.');
+        else toast('자동 복사가 막혔습니다. 화면에서 직접 선택해 주세요.');
+      });
+    });
+    var pr = $('#topicPrintBtn');
+    if (pr) pr.addEventListener('click', function () { EX.printReport(); });
+    scrollBelowHeader(body.firstChild);
+  }
+
+  function bindTopicsView() {
+    var submit = $('#topicsSubmit');
+    if (submit) submit.addEventListener('click', function () {
+      var got = computePersonForm('tp', '#topicsError');
+      if (!got) return;
+      setTopicsChart(got.result, got.analysis);
+      syncTopicsHave();
+      renderTopicMenu();
+      toast('이 사주로 리포트를 열었습니다. 주제를 골라 주세요.');
+    });
+    var other = $('#topicsOtherBtn');
+    if (other) other.addEventListener('click', function () {
+      setTopicsChart(null, null);
+      syncTopicsHave();
+      var body = $('#topicsBody');
+      if (body) body.innerHTML = '';
+    });
+  }
+
+  /* ---------- 다음 장 ---------- */
+  function nextChapterHTML() {
+    if (!V14) return '';
+    var links = [
+      { panel: 'detail', cat: 'wealth', label: '재물·경제' },
+      { panel: 'detail', cat: 'love', label: '연애·결혼' },
+      { panel: 'roast', label: 'HARD ROAST' },
+      { view: 'newyear', label: '2027 신년운세' }
+    ];
+    return '<div class="card v14-next-card" id="nextChapterCard">' +
+      '<div class="card-title"><h2>많이 보는 다음 장</h2><span class="hint">이어서 보기</span></div>' +
+      '<div class="v14-next">' + links.map(function (l, i) {
+        return '<button type="button" class="v14-next-btn" data-next="' + i + '">' + esc(l.label) + '</button>';
+      }).join('') + '</div></div>';
+  }
+
+  function bindNextChapter() {
+    var card = $('#nextChapterCard');
+    if (!card) return;
+    var links = [
+      { panel: 'detail', cat: 'wealth' },
+      { panel: 'detail', cat: 'love' },
+      { panel: 'roast' },
+      { view: 'newyear' }
+    ];
+    $$('.v14-next-btn', card).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var l = links[parseInt(b.getAttribute('data-next'), 10)];
+        if (!l) return;
+        if (l.view) { setView(l.view); return; }
+        activatePanel(l.panel);
+        if (l.cat) activateCategory(l.cat);
+        var node = l.cat ? document.getElementById('icat-' + l.cat) : document.getElementById('roastCard');
+        if (node) scrollBelowHeader(node);
+      });
+    });
+  }
+
+  function bindUnknownTimeCard() {
+    var btn = $('#unknownSensitivityBtn');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      activatePanel('won');
+      var node = $('#threePillarCard');
+      if (node) scrollBelowHeader(node);
     });
   }
 
@@ -4400,7 +4604,7 @@
     global.addEventListener('hashchange', function () {
       var h = (global.location.hash || '#home').replace('#', '');
       if (h === 'result' && !lastResult) h = 'form';
-      if (['home', 'form', 'result', 'settings', 'today', 'newyear', 'blind', 'compat', 'records', 'taekil'].indexOf(h) >= 0 && h !== currentView) setView(h, { noScroll: true });
+      if (['home', 'form', 'result', 'settings', 'today', 'newyear', 'blind', 'compat', 'records', 'taekil', 'topics'].indexOf(h) >= 0 && h !== currentView) setView(h, { noScroll: true });
     });
   }
 
@@ -4507,13 +4711,14 @@
     bindBlindView();
     bindCompatView();
     bindTaekilView();
+    bindTopicsView();
     bindRecordsView();
     renderZodiacHome();
     renderSpeakers();
     var inviteOpened = loadInviteFromHash();
     var h = (global.location.hash || '#home').replace('#', '');
     if (inviteOpened) setView('compat', { noScroll: true });
-    else if (['home', 'form', 'settings', 'today', 'newyear', 'blind', 'compat', 'records', 'taekil'].indexOf(h) >= 0) setView(h, { noScroll: true });
+    else if (['home', 'form', 'settings', 'today', 'newyear', 'blind', 'compat', 'records', 'taekil', 'topics'].indexOf(h) >= 0) setView(h, { noScroll: true });
     else setView('home', { noScroll: true });
   }
 
