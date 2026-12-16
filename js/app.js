@@ -19,6 +19,7 @@
   var CP = global.NOAH.SajuCompatibility;
   var NY = global.NOAH.SajuNewYear;
   var V12 = global.NOAH.SajuV12;
+  var V13 = global.NOAH.SajuV13;
 
   var STORE_KEY = 'noah.saju.settings.v2';
   var LEGACY_KEY = 'noah.saju.settings.v1';
@@ -151,6 +152,7 @@
     else if (target === 'newyear') openNewYearView();
     else if (target === 'blind') initBlindView();
     else if (target === 'compat') initCompatView();
+    else if (target === 'taekil') openTaekilView();
     else if (target === 'records' && ST) renderRecords();
     $$('.view').forEach(function (v) { v.classList.remove('active'); });
     var node = $('#view-' + target);
@@ -486,6 +488,7 @@
     if (nyAvailable()) links.push({ view: 'newyear', label: '2027 신년운세' });
     links.push({ view: 'today', label: '오늘의 운세' });
     links.push({ view: 'compat', label: '궁합 분석' });
+    links.push({ view: 'taekil', label: '길일 찾기' });
     var linkBox = $('#tocLinks');
     if (linkBox) {
       linkBox.innerHTML = '<span class="toc-links-k">이어 보기</span>' + links.map(function (l) {
@@ -1620,7 +1623,8 @@
       '<div><div class="roast-kicker">' +
       '<svg class="roast-flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c1.6 3.4-.7 5.3-2.2 6.8C8.3 10.3 7 11.9 7 14a5 5 0 0 0 10 0c0-2.3-1.3-3.7-2.6-5.2C13.1 7.4 12.6 4.9 12 2z"/></svg>' +
       ' HARD ROAST</div><h2>가차 없는 구조 점검</h2>' +
-      '<p class="roast-level" id="roastLabel">' + tone.level + ' · ' + esc(tone.label) + '</p></div>' +
+      '<p class="roast-level" id="roastLabel">' + tone.level + ' · ' + esc(tone.label) + '</p>' +
+      (V13 ? '<p class="v13-roast-line">' + esc(V13.speaker.CONFIG.roast.line) + '</p>' : '') + '</div>' +
       '<div class="roast-portrait" id="roastPortrait" data-pose="' + pose + '">' +
       '<img id="roastPortraitImg" src="' + CH.src(lastPersona, pose) + '" alt="' + esc(meta.alt) + ' HARD ROAST 포즈" width="600" height="900">' +
       '<span>' + esc(meta.name) + '</span></div></div>' +
@@ -1905,6 +1909,10 @@
     html += briefingCard(r, interp);
     html += easyProfileCard(interp);
     html += exportCard(r);
+    if (V13) {
+      html += seriesCardHTML();
+      html += aiPromptCardHTML(r);
+    }
     if (!a) {
       html += '<div class="card"><div class="inline-error show">구조 분석을 계산하지 못했습니다. 계산 엔진 결과만 표시합니다.</div></div>';
     } else if (!interp) {
@@ -1989,6 +1997,10 @@
     bindRoastPanel();
     bindTimeline(lastTimeline);
     bindExportPanel();
+    if (V13) {
+      bindSeriesCard();
+      bindAiPromptCard();
+    }
     renderTocAndHeads(interp);
     bindToneToggle();
     updateToneUI();
@@ -1997,6 +2009,7 @@
     if (nyFrom) nyFrom.addEventListener('click', function () { setView('newyear'); });
     updatePoseImages();
     renderHomeCharacter();
+    renderSpeakers();
   }
 
   /* ================================================================
@@ -3446,6 +3459,266 @@
   }
 
   /* ================================================================
+   * v1.3 (택일 · 시리즈 카드 · AI 프롬프트 · 메뉴별 화자)
+   * ================================================================ */
+  var taekilResult = null;
+  var taekilAnalysis = null;
+  var taekilYear = null;
+  var taekilMonth = null;
+  var taekilTopic = 'meeting';
+  var taekilReady = false;
+
+  function openTaekilView() {
+    if (!V13) return;
+    if (!taekilReady) {
+      setupPersonForm('taekilQuickForm', 'tk', { year: 1992, month: 4, day: 5, hour: 12, minute: 0, gender: 'male' });
+      taekilReady = true;
+    }
+    if (taekilYear == null) {
+      var t = todayParts();
+      taekilYear = t.year;
+      taekilMonth = t.month;
+    }
+    if (!taekilResult && lastResult && lastAnalysis) {
+      taekilResult = lastResult;
+      taekilAnalysis = lastAnalysis;
+    }
+    syncTaekilHave();
+    renderTaekil();
+  }
+
+  function syncTaekilHave() {
+    var have = $('#taekilHaveResult');
+    var wrap = $('#taekilFormWrap');
+    if (!have || !wrap) return;
+    if (taekilResult) {
+      have.hidden = false;
+      wrap.hidden = true;
+      if ($('#taekilChartChips')) $('#taekilChartChips').innerHTML = chartChipsHTML(taekilResult);
+    } else {
+      have.hidden = true;
+      wrap.hidden = false;
+    }
+  }
+
+  function renderTaekil() {
+    var body = $('#taekilBody');
+    if (!body) return;
+    if (!taekilResult || !taekilAnalysis || !V13) { body.innerHTML = ''; return; }
+    var data = V13.taekil.build(taekilResult, taekilAnalysis, taekilYear, taekilMonth, taekilTopic);
+    if (!data) {
+      body.innerHTML = '<div class="card"><div class="inline-error show">이 달의 택일을 계산하지 못했습니다.</div></div>';
+      return;
+    }
+    var html = '<div class="card tk-card" id="taekilCard">';
+    html += '<div class="card-title"><h2>' + data.year + '년 ' + data.month + '월 택일</h2><span class="hint">일진 × 내 원국</span></div>';
+    html += '<div class="tk-topics" role="group" aria-label="택일 주제">';
+    V13.taekil.TOPICS.forEach(function (t) {
+      html += '<button type="button" class="tk-topic" data-topic="' + t.key + '" aria-pressed="' + (t.key === taekilTopic) + '">' + esc(t.label) + '</button>';
+    });
+    html += '</div>';
+    html += '<p class="tk-topic-note">' + esc(data.topic.desc) + ' — ' + esc(data.rule) + '</p>';
+    html += '<div class="tk-month-nav">';
+    html += '<button type="button" class="tk-nav-btn" id="tkPrev" aria-label="이전 달"' + (data.year <= 1900 && data.month === 1 ? ' disabled' : '') + '>‹</button>';
+    html += '<span class="tk-month-label" id="tkMonthLabel">' + data.year + '년 ' + data.month + '월</span>';
+    html += '<button type="button" class="tk-nav-btn" id="tkNext" aria-label="다음 달"' + (data.year >= 2050 && data.month === 12 ? ' disabled' : '') + '>›</button>';
+    html += '</div>';
+    html += V13.taekil.gridHTML(data);
+    html += '<div class="tk-legend"><span><i></i>이 주제에 순한 날</span><span>칸 아래 간지는 그날 일진</span></div>';
+    html += V13.taekil.listHTML(data);
+    html += '<div id="tkDetailBox">' + V13.taekil.detailHTML(data, data.best ? data.best.day : 1) + '</div>';
+    html += '<p class="notice" style="margin-top:12px">' + esc(data.basis) + '</p>';
+    html += '</div>';
+    body.innerHTML = html;
+    bindTaekilBody(data);
+  }
+
+  function bindTaekilBody(data) {
+    function pick(day) {
+      $$('#taekilCard .tk-day').forEach(function (b) {
+        b.setAttribute('aria-pressed', String(parseInt(b.getAttribute('data-day'), 10) === day));
+      });
+      var box = $('#tkDetailBox');
+      if (box) box.innerHTML = V13.taekil.detailHTML(data, day);
+    }
+    $$('#taekilCard .tk-day').forEach(function (b) {
+      b.addEventListener('click', function () { pick(parseInt(b.getAttribute('data-day'), 10)); });
+    });
+    $$('#taekilCard .tk-good-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var day = parseInt(b.getAttribute('data-day'), 10);
+        pick(day);
+        var box = $('#tkDetailBox');
+        if (box) scrollBelowHeader(box);
+      });
+    });
+    $$('#taekilCard .tk-topic').forEach(function (b) {
+      b.addEventListener('click', function () {
+        taekilTopic = b.getAttribute('data-topic');
+        renderTaekil();
+      });
+    });
+    var prev = $('#tkPrev');
+    if (prev) prev.addEventListener('click', function () {
+      taekilMonth--;
+      if (taekilMonth < 1) { taekilMonth = 12; taekilYear--; }
+      renderTaekil();
+    });
+    var next = $('#tkNext');
+    if (next) next.addEventListener('click', function () {
+      taekilMonth++;
+      if (taekilMonth > 12) { taekilMonth = 1; taekilYear++; }
+      renderTaekil();
+    });
+    var best = data.best;
+    if (best) pick(best.day);
+  }
+
+  function bindTaekilView() {
+    var use = $('#taekilUseResult');
+    if (use) use.addEventListener('click', function () {
+      if (!lastResult) return;
+      taekilResult = lastResult;
+      taekilAnalysis = lastAnalysis;
+      syncTaekilHave();
+      renderTaekil();
+      toast('지금 분석한 사주로 택일을 계산했습니다.');
+    });
+    var other = $('#taekilOtherBtn');
+    if (other) other.addEventListener('click', function () {
+      taekilResult = null;
+      taekilAnalysis = null;
+      syncTaekilHave();
+      var body = $('#taekilBody');
+      if (body) body.innerHTML = '';
+    });
+    var submit = $('#taekilSubmit');
+    if (submit) submit.addEventListener('click', function () {
+      var got = computePersonForm('tk', '#taekilError');
+      if (!got) return;
+      taekilResult = got.result;
+      taekilAnalysis = got.analysis;
+      syncTaekilHave();
+      renderTaekil();
+    });
+  }
+
+  /* ---------- 시리즈 카드 (오행 5종 · 일간 10종) ---------- */
+  function seriesCardHTML() {
+    return '<div class="card v13-series" id="seriesCard">' +
+      '<div class="card-title"><h2>시리즈 카드</h2><span class="hint">1080×1440 PNG</span></div>' +
+      '<p class="notice" style="margin-top:0">검은 배경 · 큰 글씨 2~3줄 · 작은 캡션 · ' + esc(personaNameOf(lastPersona)) + ' 얼굴로 만든 카드입니다. <b>오행 5종</b>은 내 사주 비율을, <b>일간 10종</b>은 내 일간을 표시합니다.</p>' +
+      '<div class="v13-series-actions">' +
+      '<button class="btn small" type="button" id="seriesElBtn">오행 5종 카드</button>' +
+      '<button class="btn ghost small" type="button" id="seriesStemBtn">일간 10종 카드</button>' +
+      '</div>' +
+      '<div class="v13-series-panel" id="seriesPanel" hidden></div>' +
+      '</div>';
+  }
+
+  function buildSeries(kind) {
+    if (!V13 || !lastResult || !lastAnalysis) return;
+    var panel = $('#seriesPanel');
+    if (!panel) return;
+    var list = V13.cards.data(kind, lastResult, lastAnalysis, lastInterp);
+    panel.hidden = false;
+    panel.innerHTML = '<p class="note">카드 ' + list.length + '장을 그리는 중…</p>';
+    EX.loadImage(CH.src(lastPersona, 'base')).catch(function () { return null; }).then(function (img) {
+      var html = '<div class="v13-series-grid">' + list.map(function (d, i) {
+        return '<div class="v13-series-item"><img id="seriesImg' + i + '" alt="' + esc(d.header + ' ' + d.big + ' 카드') + '" width="1080" height="1440">' +
+          '<button class="btn small" type="button" data-series-dl="' + i + '">PNG 저장</button></div>';
+      }).join('') + '</div>';
+      panel.innerHTML = html;
+      var urls = [];
+      list.forEach(function (d, i) {
+        var c = document.createElement('canvas');
+        V13.cards.draw(c, d, { image: img, personaName: personaNameOf(lastPersona) });
+        var url = '';
+        try { url = c.toDataURL('image/png'); } catch (e) {
+          V13.cards.draw(c, d, { image: null, personaName: personaNameOf(lastPersona) });
+          try { url = c.toDataURL('image/png'); } catch (e2) { url = ''; }
+        }
+        urls[i] = url;
+        var im = $('#seriesImg' + i);
+        if (im && url) im.src = url;
+      });
+      $$('[data-series-dl]', panel).forEach(function (b) {
+        var i = parseInt(b.getAttribute('data-series-dl'), 10);
+        b.addEventListener('click', function () {
+          if (!urls[i]) { toast('카드를 저장할 수 없습니다.'); return; }
+          var d = list[i];
+          EX.downloadDataUrl(urls[i], 'noah-saju-' + (kind === 'element' ? 'ohaeng' : 'ilgan') + '-' +
+            EX.sanitizeFilename(String(d.index) + '-' + d.key) + '.png');
+          toast(d.header + ' ' + d.big + ' 카드를 저장했습니다.');
+        });
+      });
+    });
+  }
+
+  function bindSeriesCard() {
+    var el = $('#seriesElBtn');
+    if (el) el.addEventListener('click', function () { buildSeries('element'); });
+    var st = $('#seriesStemBtn');
+    if (st) st.addEventListener('click', function () { buildSeries('stem'); });
+  }
+
+  /* ---------- AI 프롬프트 복사 ---------- */
+  function aiPromptCardHTML() {
+    return '<div class="card v13-prompt" id="aiPromptCard">' +
+      '<div class="card-title"><h2>계산은 여기서, 더 깊은 해석은 AI로</h2><span class="badge">선택</span></div>' +
+      '<p class="notice" style="margin-top:0">아래 프롬프트에는 <b>이름·생년월일·출생지가 들어가지 않습니다.</b> 계산된 여덟 글자·오행 비율·격국·용신·2027 세운만 담았습니다. 복사해 쓰는 AI에 붙여넣으면 같은 사주로 더 긴 해석을 받을 수 있습니다.</p>' +
+      '<textarea class="v13-prompt-box" id="aiPromptText" readonly rows="8" aria-label="AI용 사주 요약 프롬프트"></textarea>' +
+      '<div class="v13-prompt-actions">' +
+      '<button class="btn primary small" type="button" id="aiPromptCopy">프롬프트 복사</button>' +
+      '<span class="hint">붙여넣기 전에 내용을 직접 확인하세요.</span>' +
+      '</div>' +
+      '<div class="inline-error" id="aiPromptError" role="alert"></div>' +
+      '</div>';
+  }
+
+  function bindAiPromptCard() {
+    var ta = $('#aiPromptText');
+    if (!ta || !V13) return;
+    var ny = null;
+    try { ny = NY && lastResult && lastAnalysis ? NY.build(lastResult, lastAnalysis) : null; } catch (e) { ny = null; }
+    try { ta.value = V13.prompt(lastResult, lastAnalysis, lastInterp, ny); } catch (e) { ta.value = ''; }
+    var btn = $('#aiPromptCopy');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+      var box = $('#aiPromptError');
+      if (box) { box.innerHTML = ''; box.classList.remove('show'); }
+      EX.copyText(ta.value).then(function (r) {
+        if (r && r.ok) toast('AI 프롬프트를 복사했습니다. 개인정보는 들어 있지 않습니다.');
+        else if (box) {
+          box.innerHTML = '<ul><li>자동 복사가 막혔습니다. 프롬프트 칸을 길게 눌러 직접 복사해 주세요.</li></ul>';
+          box.classList.add('show');
+        }
+      });
+    });
+  }
+
+  /* ---------- 메뉴별 화자 ---------- */
+  function speakerPersona() {
+    if (settings.persona === 'assi' || settings.persona === 'doryeong') return settings.persona;
+    if (lastResult && lastResult.input) return CH.resolve('auto', lastResult.input.gender);
+    return 'assi';
+  }
+
+  function renderSpeakers() {
+    if (!V13) return;
+    var id = speakerPersona();
+    var slots = {
+      speakerFormSlot: 'form', speakerNewyearSlot: 'newyear',
+      speakerCompatSlot: 'compat', speakerTaekilSlot: 'taekil'
+    };
+    Object.keys(slots).forEach(function (slotId) {
+      var slot = document.getElementById(slotId);
+      if (!slot) return;
+      slot.innerHTML = V13.speaker.html(slots[slotId], id);
+    });
+  }
+
+  /* ================================================================
    * PHASE 6 (분석 기록 · 저장/공유 · 백업/복원 · 인쇄)
    * ================================================================ */
   var ST = global.NOAH.SajuStorage;
@@ -4067,6 +4340,7 @@
         saveSettings();
         syncSettingsUI();
         renderHomeCharacter();
+        renderSpeakers();
         if (lastResult) {
           var p = currentPanel, c = currentCat;
           renderResult(lastResult);
@@ -4126,7 +4400,7 @@
     global.addEventListener('hashchange', function () {
       var h = (global.location.hash || '#home').replace('#', '');
       if (h === 'result' && !lastResult) h = 'form';
-      if (['home', 'form', 'result', 'settings', 'today', 'newyear', 'blind', 'compat', 'records'].indexOf(h) >= 0 && h !== currentView) setView(h, { noScroll: true });
+      if (['home', 'form', 'result', 'settings', 'today', 'newyear', 'blind', 'compat', 'records', 'taekil'].indexOf(h) >= 0 && h !== currentView) setView(h, { noScroll: true });
     });
   }
 
@@ -4232,12 +4506,14 @@
     bindNewYearView();
     bindBlindView();
     bindCompatView();
+    bindTaekilView();
     bindRecordsView();
     renderZodiacHome();
+    renderSpeakers();
     var inviteOpened = loadInviteFromHash();
     var h = (global.location.hash || '#home').replace('#', '');
     if (inviteOpened) setView('compat', { noScroll: true });
-    else if (['home', 'form', 'settings', 'today', 'newyear', 'blind', 'compat', 'records'].indexOf(h) >= 0) setView(h, { noScroll: true });
+    else if (['home', 'form', 'settings', 'today', 'newyear', 'blind', 'compat', 'records', 'taekil'].indexOf(h) >= 0) setView(h, { noScroll: true });
     else setView('home', { noScroll: true });
   }
 
