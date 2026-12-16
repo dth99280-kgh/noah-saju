@@ -1,0 +1,44 @@
+/* NOAH SAJU — v1.5 스타일 (오늘의 한마디 · 스레드 분할 글 · 숏폼 카드)
+ * 모바일 우선(390×844), 320px 가로 넘침 0, 터치 44px. */
+
+.v15-card .v15-sec + .v15-sec { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); }
+.v15-daily-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+.v15-kicker { font-size: 0.72rem; letter-spacing: 0.06em; color: var(--gold); }
+.v15-daily-head b { font-size: 1.05rem; color: var(--text); }
+.v15-daily-line { margin: 0 0 6px; font-size: 0.98rem; line-height: 1.75; color: var(--text); overflow-wrap: anywhere; }
+.v15-daily-close { margin: 0 0 8px; font-size: 0.88rem; line-height: 1.6; color: var(--gold-soft); }
+.v15-note { margin: 8px 0 0; font-size: 0.72rem; color: var(--muted); line-height: 1.6; }
+.v15-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.v15-actions .btn { min-height: 44px; }
+
+.v15-thread-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.v15-thread-head b { font-size: 1rem; }
+.v15-count {
+  font-size: 0.68rem; color: var(--gold-soft); border: 1px solid rgba(217,182,101,0.4);
+  border-radius: 999px; padding: 2px 8px;
+}
+.v15-seg { display: inline-flex; gap: 0; margin: 0 0 10px; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.v15-seg-btn {
+  min-height: 40px; padding: 6px 14px; border: 0; background: var(--surface-2);
+  color: var(--text-dim); font-family: inherit; font-size: 0.82rem; cursor: pointer;
+}
+.v15-seg-btn.active { background: rgba(217,182,101,0.18); color: var(--gold-soft); }
+.v15-post {
+  margin-top: 8px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface-2);
+}
+.v15-post-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
+.v15-post-head span { font-size: 0.74rem; color: var(--gold); letter-spacing: 0.04em; }
+.v15-copy {
+  min-height: 36px; padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line-strong);
+  background: transparent; color: var(--text-dim); font-family: inherit; font-size: 0.74rem; cursor: pointer;
+}
+.v15-copy:hover { border-color: var(--gold); color: var(--gold-soft); }
+.v15-post p { margin: 0; font-size: 0.88rem; line-height: 1.7; color: var(--text); overflow-wrap: anywhere; }
+
+.v15-hook { margin: 0 0 8px; font-size: 1rem; font-weight: 700; color: #f0b3a7; line-height: 1.55; }
+.v15-beats { margin: 0 0 4px; padding-left: 18px; font-size: 0.88rem; line-height: 1.7; color: var(--text-dim); }
+.v15-beats b { color: var(--gold-soft); margin-right: 4px; }
+
+html[data-theme="light"] .v15-post { background: #f7f3e8; }
+html[data-theme="light"] .v15-seg-btn { background: #f7f3e8; }

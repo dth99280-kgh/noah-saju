@@ -21,6 +21,7 @@
   var V12 = global.NOAH.SajuV12;
   var V13 = global.NOAH.SajuV13;
   var V14 = global.NOAH.SajuV14;
+  var V15 = global.NOAH.SajuV15;
 
   var STORE_KEY = 'noah.saju.settings.v2';
   var LEGACY_KEY = 'noah.saju.settings.v1';
@@ -1919,8 +1920,9 @@
     html += exportCard(r);
     if (V13) {
       html += seriesCardHTML();
-      html += aiPromptCardHTML(r);
     }
+    if (V15) html += prepareV15();
+    if (V13) html += aiPromptCardHTML(r);
     if (!a) {
       html += '<div class="card"><div class="inline-error show">구조 분석을 계산하지 못했습니다. 계산 엔진 결과만 표시합니다.</div></div>';
     } else if (!interp) {
@@ -2009,6 +2011,7 @@
       bindSeriesCard();
       bindAiPromptCard();
     }
+    if (V15) bindV15Buttons();
     renderTocAndHeads(interp);
     bindToneToggle();
     updateToneUI();
@@ -3920,6 +3923,95 @@
       var node = $('#threePillarCard');
       if (node) scrollBelowHeader(node);
     });
+  }
+
+  /* ================================================================
+   * v1.5 (오늘의 한마디 · 스레드 분할 글 · 숏폼 카드)
+   * ================================================================ */
+  var v15Data = { daily: null, thread: null, shorts: null };
+
+  function prepareV15() {
+    if (!V15 || !lastResult || !lastAnalysis || !lastTimeline) return '';
+    var ny = null;
+    try { ny = NY ? NY.build(lastResult, lastAnalysis) : null; } catch (e) { ny = null; }
+    v15Data.daily = V15.daily(lastResult, lastAnalysis, lastTimeline);
+    v15Data.thread = V15.thread(lastResult, lastAnalysis, lastInterp, lastTimeline, { count: 3 });
+    v15Data.shorts = V15.shorts(lastResult, lastAnalysis, lastInterp, ny);
+    var html = '<div class="card v15-card" id="v15Card">' +
+      '<div class="card-title"><h2>오늘의 한마디 · 스레드 · 숏폼</h2><span class="hint">바로 저장·복사</span></div>' +
+      '<div class="v15-sec" id="dailyWrap">' + V15.dailyHTML(v15Data.daily) + '</div>' +
+      '<div class="v15-sec" id="threadWrap">' + V15.threadHTML(v15Data.thread) + '</div>' +
+      '<div class="v15-sec" id="shortsWrap">' + V15.shortsHTML(v15Data.shorts) + '</div>' +
+      '</div>';
+    return html;
+  }
+
+  function v15PersonaImage() {
+    var persona = V15.personaFor(lastResult.input.gender);
+    return { persona: persona, src: CH.src(persona, 'base') };
+  }
+
+  function saveV15Canvas(kind) {
+    if (!V15 || !v15Data[kind]) return;
+    var info = v15PersonaImage();
+    var d = v15Data[kind];
+    EX.loadImage(info.src).catch(function () { return null; }).then(function (img) {
+      var c = document.createElement('canvas');
+      if (kind === 'daily') V15.drawDaily(c, d, { image: img });
+      else V15.drawShorts(c, d, { image: img });
+      var url = '';
+      try { url = c.toDataURL('image/png'); } catch (e) {
+        if (kind === 'daily') V15.drawDaily(c, d, { image: null });
+        else V15.drawShorts(c, d, { image: null });
+        try { url = c.toDataURL('image/png'); } catch (e2) { url = ''; }
+      }
+      if (!url) { toast('카드를 저장할 수 없습니다.'); return; }
+      var nm = (lastResult.input.name || '사주').trim() || '사주';
+      var stamp = todayStr().replace(/-/g, '');
+      EX.downloadDataUrl(url, 'noah-saju-' + (kind === 'daily' ? 'today' : 'shorts') + '-' +
+        EX.sanitizeFilename(nm) + '-' + stamp + '.png');
+      toast(kind === 'daily' ? '오늘의 한마디 카드를 저장했습니다.' : '숏폼 카드를 저장했습니다.');
+    });
+  }
+
+  function bindV15Buttons() {
+    var threadBox = $('#threadWrap');
+    if (threadBox) {
+      $$('.v15-seg-btn', threadBox).forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!V15 || !lastResult) return;
+          var count = parseInt(b.getAttribute('data-count'), 10) === 5 ? 5 : 3;
+          v15Data.thread = V15.thread(lastResult, lastAnalysis, lastInterp, lastTimeline, { count: count });
+          threadBox.innerHTML = V15.threadHTML(v15Data.thread);
+          bindV15Buttons();
+        });
+      });
+      $$('.v15-copy', threadBox).forEach(function (b) {
+        b.addEventListener('click', function () {
+          var no = parseInt(b.getAttribute('data-copy'), 10);
+          var part = null;
+          (v15Data.thread ? v15Data.thread.parts : []).forEach(function (p) { if (p.no === no) part = p; });
+          if (!part) return;
+          EX.copyText(part.full).then(function (r) {
+            if (r && r.ok) toast(part.no + '번 글을 복사했습니다.');
+            else toast('자동 복사가 막혔습니다. 글을 직접 선택해 주세요.');
+          });
+        });
+      });
+      var all = $('#threadCopyAll');
+      if (all) all.addEventListener('click', function () {
+        if (!v15Data.thread) return;
+        var text = v15Data.thread.parts.map(function (p) { return p.full; }).join('\n\n');
+        EX.copyText(text).then(function (r) {
+          if (r && r.ok) toast('스레드 글 ' + v15Data.thread.parts.length + '개를 복사했습니다.');
+          else toast('자동 복사가 막혔습니다. 글을 직접 선택해 주세요.');
+        });
+      });
+    }
+    var daily = $('#dailySaveBtn');
+    if (daily) daily.addEventListener('click', function () { saveV15Canvas('daily'); });
+    var shorts = $('#shortsSaveBtn');
+    if (shorts) shorts.addEventListener('click', function () { saveV15Canvas('shorts'); });
   }
 
   /* ================================================================
