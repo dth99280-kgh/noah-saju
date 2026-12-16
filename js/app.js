@@ -385,6 +385,193 @@
     return html;
   }
 
+  /* ---------- v1.1: 목차(장) · 말투 토글 ----------
+   * 유료 리포트처럼 결과를 '장'으로 나눠 보여 준다. 새 계산은 없다.
+   * 장 목록은 실제로 그려진 DOM 섹션 id에서만 만들고(없는 장을 만들지 않는다),
+   * 장 번호·제목은 그 섹션의 실제 내용을 그대로 쓴다. */
+  var TONE_STEPS = [
+    { level: 0, key: 'warm', label: '위로', desc: '부드러운 분석' },
+    { level: 5, key: 'plain', label: '보통', desc: '현실적 직설' },
+    { level: 10, key: 'fact', label: '팩폭', desc: 'HARD ROAST' }
+  ];
+  var currentTone = 5;
+
+  function toneStepOf(level) {
+    var x = Number(level);
+    if (isNaN(x)) x = 5;
+    var best = TONE_STEPS[0], gap = Math.abs(x - best.level);
+    TONE_STEPS.forEach(function (s) { if (Math.abs(x - s.level) < gap) { best = s; gap = Math.abs(x - s.level); } });
+    return best;
+  }
+
+  /* 말투 문장은 엔진이 이미 가진 TONES(0·5·10)의 문장만 쓴다. 새 문장을 만들지 않는다. */
+  function toneLine(level) {
+    if (!SI || !SI.TONES) return '';
+    var t = SI.TONES[toneStepOf(level).level];
+    return t ? t.close : '';
+  }
+
+  function toneNoteText(step) {
+    if (!step) return '';
+    if (step.level === 0) return '지금은 ‘위로’ 말투예요 — 부드러운 분석(0단계). 같은 구조를 탓하지 않고 짚어 줍니다.';
+    if (step.level === 5) return '지금은 ‘보통’ 말투예요 — 현실적 직설(5단계). 기본값이고, 돌려 말하지 않습니다.';
+    return '지금은 ‘팩폭’ 말투예요 — HARD ROAST(10단계). 표현이 가장 강하지만, 건강·돈·시험 결과 같은 사건을 단정하지는 않습니다.';
+  }
+
+  function toneCardHTML() {
+    var step = toneStepOf(currentTone);
+    var html = '<div class="card tone-card" id="toneCard">';
+    html += '<div class="card-title"><h2>말투</h2><span class="hint">같은 사주, 다른 말투</span></div>';
+    html += '<div class="tone-seg" role="group" aria-label="해석 말투 고르기">';
+    TONE_STEPS.forEach(function (s) {
+      var on = s.level === step.level;
+      html += '<button type="button" class="tone-btn' + (on ? ' active' : '') + '" data-tone="' + s.level + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="tone-label">' + esc(s.label) + '</span><small>' + esc(s.desc) + '</small></button>';
+    });
+    html += '</div>';
+    html += '<p class="tone-note" id="toneNote">' + esc(toneNoteText(step)) + '</p>';
+    html += '<p class="notice tone-limit">말투는 <b>한 줄평 · 상세 해석 머리말 · HARD ROAST 문장</b>에 적용됩니다. 계산값·오행 비율·항목별 근거는 말투와 상관없이 같고, 말투는 저장되지 않습니다.</p>';
+    html += '</div>';
+    return html;
+  }
+
+  function tocCard() {
+    return '<div class="card toc-card" id="tocCard">' +
+      '<div class="card-title"><h2>목차</h2><span class="hint" id="tocCount">이 리포트는 —장</span></div>' +
+      '<p class="notice toc-notice">장을 누르면 그 자리로 이동합니다. 접힌 근거는 그 장에서 펼칠 수 있어요.</p>' +
+      '<div class="toc-list" id="tocList"></div>' +
+      '<div class="toc-links" id="tocLinks"></div>' +
+      '</div>';
+  }
+
+  /* 실제로 화면에 있는 section id만 장으로 삼는다(DOM 순서와 같게). */
+  function buildChapters(interp) {
+    var specs = [
+      { title: '한 줄 평', target: 'briefCard', panel: 'summary' },
+      { title: '타고난 성질', target: 'easyProfile', panel: 'summary' },
+      { title: '사주팔자', target: 'pillarCard', panel: 'summary' }
+    ];
+    if (interp && interp.categories) {
+      interp.categories.forEach(function (c) {
+        specs.push({ title: c.title, target: 'icat-' + c.key, panel: 'detail', cat: c.key });
+      });
+    }
+    if (document.getElementById('roastCard')) specs.push({ title: 'HARD ROAST', target: 'roastCard', panel: 'roast' });
+    if (document.getElementById('tlDaeunCard')) specs.push({ title: '인생 흐름 · 대운', target: 'tlDaeunCard', panel: 'fortune' });
+    if (document.getElementById('fortuneTable')) specs.push({ title: '세운 · 월운 · 일진', target: 'fortuneTable', panel: 'fortune' });
+    if (document.getElementById('basisCard')) specs.push({ title: '계산 근거', target: 'basisCard', panel: null, openDetails: 'calcBasis' });
+    var out = [];
+    specs.forEach(function (s) {
+      if (!document.getElementById(s.target)) return;
+      s.no = out.length + 1;
+      out.push(s);
+    });
+    return out;
+  }
+
+  function renderTocAndHeads(interp) {
+    var list = $('#tocList');
+    if (!list) return;
+    var chs = buildChapters(interp);
+    list.innerHTML = chs.map(function (ch) {
+      return '<button type="button" class="toc-item" data-target="' + esc(ch.target) + '">' +
+        '<span class="toc-no">' + ch.no + '</span><span class="toc-t">' + esc(ch.title) + '</span></button>';
+    }).join('');
+    if ($('#tocCount')) $('#tocCount').textContent = '이 리포트는 ' + chs.length + '장';
+
+    var links = [];
+    if (nyAvailable()) links.push({ view: 'newyear', label: '2027 신년운세' });
+    links.push({ view: 'today', label: '오늘의 운세' });
+    links.push({ view: 'compat', label: '궁합 분석' });
+    var linkBox = $('#tocLinks');
+    if (linkBox) {
+      linkBox.innerHTML = '<span class="toc-links-k">이어 보기</span>' + links.map(function (l) {
+        return '<button type="button" class="toc-link" data-view-toc="' + l.view + '">' + esc(l.label) + '</button>';
+      }).join('');
+      $$('[data-view-toc]', linkBox).forEach(function (b) {
+        b.addEventListener('click', function () { setView(b.getAttribute('data-view-toc')); });
+      });
+    }
+
+    /* 장 머리 배지 — 카드 안쪽을 건드리지 않고 바로 앞에 제목 줄을 놓는다. */
+    chs.forEach(function (ch) {
+      var node = document.getElementById(ch.target);
+      if (!node || !node.parentNode) return;
+      if (node.previousElementSibling && node.previousElementSibling.classList && node.previousElementSibling.classList.contains('ch-head')) return;
+      var head = document.createElement('div');
+      head.className = 'ch-head';
+      head.setAttribute('data-chapter', String(ch.no));
+      head.setAttribute('aria-hidden', 'false');
+      head.innerHTML = '<span class="ch-no">' + ch.no + '장</span><span class="ch-name">' + esc(ch.title) + '</span>';
+      node.parentNode.insertBefore(head, node);
+    });
+
+    $$('.toc-item', list).forEach(function (b) {
+      b.addEventListener('click', function () { jumpToChapter(chs, b.getAttribute('data-target')); });
+    });
+  }
+
+  function scrollBelowHeader(node) {
+    if (!node) return;
+    var header = $('.app-header');
+    var offset = header ? header.getBoundingClientRect().height + 12 : 12;
+    var top = node.getBoundingClientRect().top + (global.pageYOffset || 0) - offset;
+    global.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+  }
+
+  function jumpToChapter(chs, target) {
+    var ch = null;
+    chs.forEach(function (c) { if (c.target === target) ch = c; });
+    if (!ch) return;
+    if (ch.panel) activatePanel(ch.panel);
+    if (ch.cat) activateCategory(ch.cat);
+    if (ch.openDetails) {
+      var d = document.getElementById(ch.openDetails);
+      if (d && d.tagName === 'DETAILS') d.open = true;
+    }
+    var node = document.getElementById(ch.target);
+    var anchor = node;
+    var prev = node ? node.previousElementSibling : null;
+    if (prev && prev.classList && prev.classList.contains('ch-head')) anchor = prev;
+    scrollBelowHeader(anchor);
+    if (node && node.tagName === 'DETAILS' && !node.open) node.open = true;
+  }
+
+  function updateToneUI() {
+    var step = toneStepOf(currentTone);
+    $$('.tone-btn').forEach(function (b) {
+      var on = parseInt(b.getAttribute('data-tone'), 10) === step.level;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    if ($('#toneNote')) $('#toneNote').textContent = toneNoteText(step);
+    if ($('#icatTone')) {
+      var b = $('#icatTone').querySelector('b');
+      if (b) b.textContent = toneLine(currentTone);
+    }
+    document.body.setAttribute('data-tone', String(currentTone));
+  }
+
+  /* 말투 바꾸기 — 엔진을 같은 원국으로 다시 빌드하고, 어조에 묶인 화면만 새로 그린다. */
+  function applyTone(level) {
+    if (!lastInterp || !lastResult || !lastAnalysis || !SI) return;
+    var next = null;
+    try { next = SI.withIntensity(lastResult, lastAnalysis, level, {}); } catch (e) { next = null; }
+    if (!next) return;
+    lastInterp = next;
+    currentTone = next.tone.level;
+    currentRoast = next.roast ? next.roast.level : currentTone;
+    refreshRoastUI();
+    updatePoseImages();
+    updateToneUI();
+  }
+
+  function bindToneToggle() {
+    $$('.tone-btn').forEach(function (b) {
+      b.addEventListener('click', function () { applyTone(parseInt(b.getAttribute('data-tone'), 10)); });
+    });
+  }
+
   /* 결과 탭 */
   function resultTabs() {
     return '<div class="result-tabs" role="tablist" aria-label="결과 구분">' +
@@ -470,7 +657,7 @@
       return html;
     }
 
-    var html = '<div class="card pillar-card">';
+    var html = '<div class="card pillar-card" id="pillarCard">';
     html += '<div class="card-title"><h2>사주팔자</h2><span class="hint">시 · 일 · 월 · 년 · 오행 색 족자</span></div>';
     html += '<div class="pillar-board">';
     html += column('시', p.hour);
@@ -1039,7 +1226,7 @@
 
   /* 세운·월운·일진 */
   function fortuneCard(r) {
-    var html = '<div class="card">';
+    var html = '<div class="card" id="fortuneTable">';
     html += '<div class="card-title"><h2>세운 · 월운 · 일진</h2><span class="hint">기준 ' + r.input.refDate.year + '-' + pad2(r.input.refDate.month) + '-' + pad2(r.input.refDate.day) + '</span></div>';
     html += '<div class="tabs" role="tablist">';
     html += '<button class="tab active" data-tab="seun" type="button">세운</button>';
@@ -1079,7 +1266,7 @@
   /* 계산 근거 */
   function basisCard(r, a) {
     var b = r.basis;
-    var html = '<div class="card">';
+    var html = '<div class="card" id="basisCard">';
     html += '<div class="card-title"><h2>계산 근거</h2><span class="hint">이 결과가 어떻게 나왔는지</span></div>';
     html += '<details class="basis" id="calcBasis" open><summary>적용한 기준과 보정값 전체 보기</summary><div class="basis-body"><div class="kv">';
     var kv = [
@@ -1314,11 +1501,12 @@
       '계절 보정 ' + interp.facts.johu
     ].map(function (t) { return '<span class="chip">' + esc(t) + '</span>'; }).join('');
     return '<div class="rpanel" id="panel-detail" hidden>' +
-      '<div class="card interp-head"><div class="card-title"><h2>상세 해석</h2>' +
+      '<div class="card interp-head" id="interpHead"><div class="card-title"><h2>상세 해석</h2>' +
       '<span class="badge done">PHASE 3 · 규칙 기반</span>' +
       (interp.facts.threePillar ? '<span class="badge soon">시주 미상 · 삼주 해석</span>' : '') + '</div>' +
       '<p class="notice" style="margin-top:0">먼저 <b>쉬운 말</b>로 읽고, 항목마다 <b>[명리 용어·근거 보기]</b>를 펼치면 <b>명리학적 근거 → 전통적 해석 → 현대적 행동 가설 → 반대 가능성 → 근거 강도 → 현실적인 대응</b> 6단이 나옵니다.</p>' +
       '<details class="easy-basis"><summary>명리 표기 보기</summary><div class="chip-row" style="margin:8px 0 4px">' + chips + '</div></details>' +
+      '<p class="icat-tone" id="icatTone"><span>말투</span><b>' + esc(toneLine(interp.tone.level)) + '</b></p>' +
       '</div>' +
       easyProfileCard(interp, { compact: true }) +
       '<div class="icat-nav" role="tablist" aria-label="상세 해석 영역">' + nav + '</div>' +
@@ -1530,14 +1718,9 @@
   }
 
   /* ---------- HARD ROAST 강도 ---------- */
-  function paintRoast(level) {
+  function refreshRoastUI() {
     if (!lastInterp || !lastInterp.roast) return;
-    var roast;
-    try {
-      lastInterp = SI.withIntensity(lastResult, lastAnalysis, level, {});
-      roast = lastInterp.roast;
-    } catch (e) { return; }
-    currentRoast = roast.level;
+    var roast = lastInterp.roast;
     var card = $('#roastCard');
     if (card) {
       card.setAttribute('data-level', roast.level);
@@ -1554,6 +1737,17 @@
     $$('#roastPresets .roast-preset').forEach(function (b) {
       b.classList.toggle('active', parseInt(b.getAttribute('data-level'), 10) === roast.level);
     });
+  }
+
+  function paintRoast(level) {
+    if (!lastInterp || !lastInterp.roast) return;
+    try {
+      lastInterp = SI.withIntensity(lastResult, lastAnalysis, level, {});
+    } catch (e) { return; }
+    currentRoast = lastInterp.roast.level;
+    currentTone = lastInterp.tone ? lastInterp.tone.level : currentRoast;
+    refreshRoastUI();
+    updateToneUI();
     updatePoseImages();
   }
 
@@ -1646,11 +1840,14 @@
       try { lastTimeline = TL.build(r, a, { date: todayParts() }); } catch (e) { lastTimeline = null; }
     }
     currentRoast = settings.roastIntensity;
+    currentTone = toneStepOf(currentRoast).level;
     currentPanel = 'summary';
     currentCat = 'personality';
 
     var html = '';
     html += summaryCard(r);
+    html += tocCard();
+    html += toneCardHTML();
     html += newYearEntryCard();
     html += briefingCard(r, interp);
     html += easyProfileCard(interp);
@@ -1737,6 +1934,9 @@
     bindRoastPanel();
     bindTimeline(lastTimeline);
     bindExportPanel();
+    renderTocAndHeads(interp);
+    bindToneToggle();
+    updateToneUI();
     var nyFrom = $('#nyFromResult');
     if (nyFrom) nyFrom.addEventListener('click', function () { setView('newyear'); });
     updatePoseImages();
@@ -1960,7 +2160,7 @@
 
   function timelineTodayCard(tl) {
     var day = tl.today.day;
-    var html = '<div class="card">';
+    var html = '<div class="card" id="tlToday">';
     html += '<div class="card-title"><h2>오늘의 운세</h2><span class="hint">' + esc(day.date) + '</span></div>';
     html += '<div class="chip-row" style="margin:0 0 8px">' +
       '<span class="chip easy-chip">오늘의 기운 ' + esc(godEasy(day.stemGod)) + ' · ' + esc(godEasy(day.branchGod)) + '</span>' +
@@ -1978,7 +2178,7 @@
 
   function timelineDaeunCard(tl) {
     var cur = tl.daeun.current;
-    var html = '<div class="card">';
+    var html = '<div class="card" id="tlDaeunCard">';
     html += '<div class="card-title"><h2>평생 대운 타임라인</h2><span class="hint">현재 대운 자동 표시 · 카드를 누르면 상세</span></div>';
     html += '<p class="notice" style="margin-top:0">' + esc(tl.daeun.note) + ' · ' + esc(tl.basis.daeunRule) + '</p>';
     html += '<div class="tl-track">';
@@ -2383,6 +2583,66 @@
     return html;
   }
 
+  function nyCalCellHTML(m) {
+    return '<button type="button" class="ny-cal-cell ' + esc(m.grade) + '" data-month="' + m.month + '" aria-pressed="false" aria-controls="nyCalDetail" aria-label="' +
+      esc(m.label + ' ' + m.jeol + '월 ' + m.ko + ' · ' + m.gradeWord) + '">' +
+      '<span class="ny-cal-m">' + esc(m.label) + '</span>' +
+      '<span class="ny-cal-j">' + esc(m.jeol) + ' · ' + esc(m.ko) + '</span>' +
+      '<span class="ny-cal-g">' + esc(m.gradeWord) + '</span></button>';
+  }
+
+  /* 달을 누르면 그 달의 기존 문구만 펼친다(새 문장 생성 없음). */
+  function nyCalDetailHTML(m) {
+    if (!m) return '<p class="ny-cd-empty">달을 누르면 그 달의 흐름이 여기에 펼쳐집니다.</p>';
+    var g = m.guide || {};
+    var html = '<div class="ny-cd-head"><span class="ny-cd-no">' + m.month + '월</span>' +
+      '<span class="ny-cd-gz">' + esc(m.jeol) + '월 · ' + esc(m.ko) + ' ' + esc(m.hanja) + '</span>' +
+      '<span class="ny-cd-grade ' + esc(m.grade) + '">' + esc(m.gradeWord) + '</span></div>';
+    html += '<p class="ny-cd-theme"><b>' + esc(m.theme.title) + '</b> ' + esc(m.theme.text) + '</p>';
+    html += '<p class="ny-cd-fit">이 달의 기운 <b>' + esc(m.fit.verdict) + '</b> — ' + esc(m.fit.easyLine || m.fit.line) + '</p>';
+    var doList = (g.do || []).slice(0, 3);
+    var avoidList = (g.avoid || []).slice(0, 2);
+    html += '<div class="today-do ny-cd-do">';
+    if (doList.length) html += '<div class="box good"><b>이 달에 해볼 것</b><ul>' + doList.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    if (avoidList.length) html += '<div class="box bad"><b>피하면 좋은 것</b><ul>' + avoidList.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
+    html += '</div>';
+    html += '<details class="easy-basis ny-basis"><summary>명리 용어·근거 보기</summary><ul>' +
+      '<li>' + esc(m.month + '월 ' + m.jeol + '월 ' + m.ko + '(' + m.hanja + ') — 천간 ' + m.stemGod + ' · 지지 본기 ' + m.branchGod) + '</li>' +
+      '<li>' + esc('내게 ' + m.fit.verdict + ' — ' + m.fit.parts.map(function (x) { return x.text; }).join(' / ')) + '</li>' +
+      '<li>' + esc('원국 관계: ' + (m.relations.summary || '뚜렷한 합·충 없음')) + '</li>' +
+      '<li>' + esc('절입 ' + m.start) + '</li>' +
+      '</ul></details>';
+    return html;
+  }
+
+  function bindNewYearCalendar(data) {
+    var cal = $('#nyCal');
+    var box = $('#nyCalDetail');
+    if (!cal || !box) return;
+    var byMonth = {};
+    (data.months || []).forEach(function (m) { byMonth[m.month] = m; });
+    box.innerHTML = nyCalDetailHTML(null);
+    $$('.ny-cal-cell', cal).forEach(function (cell) {
+      cell.addEventListener('click', function () {
+        var mm = parseInt(cell.getAttribute('data-month'), 10);
+        var m = byMonth[mm];
+        if (!m) return;
+        var wasOn = cell.getAttribute('aria-pressed') === 'true';
+        $$('.ny-cal-cell', cal).forEach(function (c) {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        if (wasOn) {
+          box.innerHTML = nyCalDetailHTML(null);
+          return;
+        }
+        cell.classList.add('selected');
+        cell.setAttribute('aria-pressed', 'true');
+        box.innerHTML = nyCalDetailHTML(m);
+      });
+    });
+  }
+
   function renderNewYearBody(result, analysis) {
     if (!result || !NY) return;
     var body = $('#newYearBody');
@@ -2447,12 +2707,13 @@
       nyMonthListHTML(data.badMonths, 'caution', '조심할 달') + '</div>';
     html += '<p class="notice" style="margin-top:10px">' + esc(data.basis.pickRule) + '</p></div>';
 
-    html += '<div class="card">';
-    html += '<div class="card-title"><h2>12개월 한눈에</h2><span class="hint">' + esc(data.year) + '년 · 절입 기준</span></div>';
-    html += '<div class="ny-months-all">' + data.months.map(function (m) {
-      return '<span class="ny-mchip' + (m.tone ? ' ' + m.tone : '') + '" data-month="' + m.month + '"><b>' + m.label + '</b>' +
-        esc(m.jeol) + ' ' + esc(m.ko) + ' · ' + esc(fitEasy(m.fit.verdict)) + '</span>';
-    }).join('') + '</div>';
+    html += '<div class="card" id="nyCalendarCard">';
+    html += '<div class="card-title"><h2>12달 캘린더</h2><span class="hint">' + esc(data.year) + '년 · 달을 누르면 펼쳐져요</span></div>';
+    html += '<div class="ny-cal-legend"><span class="lg good"><i></i>좋음</span><span class="lg mid"><i></i>보통</span><span class="lg care"><i></i>조심</span></div>';
+    html += '<div class="ny-cal" id="nyCal" role="group" aria-label="' + esc(data.year) + '년 12달 운세 달력">' +
+      data.months.map(nyCalCellHTML).join('') + '</div>';
+    html += '<div class="ny-cal-detail" id="nyCalDetail" aria-live="polite"></div>';
+    html += '<p class="notice ny-cal-rule">' + esc(data.basis.calRule) + '</p>';
     html += '<details class="easy-basis ny-basis"><summary>월별 명리 근거 보기</summary><ul>' +
       data.months.map(function (m) {
         return '<li>' + esc(m.month + '월 ' + m.jeol + '월 ' + m.ko + '(' + m.hanja + ') — 천간 ' + m.stemGod + ' · 지지 ' + m.branchGod + ' · 내게 ' + m.fit.verdict + (m.relations.summary ? ' · 원국 ' + m.relations.summary : '')) + '</li>';
@@ -2480,6 +2741,7 @@
     html += '<div class="card"><p class="notice" style="margin:0">' + esc(data.disclaimer) + '</p></div>';
 
     body.innerHTML = html;
+    bindNewYearCalendar(data);
 
     var cardBtn = $('#nyCardBtn');
     if (cardBtn) cardBtn.addEventListener('click', function () { buildNewYearCard(persona); });
@@ -2911,6 +3173,35 @@
     return html;
   }
 
+  /* v1.1 — 궁합 100점 환산 + 항목 막대 */
+  function compatScoreHTML(score) {
+    if (!score || score.total == null) return '';
+    var html = '<div class="card cm-score" id="compatScore">';
+    html += '<div class="card-title"><h2>궁합 100점 환산</h2><span class="hint">숫자를 매긴 ' + score.scoredCount + '개 항목의 평균</span></div>';
+    html += '<div class="cm-total"><b id="cmTotal">' + score.total + '</b><span>/ 100</span></div>';
+    html += '<p class="cm-legend">막대가 길수록 두 원국이 그 항목에서 순하게 맞물린다는 뜻이에요. <b>갈등 가능성</b>은 충돌점이 적을수록 높은 점수가 나옵니다.</p>';
+    html += '<div class="cm-bars" id="cmBars">';
+    score.items.forEach(function (it) {
+      html += '<div class="cm-row' + (it.score == null ? ' is-na' : '') + '" data-item="' + esc(it.key) + '">';
+      html += '<div class="cm-row-head"><span class="cm-name">' + esc(it.easyTitle) + '</span>' +
+        (it.score == null ? '<span class="cm-na">해석 항목 · 점수 없음</span>' : '<span class="cm-val">' + it.score + '</span>') + '</div>';
+      if (it.score != null) {
+        html += '<span class="cm-track"><span class="cm-fill" data-item="' + esc(it.key) + '" style="width:' + it.score + '%"></span></span>';
+      }
+      if (it.reason) html += '<span class="cm-why">' + esc(it.reason) + '</span>';
+      html += '</div>';
+    });
+    html += '</div>';
+    if (score.high && score.low) {
+      html += '<p class="cm-extremes" id="cmExtremes"><b>가장 높은 항목</b> ' + esc(score.high.easyTitle) + ' ' + score.high.score +
+        '점 · <b>가장 낮은 항목</b> ' + esc(score.low.easyTitle) + ' ' + score.low.score + '점</p>';
+    }
+    html += '<p class="cm-note">' + esc(score.note) + '</p>';
+    html += '<details class="easy-basis"><summary>점수 산출식 보기</summary><p>' + esc(score.rule) + '</p></details>';
+    html += '</div>';
+    return html;
+  }
+
   function renderCompat(res) {
     var body = $('#compatBody');
     if (!body) return;
@@ -2920,6 +3211,7 @@
       '<div class="compat-charts">' + compatChartHTML(res.a) + compatChartHTML(res.b) + '</div>' +
       (res.samePerson ? '<p class="notice">같은 사람의 출생 정보를 양쪽에 입력했습니다. 자기 자신과의 비교는 원래 용도가 아니므로 참고용으로만 보세요.</p>' : '') +
       '</div>';
+    html += compatScoreHTML(res.score);
     html += '<div class="card"><div class="card-title"><h2>관계 비교</h2><span class="hint">쉬운 말 우선</span></div>';
     if (ez) {
       html += '<div class="compat-easy"><h3>' + esc(res.a.label + ' · ' + res.b.label) + ' 궁합 한눈에</h3>' +

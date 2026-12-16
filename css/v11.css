@@ -1,0 +1,371 @@
+/* ============================================================
+   NOAH SAJU v1.1 — UX/UI 개편
+   1) 결과 목차 카드(장 점프)      2) 12달 캘린더
+   3) 말투 토글(위로·보통·팩폭)    4) 궁합 100점 환산
+   기존 easy.css · newyear.css의 금박 톤을 그대로 잇는다.
+   ============================================================ */
+
+/* ---------- 1. 목차 카드 ---------- */
+.toc-card {
+  border-color: rgba(217, 182, 101, 0.34);
+  background:
+    radial-gradient(520px 200px at 100% 0%, rgba(217, 182, 101, 0.1), transparent 62%),
+    var(--surface);
+}
+
+.toc-notice { margin: 0 0 12px; font-size: 0.8rem; color: var(--text-dim); }
+
+.toc-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.toc-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.86rem;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+}
+
+.toc-item:hover { border-color: var(--line-strong); background: var(--surface-3); }
+.toc-item:active { transform: translateY(1px); }
+
+.toc-no {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 182, 101, 0.5);
+  color: var(--gold);
+  font-size: 0.7rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.toc-t { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.toc-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--line);
+}
+
+.toc-links-k { font-size: 0.72rem; letter-spacing: 0.1em; color: var(--muted); font-weight: 700; }
+
+.toc-link {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+.toc-link:hover { border-color: var(--line-strong); color: var(--gold); }
+
+/* 장 머리 줄 (카드 바로 앞에 놓인다) */
+.ch-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 22px 2px 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ch-no {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  border: 1px solid rgba(217, 182, 101, 0.45);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+
+.ch-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.01em;
+}
+
+.rpanel > .ch-head:first-child { margin-top: 14px; }
+
+/* ---------- 3. 말투 토글 ---------- */
+.tone-card { border-color: rgba(217, 182, 101, 0.28); }
+
+.tone-seg {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.tone-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 46px;
+  padding: 6px 4px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.tone-btn small { font-size: 0.62rem; color: var(--muted); letter-spacing: 0.01em; }
+.tone-label { font-size: 0.9rem; font-weight: 700; }
+
+.tone-btn.active {
+  background: linear-gradient(160deg, rgba(217, 182, 101, 0.26), rgba(217, 182, 101, 0.08));
+  border-color: rgba(217, 182, 101, 0.55);
+  color: var(--gold-soft);
+}
+
+.tone-btn.active small { color: var(--gold-soft); opacity: 0.85; }
+
+.tone-btn[data-tone="10"].active {
+  background: linear-gradient(160deg, rgba(200, 74, 60, 0.3), rgba(217, 182, 101, 0.08));
+  border-color: rgba(226, 112, 96, 0.62);
+  color: #ffd9cf;
+}
+
+.tone-btn[data-tone="10"].active small { color: #ffd9cf; }
+
+.tone-note {
+  margin: 10px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+  word-break: keep-all;
+}
+
+.tone-limit { margin: 8px 0 0; font-size: 0.76rem; }
+
+.icat-tone {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--gold);
+  background: rgba(217, 182, 101, 0.08);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.icat-tone span {
+  flex: 0 0 auto;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  padding-top: 2px;
+}
+
+/* ---------- 2. 12달 캘린더 ---------- */
+.ny-cal-legend { display: flex; gap: 12px; margin: 0 0 10px; font-size: 0.72rem; color: var(--muted); }
+
+.ny-cal-legend .lg { display: inline-flex; align-items: center; gap: 5px; }
+.ny-cal-legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.ny-cal-legend .good i { background: rgba(88, 184, 148, 0.85); }
+.ny-cal-legend .mid i { background: rgba(217, 182, 101, 0.75); }
+.ny-cal-legend .care i { background: rgba(206, 96, 84, 0.85); }
+
+.ny-cal {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.ny-cal-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  min-height: 66px;
+  padding: 6px 2px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.ny-cal-cell:active { transform: scale(0.97); }
+
+.ny-cal-cell .ny-cal-m { font-size: 0.92rem; font-weight: 800; letter-spacing: 0.02em; }
+.ny-cal-cell .ny-cal-j { font-size: 0.6rem; color: var(--muted); line-height: 1.25; text-align: center; }
+.ny-cal-cell .ny-cal-g { font-size: 0.64rem; font-weight: 700; margin-top: 2px; }
+
+.ny-cal-cell.good { border-color: rgba(88, 184, 148, 0.45); background: linear-gradient(170deg, rgba(88, 184, 148, 0.18), rgba(88, 184, 148, 0.04)); }
+.ny-cal-cell.good .ny-cal-g { color: #58b894; }
+.ny-cal-cell.mid { border-color: rgba(217, 182, 101, 0.36); background: linear-gradient(170deg, rgba(217, 182, 101, 0.14), rgba(217, 182, 101, 0.03)); }
+.ny-cal-cell.mid .ny-cal-g { color: var(--gold); }
+.ny-cal-cell.care { border-color: rgba(206, 96, 84, 0.45); background: linear-gradient(170deg, rgba(206, 96, 84, 0.16), rgba(206, 96, 84, 0.03)); }
+.ny-cal-cell.care .ny-cal-g { color: #e08777; }
+
+.ny-cal-cell.selected {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px rgba(217, 182, 101, 0.25), 0 10px 22px rgba(0, 0, 0, 0.28);
+}
+
+.ny-cal-detail {
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.ny-cd-empty { margin: 0; font-size: 0.82rem; color: var(--muted); }
+
+.ny-cd-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 8px; }
+.ny-cd-no { font-size: 1.05rem; font-weight: 800; color: var(--gold-soft); }
+.ny-cd-gz { font-size: 0.78rem; color: var(--text-dim); }
+
+.ny-cd-grade {
+  margin-left: auto;
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.ny-cd-grade.good { color: #58b894; }
+.ny-cd-grade.mid { color: var(--gold); }
+.ny-cd-grade.care { color: #e08777; }
+
+.ny-cd-theme { margin: 0 0 6px; font-size: 0.88rem; line-height: 1.62; color: var(--text); word-break: keep-all; }
+.ny-cd-theme b { color: var(--gold-soft); margin-right: 4px; }
+.ny-cd-fit { margin: 0 0 6px; font-size: 0.84rem; line-height: 1.6; color: var(--text-dim); word-break: keep-all; }
+.ny-cd-do { margin-top: 6px; }
+.ny-cd-do .box { padding: 8px 10px; }
+.ny-cd-do .box ul { margin: 4px 0 0; padding-left: 16px; font-size: 0.8rem; line-height: 1.55; }
+
+.ny-cal-rule { margin: 10px 0 0; font-size: 0.74rem; }
+
+@media (min-width: 520px) {
+  .ny-cal { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+
+@media (max-width: 359px) {
+  .toc-list { grid-template-columns: 1fr; }
+  .ny-cal { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* ---------- 4. 궁합 100점 환산 ---------- */
+.cm-score { border-color: rgba(217, 182, 101, 0.3); }
+
+.cm-total {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+
+.cm-total b {
+  font-size: clamp(2.4rem, 12vw, 3.1rem);
+  line-height: 1;
+  font-weight: 800;
+  color: var(--gold-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.cm-total span { font-size: 0.86rem; color: var(--muted); }
+
+.cm-note { margin: 0 0 12px; font-size: 0.76rem; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+
+.cm-legend { margin: 2px 0 12px; font-size: 0.78rem; line-height: 1.6; color: var(--text-dim); word-break: keep-all; }
+.cm-legend b { color: var(--gold-soft); }
+
+.cm-bars { display: grid; gap: 9px; }
+
+.cm-row { display: grid; gap: 3px; }
+.cm-row-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.cm-name { font-size: 0.84rem; font-weight: 700; color: var(--text); }
+.cm-val { font-size: 0.84rem; font-weight: 800; color: var(--gold-soft); font-variant-numeric: tabular-nums; }
+.cm-na { font-size: 0.72rem; color: var(--muted); }
+
+.cm-track {
+  position: relative;
+  display: block;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  overflow: hidden;
+}
+
+.cm-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(74, 134, 207, 0.85), rgba(217, 182, 101, 0.9));
+}
+
+.cm-why { font-size: 0.7rem; color: var(--muted); }
+
+.cm-row.is-na { opacity: 0.72; }
+
+.cm-extremes {
+  margin: 12px 0 8px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed var(--line-strong);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+  word-break: keep-all;
+}
+
+.cm-extremes b { color: var(--gold-soft); }
+
+@media (prefers-reduced-motion: reduce) {
+  .toc-item, .ny-cal-cell, .tone-btn { transition: none; }
+  .ny-cal-cell:active, .toc-item:active { transform: none; }
+}
+
+@media print {
+  .toc-links { display: none; }
+  .tone-card { display: none; }
+  .tone-card { break-inside: avoid; }
+  .ny-cal-cell { break-inside: avoid; }
+  .toc-item { break-inside: avoid; }
+}

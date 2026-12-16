@@ -23,7 +23,7 @@
   var Lunar = global.NOAH && global.NOAH.Lunar;
   if (!MR || !SA) throw new Error('SajuCompatibility: Manseryeok·SajuAnalysis 모듈이 먼저 로드되어야 합니다.');
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
   var ELS = ['목', '화', '토', '금', '수'];
   var HANJA = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
   var GEN = { 목: '화', 화: '토', 토: '금', 금: '수', 수: '목' };
@@ -507,6 +507,142 @@
     return res;
   }
 
+  /* ================================================================
+   * v1.1 — 100점 환산 (궁합 점수 아님, 구조를 100점 척도로 옮긴 표시)
+   * ----------------------------------------------------------------
+   * 새 명리 규칙은 없다. 이미 계산한 9항목의 관계 성질을 미리 정한 표로
+   * 0~100 사이 숫자로 옮긴 뒤, 숫자가 매겨진 항목의 평균을 총점으로 쓴다.
+   *   · 맞물리는 관계(합·생·보완) = 높게
+   *   · 뚜렷한 관계 없음(담백함)     = 가운데
+   *   · 부딪히는 관계(충·형·파·해·극) = 낮게
+   * 성향·의사소통·개선 전략은 사람이 읽는 해석 항목이라 점수를 매기지 않는다
+   * (점수 대신 '해석 항목'으로 표시). 관계의 성공 확률이나 지속 가능성이 아니다.
+   * ================================================================ */
+  var SCORE_RULES = {
+    dayStem: { '합': 88, '생': 80, '비화': 66, '무관': 60, '극': 46 },
+    branchBase: 68, hourBase: 68, elemBase: 60,
+    branch: { hap: 12, bi: 3, chung: -22, hyeong: -12, paehae: -8 },
+    hour: { hap: 8, bi: 2, chung: -16, hyeong: -8, paehae: -5 },
+    elem: { complement: 14, excess: -10, missing: -6, maxComplement: 2 },
+    tenGod: { base: 62, same: 10, diff: -4 },
+    conflict: { base: 92, high: -30, mid: -14 }
+  };
+  var HAP_TYPES = ['육합', '반합', '삼합', '방합', '가합'];
+  var SCORE_LABELS = {
+    dayStem: '일간 관계', dayBranch: '일지 관계', hourBranch: '시지 관계',
+    elements: '오행 보완 · 편중', tenGods: '십성 관계', conflict: '갈등 가능성',
+    personality: '성향 차이', communication: '의사소통 방식', strategy: '관계 개선 전략'
+  };
+  var SCORE_ORDER = ['dayStem', 'dayBranch', 'hourBranch', 'elements', 'tenGods', 'personality', 'communication', 'conflict', 'strategy'];
+
+  function clampScore(v) { return Math.max(5, Math.min(100, Math.round(v))); }
+
+  function branchDelta(rels, d) {
+    var s = 0;
+    (rels || []).forEach(function (r) {
+      if (HAP_TYPES.indexOf(r.type) >= 0) s += d.hap;
+      else if (r.type === '비화') s += d.bi;
+      else if (r.type === '충') s += d.chung;
+      else if (r.type === '형') s += d.hyeong;
+      else if (r.type === '파' || r.type === '해') s += d.paehae;
+    });
+    return s;
+  }
+
+  function compatScore(cards) {
+    var R = SCORE_RULES;
+    var raw = {};
+    var reason = {};
+
+    /* 1. 일간 관계 */
+    var st = cards.dayStem && cards.dayStem.relation ? cards.dayStem.relation.type : '무관';
+    raw.dayStem = (R.dayStem[st] != null ? R.dayStem[st] : 60);
+    reason.dayStem = '일간 ' + st + ' 관계';
+
+    /* 2. 일지 관계 */
+    var br = cards.dayBranch && cards.dayBranch.relations || [];
+    raw.dayBranch = R.branchBase + branchDelta(br, R.branch);
+    reason.dayBranch = '일지 ' + (br.map(function (r) { return r.type; }).join('·') || '특이 관계 없음');
+
+    /* 3. 시지 관계 — 출생시간을 모르면 점수를 매기지 않고 총점에서도 뺀다 */
+    var hb = cards.hourBranch || {};
+    if (hb.skipped) {
+      raw.hourBranch = null;
+      reason.hourBranch = '출생시간 모름 — 비교 안 함';
+    } else {
+      raw.hourBranch = R.hourBase + branchDelta(hb.relations || [], R.hour);
+      reason.hourBranch = '시지 ' + ((hb.relations || []).length ? hb.relations.map(function (r) { return r.type; }).join('·') : '특이 관계 없음');
+    }
+
+    /* 4. 오행 상호 보완·편중 */
+    var el = cards.elements && cards.elements.detail ? cards.elements.detail : null;
+    if (el) {
+      var comp = Math.min((el.complement || []).length, R.elem.maxComplement);
+      raw.elements = R.elemBase + comp * R.elem.complement +
+        (el.excess || []).length * R.elem.excess + (el.missing || []).length * R.elem.missing;
+      reason.elements = '보완 ' + (el.complement || []).length + ' · 편중 ' + (el.excess || []).length + ' · 공백 ' + (el.missing || []).length;
+    } else { raw.elements = null; reason.elements = '계산 없음'; }
+
+    /* 5. 십성 관계 — 세력 차이가 크면 쓰는 방식이 달라 설명이 필요하다 */
+    var tg = cards.tenGods || {};
+    var diffs = tg.diffs || [];
+    var bigN = diffs.filter(function (d) { return d.diff >= 12; }).length;
+    raw.tenGods = R.tenGod.base + (bigN ? bigN * R.tenGod.diff : R.tenGod.same);
+    reason.tenGods = bigN ? '큰 차이 ' + bigN + '개' : '세력 분포 비슷함';
+
+    /* 6~8. 사람이 읽는 해석 항목 — 점수를 만들지 않는다 */
+    raw.personality = null;
+    raw.communication = null;
+    raw.strategy = null;
+    reason.personality = '';
+    reason.communication = '';
+    reason.strategy = '';
+
+    /* 9. 갈등 가능성 — 충돌점이 많을수록 낮게 */
+    var pts = (cards.conflict && cards.conflict.points) || [];
+    var hi = pts.filter(function (p) { return p.strength === '높음'; }).length;
+    var mid = pts.filter(function (p) { return p.strength === '보통'; }).length;
+    var lo = pts.filter(function (p) { return p.strength === '낮음'; }).length;
+    raw.conflict = R.conflict.base + hi * R.conflict.high + mid * R.conflict.mid;
+    var parts = [];
+    if (hi) parts.push('높음 ' + hi);
+    if (mid) parts.push('보통 ' + mid);
+    if (lo) parts.push('낮음 ' + lo);
+    reason.conflict = parts.length ? '충돌점 ' + parts.join(' · ') : '충돌점 없음';
+
+    var items = SCORE_ORDER.map(function (k) {
+      var card = cards[k] || {};
+      var v = raw[k];
+      return {
+        key: k,
+        title: SCORE_LABELS[k],
+        easyTitle: card.easyTitle || SCORE_LABELS[k],
+        score: v == null ? null : clampScore(v),
+        reason: reason[k] || ''
+      };
+    });
+
+    var scored = items.filter(function (x) { return x.score != null; });
+    var sum = scored.reduce(function (s, x) { return s + x.score; }, 0);
+    var total = scored.length ? Math.round(sum / scored.length) : null;
+
+    var high = null, low = null;
+    scored.forEach(function (x) {
+      if (!high || x.score > high.score) high = x;
+      if (!low || x.score < low.score) low = x;
+    });
+
+    return {
+      total: total,
+      items: items,
+      scoredCount: scored.length,
+      high: high ? { key: high.key, title: high.title, easyTitle: high.easyTitle, score: high.score } : null,
+      low: low ? { key: low.key, title: low.title, easyTitle: low.easyTitle, score: low.score } : null,
+      rule: '총점 = 숫자를 매긴 ' + scored.length + '개 항목의 평균(시지 비교 불가는 제외). 항목 점수는 이미 계산한 관계의 성질만 옮긴 값입니다 — 맞물림(합·생·보완)은 높게, 뚜렷한 관계 없음은 가운데, 부딪힘(충·형·파·해·극)은 낮게. 성향·의사소통·개선 전략은 해석 항목이라 점수를 매기지 않습니다.',
+      note: '이 100점은 관계가 잘될 확률도, 오래 갈 가능성도, 우열도 아닙니다. 두 원국이 얼마나 맞물리고 부딪히는지를 100점 척도로 옮겨 본 표시이며, 같은 규칙을 다시 계산하면 항상 같은 값이 나옵니다.'
+    };
+  }
+
   /* ---------- 전체 ---------- */
   function analyze(inputA, inputB) {
     var va = validatePerson(inputA, 'A');
@@ -576,16 +712,20 @@
       basis: {
         engine: 'NOAH COMPATIBILITY v' + VERSION + ' (PHASE 5)',
         rule: '두 사람을 각각 만세력·구조 분석으로 계산한 뒤 일간 합·생·극, 일지·시지 합충형파해, 오행·십성 세력을 비교',
-        note: '임의의 서열이나 등급을 만들지 않습니다. 모든 항목은 근거 강도와 반대 해석을 함께 표시합니다.'
+        note: '궁합 점수는 v1.1의 100점 환산 한 곳뿐이고, 항목마다 근거 강도와 반대 해석을 함께 표시합니다. 관계의 우열이나 지속 여부를 매기지 않습니다.'
       },
       disclaimer: '사주명리학은 과학적으로 검증된 관계 진단 수단이 아닙니다. 이 결과는 두 원국의 구조 비교이며, 관계의 방향을 결정하지 않습니다.'
     };
+    resp.score = compatScore(resp.cards);
     return attachEasy(resp);
   }
   global.NOAH = global.NOAH || {};
   global.NOAH.SajuCompatibility = {
     VERSION: VERSION,
     analyze: analyze,
+    scoreOf: function (cards) { return compatScore(cards || {}); },
+    SCORE_RULES: SCORE_RULES,
+    SCORE_ORDER: SCORE_ORDER,
     validatePerson: validatePerson,
     prepare: prepare,
     _internal: { branchRelation: branchRelation, stemRelation: stemRelation, chartSummary: chartSummary, personalityItem: personalityItem }

@@ -116,6 +116,20 @@
     return a.month - b.month;
   }
 
+  /* 12달 캘린더 색 구분 (v1.1)
+   * 새 점수를 만들지 않고, 이 해 12달을 서로 견준 상대 순서만 쓴다(이미 좋은 달·조심할 달을
+   * 고를 때 쓰는 monthScore 그대로). 위에서 4달=좋음, 가운데 4달=보통, 아래 4달=조심.
+   * 다른 해·다른 사람과 비교한 점수도, 등급도 아니다. */
+  var MONTH_GRADE = {
+    '부합': 'good', '부분 부합': 'good',
+    '중립': 'mid',
+    '혼재': 'care', '견제': 'care', '어긋남': 'care'
+  };
+  var GRADE_WORD = { good: '좋음', mid: '보통', care: '조심' };
+  function monthGradeOf(fit) {
+    return MONTH_GRADE[(fit && fit.verdict) || ''] || 'mid';
+  }
+
   /* ---------- 문장 사전 ---------- */
   var WORK_LINE = {
     비겁: '내가 결정하고 내가 책임지는 일이 늘어요. 역할이 겹치면 힘이 빠지니 경계를 먼저 정하세요.',
@@ -384,6 +398,11 @@
     if (months.length !== 12) return null;
 
     var sorted = months.slice().sort(byScore);
+    /* 12달 캘린더 색 — 이 해 안에서의 상대 순서 4/4/4 */
+    sorted.forEach(function (m, i) {
+      m.grade = i < 4 ? 'good' : i < 8 ? 'mid' : 'care';
+      m.gradeWord = GRADE_WORD[m.grade];
+    });
     var good = sorted.slice(0, 2).sort(function (x, y) { return x.month - y.month; });
     var bad = sorted.slice(-2).sort(function (x, y) { return x.month - y.month; });
     good.forEach(function (g) { g.tone = 'good'; g.why = monthWhy(g, 'good'); g.cardLine = monthCardLine(g); });
@@ -462,6 +481,7 @@
         seunRule: '세운은 입춘 기준 연도 간지. ' + year + '년 = ' + gz.ko + '(' + gz.hanja + ')',
         monthRule: '월운은 12절 절입 시각 기준 달력 1~12월(각 달 15일이 속한 절기월)',
         pickRule: '좋은 달·조심할 달은 용신·기신 부합도와 합·충·형·파·해 개수만으로 정한 순서이며, 운세 점수나 성적표가 아닙니다.',
+        calRule: '12달 달력의 색은 이 해 12달을 서로 견준 상대 순서입니다 — 용신·기신 부합도와 합·충·형·파·해 개수를 더해 위에서 4달=좋음, 가운데 4달=보통, 아래 4달=조심. 다른 해나 다른 사람과 비교한 점수도, 등급도 아닙니다.',
         note: '새 명리 규칙·점수를 만들지 않고 기존 계산 결과만 다시 엮었습니다. 용신·기신 판정은 학파에 따라 달라질 수 있습니다.'
       },
       disclaimer: '사주명리학은 과학적으로 검증된 미래 예측 수단이 아닙니다. 이 신년운세는 원국과 세운·월운 간지의 관계를 전통 규칙으로 풀어 쓴 참고 자료이며, 특정 사건을 확정하지 않습니다.'
@@ -469,11 +489,13 @@
   }
 
   function monthPublic(m) {
+    var grade = m.grade || monthGradeOf(m.fit);
     return {
       month: m.month, label: m.label, jeol: m.jeol, start: m.start, ko: m.ko, hanja: m.hanja,
       stemGod: m.stemGod, branchGod: m.branchGod,
       stemElement: m.stemElement, branchElement: m.branchElement,
-      fit: m.fit, relations: m.relations, theme: m.theme,
+      fit: m.fit, relations: m.relations, theme: m.theme, guide: m.guide,
+      grade: grade, gradeWord: m.gradeWord || GRADE_WORD[grade],
       tone: m.tone || '', why: m.why || '', cardLine: m.cardLine || ''
     };
   }
@@ -790,6 +812,7 @@
     drawCard: drawCard,
     _internal: {
       monthOf: monthOf, monthScore: monthScore, monthWhy: monthWhy, halfOf: halfOf,
+      monthGradeOf: monthGradeOf, MONTH_GRADE: MONTH_GRADE, GRADE_WORD: GRADE_WORD,
       FIT_SCORE: FIT_SCORE, YEAR_WORD: YEAR_WORD
     }
   };
