@@ -3193,8 +3193,8 @@
     });
     html += '</div>';
     if (score.high && score.low) {
-      html += '<p class="cm-extremes" id="cmExtremes"><b>가장 높은 항목</b> ' + esc(score.high.easyTitle) + ' ' + score.high.score +
-        '점 · <b>가장 낮은 항목</b> ' + esc(score.low.easyTitle) + ' ' + score.low.score + '점</p>';
+      html += '<p class="cm-extremes" id="cmExtremes"><b>가장 높은 점수</b> ' + esc(score.high.easyTitle) + ' ' + score.high.score +
+        '점 · <b>가장 낮은 점수</b> ' + esc(score.low.easyTitle) + ' ' + score.low.score + '점</p>';
     }
     html += '<p class="cm-note">' + esc(score.note) + '</p>';
     html += '<details class="easy-basis"><summary>점수 산출식 보기</summary><p>' + esc(score.rule) + '</p></details>';
