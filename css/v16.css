@@ -440,6 +440,39 @@ input[type="text"], input[type="number"], input[type="date"], select, textarea {
 }
 [data-theme="light"] .seg input:checked + span { color: var(--gold); }
 
+/* 체크박스: 다크 테마의 흰 네모 대신 금색 체크 */
+input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 18px;
+  height: 18px;
+  border: 1px solid var(--hair-strong);
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  position: relative;
+  flex: 0 0 auto;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+input[type="checkbox"]:hover { border-color: var(--line-strong); }
+input[type="checkbox"]:checked {
+  border-color: var(--gold);
+  background: rgba(217, 182, 101, 0.16)
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 8.4l3.2 3.2L13 4.8' fill='none' stroke='%23f0d79a' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+    center / 13px 13px no-repeat;
+}
+[data-theme="light"] input[type="checkbox"] {
+  background-color: rgba(60, 45, 20, 0.05);
+  border-color: rgba(60, 45, 20, 0.25);
+}
+[data-theme="light"] input[type="checkbox"]:checked {
+  border-color: var(--gold);
+  background: rgba(141, 106, 23, 0.14)
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M3 8.4l3.2 3.2L13 4.8' fill='none' stroke='%238d6a17' stroke-width='2.1' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+    center / 13px 13px no-repeat;
+}
+input[type="checkbox"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
 /* 주 동작 버튼만 금색을 채운다 */
 .btn.primary {
   box-shadow: 0 8px 18px rgba(185, 143, 46, 0.18);
