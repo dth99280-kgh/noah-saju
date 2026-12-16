@@ -18,6 +18,7 @@
   var BL = global.NOAH.SajuBlind;
   var CP = global.NOAH.SajuCompatibility;
   var NY = global.NOAH.SajuNewYear;
+  var V12 = global.NOAH.SajuV12;
 
   var STORE_KEY = 'noah.saju.settings.v2';
   var LEGACY_KEY = 'noah.saju.settings.v1';
@@ -381,6 +382,7 @@
     if (r.warnings.length) {
       html += '<ul class="warn-list" style="margin-top:14px">' + r.warnings.map(function (w) { return '<li>' + esc(w) + '</li>'; }).join('') + '</ul>';
     }
+    if (V12) html += '<p class="v12-keep"><b>기간 제한 없이</b> 내 브라우저에 저장되고 PDF로 보관됩니다 — 결제·회원가입·열람 기간이 없습니다.</p>';
     html += '</div>';
     return html;
   }
@@ -459,6 +461,7 @@
     if (document.getElementById('roastCard')) specs.push({ title: 'HARD ROAST', target: 'roastCard', panel: 'roast' });
     if (document.getElementById('tlDaeunCard')) specs.push({ title: '인생 흐름 · 대운', target: 'tlDaeunCard', panel: 'fortune' });
     if (document.getElementById('fortuneTable')) specs.push({ title: '세운 · 월운 · 일진', target: 'fortuneTable', panel: 'fortune' });
+    if (document.getElementById('qnaCard')) specs.push({ title: '네 질문에 답한다', target: 'qnaCard', panel: null });
     if (document.getElementById('basisCard')) specs.push({ title: '계산 근거', target: 'basisCard', panel: null, openDetails: 'calcBasis' });
     var out = [];
     specs.forEach(function (s) {
@@ -569,6 +572,53 @@
   function bindToneToggle() {
     $$('.tone-btn').forEach(function (b) {
       b.addEventListener('click', function () { applyTone(parseInt(b.getAttribute('data-tone'), 10)); });
+    });
+  }
+
+  /* ---------- v1.2: 질문 한 줄 → 마지막 장 ---------- */
+  var lastQna = null;
+
+  function runQuestion(r, a, interp) {
+    var input = $('#qnaInput');
+    var box = $('#qnaAnswer');
+    var err = $('#qnaError');
+    if (!input || !box || !err) return;
+    var q = input.value.trim();
+    err.classList.remove('show');
+    err.innerHTML = '';
+    if (!q) {
+      err.innerHTML = '<ul><li>궁금한 것을 한 줄로 적어 주세요. 예: 이직해도 될까?</li></ul>';
+      err.classList.add('show');
+      input.focus();
+      return;
+    }
+    var ans = null;
+    try { ans = V12.question.answer(r, a, interp, q, { timeline: lastTimeline }); } catch (e) { ans = null; }
+    if (!ans) {
+      err.innerHTML = '<ul><li>답변을 만들지 못했습니다. 질문을 조금 짧게 바꿔 보세요.</li></ul>';
+      err.classList.add('show');
+      return;
+    }
+    lastQna = ans;
+    box.innerHTML = V12.question.answerHTML(ans);
+    box.hidden = false;
+    scrollBelowHeader(box);
+    toast('답변을 만들었습니다. 텍스트 복사·PDF 인쇄에도 함께 들어갑니다.');
+  }
+
+  function bindQuestion(r, a, interp) {
+    if (!$('#qnaCard')) return;
+    var input = $('#qnaInput');
+    $$('#qnaChips .v12-chip').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (input) input.value = b.getAttribute('data-q') || b.textContent;
+        runQuestion(r, a, interp);
+      });
+    });
+    var run = $('#qnaRun');
+    if (run) run.addEventListener('click', function () { runQuestion(r, a, interp); });
+    if (input) input.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter') { ev.preventDefault(); runQuestion(r, a, interp); }
     });
   }
 
@@ -1393,7 +1443,8 @@
       if (!compact) {
         if (b.elements) html += easyElementBars(b);
         html += '<ul class="easy-points">' + b.points.map(function (p) {
-          return '<li><b>' + esc(p.k) + '</b>' + esc(p.t) + '</li>';
+          var tg = V12 ? V12.evidence.pointTag(p.k, lastResult, lastAnalysis) : '';
+          return '<li><b>' + esc(p.k) + '</b>' + esc(p.t) + (tg ? V12.evidence.html([tg], 'ev-point') : '') + '</li>';
         }).join('') + '</ul>';
         html += '<div class="easy-tip"><b>오늘 해볼 것</b><span>' + esc(b.tip) + '</span></div>';
         html += '<details class="easy-basis"><summary>명리 용어·근거 보기</summary><ul>' +
@@ -1417,6 +1468,7 @@
     return '<article class="int-item">' +
       '<div class="int-head"><h4>' + esc(label) + '</h4></div>' +
       '<p class="int-plain">' + esc(ez.line || it.modern) + '</p>' +
+      (V12 ? V12.evidence.html(V12.evidence.itemTags(it, lastResult, lastAnalysis, 2)) : '') +
       '<div class="int-tip"><b>오늘 해볼 것</b><span>' + esc(ez.tip || it.action) + '</span></div>' +
       '<details class="easy-basis"><summary>명리 용어·근거 보기</summary>' +
       '<div class="int-head" style="margin:2px 0 6px"><h4 style="font-size:.86rem;color:var(--muted)">' + esc(it.label) + '</h4>' + gradeBadge(it.strength) + '</div>' +
@@ -1586,6 +1638,7 @@
       '<p class="roast-final-base" id="roastBase">' + esc(interp.roast.core.easyFinalBase || interp.roast.finalBase) + '</p>' +
       '<details class="easy-basis"><summary>명리 표기 보기</summary><p>' + esc(interp.roast.finalBase) + '</p></details></div>' +
       '<p class="notice">' + esc(interp.roast.disclaimer) + '</p>' +
+      (V12 ? '<p class="notice v12-principle">' + esc(V12.notice.dontScare) + '</p>' : '') +
       '<p class="notice">사주명리학은 과학적으로 검증된 진단·예측 수단이 아닙니다. 강도를 올려도 새로운 단점을 만들지 않습니다.</p>' +
       '</div></div>';
   }
@@ -1896,7 +1949,8 @@
       html += timelineDaeunCard(lastTimeline);
       html += timelineSeunCard(lastTimeline);
       html += timelineWolunCard(lastTimeline);
-      html += '<div class="card"><p class="notice" style="margin:0">' + esc(lastTimeline.basis.note) + '</p></div>';
+      html += '<div class="card"><p class="notice" style="margin:0">' + esc(lastTimeline.basis.note) + '</p>' +
+        (V12 ? '<p class="notice" style="margin:8px 0 0">' + esc(V12.notice.dontScare) + '</p>' : '') + '</div>';
     } else {
       html += '<div class="card"><div class="inline-error show">인생 흐름 타임라인을 계산하지 못했습니다. 아래 계산표만 표시합니다.</div></div>';
     }
@@ -1904,6 +1958,7 @@
     html += fortuneCard(r);
     html += '</div>';
 
+    if (V12) html += V12.question.cardHTML();
     html += basisCard(r, a);
 
     view.innerHTML = html;
@@ -1937,6 +1992,7 @@
     renderTocAndHeads(interp);
     bindToneToggle();
     updateToneUI();
+    if (V12) bindQuestion(r, a, interp);
     var nyFrom = $('#nyFromResult');
     if (nyFrom) nyFrom.addEventListener('click', function () { setView('newyear'); });
     updatePoseImages();
@@ -3122,11 +3178,76 @@
   }
 
   /* ---------- 궁합 ---------- */
+  var compatInvite = null;
+  var compatInviteError = null;
+
+  function inviteDefaults(person, nickname) {
+    return {
+      name: nickname || '',
+      calendar: person.calendar,
+      leap: person.leap,
+      year: person.year, month: person.month, day: person.day,
+      hour: person.unknownTime ? 12 : person.hour,
+      minute: person.unknownTime ? 0 : person.minute,
+      unknownTime: person.unknownTime,
+      gender: person.gender,
+      applyTST: person.applyTST,
+      useDst: person.useDst
+    };
+  }
+
+  function applyInviteToFormA() {
+    if (!compatInvite || !compatInvite.ok) return;
+    var pr = compatInvite.person;
+    var country = $('#ca_country');
+    if (country) {
+      try { country.value = pr.regionId; } catch (e) { }
+      refreshCitiesFor('ca', pr.regionId, pr.cityId);
+    }
+    var tst = $('#ca_tst');
+    if (tst) tst.checked = !!pr.applyTST;
+    var dst = $('#ca_dst');
+    if (dst) dst.checked = !!pr.useDst;
+    var unk = $('#ca_unknown');
+    if (unk) {
+      unk.checked = !!pr.unknownTime;
+      ['hour', 'minute'].forEach(function (k) {
+        var el = $('#ca_' + k);
+        if (el) el.disabled = !!pr.unknownTime;
+      });
+    }
+  }
+
+  function renderCompatInviteSlot() {
+    var slot = $('#compatInviteSlot');
+    if (!slot || !V12) return;
+    if (compatInviteError) { slot.innerHTML = V12.invite.errorHTML(compatInviteError); return; }
+    if (!compatInvite || !compatInvite.ok) { slot.innerHTML = ''; return; }
+    slot.innerHTML = V12.invite.bannerHTML(compatInvite);
+    var btn = $('#inviteEditToggle');
+    var formA = $('#compatFormA');
+    var wrap = formA ? formA.closest('.compat-person') : null;
+    if (btn && wrap) btn.addEventListener('click', function () {
+      wrap.hidden = !wrap.hidden;
+      btn.textContent = wrap.hidden ? '초대 정보 고치기' : '초대 정보 접기';
+      if (!wrap.hidden) scrollBelowHeader(wrap);
+    });
+  }
+
   function initCompatView() {
     if (!compatReady) {
-      setupPersonForm('compatFormA', 'ca', { year: 1992, month: 4, day: 5, hour: 12, minute: 0, gender: 'male' });
+      var aDef = { year: 1992, month: 4, day: 5, hour: 12, minute: 0, gender: 'male' };
+      if (compatInvite && compatInvite.ok) aDef = inviteDefaults(compatInvite.person, compatInvite.nickname);
+      setupPersonForm('compatFormA', 'ca', aDef);
       setupPersonForm('compatFormB', 'cb', { year: 1995, month: 7, day: 20, hour: 9, minute: 30, gender: 'female' });
+      if (compatInvite && compatInvite.ok) applyInviteToFormA();
       compatReady = true;
+    }
+    renderCompatInviteSlot();
+    if (compatInvite && compatInvite.ok) {
+      var formA = $('#compatFormA');
+      var wrap = formA ? formA.closest('.compat-person') : null;
+      if (wrap) wrap.hidden = true;
     }
   }
 
@@ -3228,7 +3349,74 @@
         '<p class="notice">' + esc(res.disclaimer) + '</p></div>';
     }
     html += '<div class="card"><p class="notice" style="margin:0">' + esc(res.basis.rule) + ' · ' + esc(res.basis.note) + '</p></div>';
+    if (V12) {
+      html += V12.invite.cardHTML({
+        a: { label: res.a.name || 'A' },
+        b: { label: res.b.name || 'B' }
+      });
+    }
     body.innerHTML = html;
+    if (V12) bindCompatInvite();
+  }
+
+  function bindCompatInvite() {
+    var card = $('#compatInviteCard');
+    if (!card || !V12) return;
+    var err = $('#inviteError');
+    function showErr(msg) {
+      if (!err) { toast(msg); return; }
+      err.innerHTML = '<ul><li>' + esc(msg) + '</li></ul>';
+      err.classList.add('show');
+    }
+    function clearErr() {
+      if (err) { err.innerHTML = ''; err.classList.remove('show'); }
+    }
+    $$('[data-invite-person]', card).forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        clearErr();
+        var prefix = btn.getAttribute('data-invite-person');
+        var p = V12.invite.readPerson(prefix);
+        if (!p || !p.year || !p.month || !p.day) {
+          showErr('생년월일을 먼저 넣어 주세요. 링크에는 그 사람의 출생 정보가 담깁니다.');
+          return;
+        }
+        var nickEl = $('#inviteNick');
+        var nick = nickEl ? nickEl.value.trim() : '';
+        if (!nick) {
+          var nameEl = $('#' + prefix + '_name');
+          if (nameEl) nick = (nameEl.value || '').trim();
+        }
+        var url = '';
+        try { url = V12.invite.buildUrl(p, nick); } catch (e) { url = ''; }
+        if (!url) { showErr('링크를 만들지 못했습니다. 브라우저 주소를 확인해 주세요.'); return; }
+        /* 왕복 확인 — 만든 링크가 이 브라우저에서 바로 읽히는지 먼저 본다 */
+        var round = V12.invite.decode(url.split('#invite=')[1]);
+        if (!round.ok) { showErr('링크를 다시 읽는 데 실패했습니다: ' + round.error); return; }
+        var out = $('#inviteOut');
+        var input = $('#inviteUrl');
+        var note = $('#inviteNote');
+        if (input) input.value = url;
+        if (out) out.hidden = false;
+        if (note) note.textContent = '담긴 정보: ' + V12.invite.summary(p) +
+          ' · 링크 ' + url.length + '자 · 이름·메모·질문은 담기지 않습니다.';
+        toast('초대 링크를 만들었습니다. 복사해서 보내세요.');
+      });
+    });
+    var copy = $('#inviteCopy');
+    if (copy) copy.addEventListener('click', function () {
+      var input = $('#inviteUrl');
+      if (!input || !input.value) return;
+      EX.copyText(input.value).then(function (r) {
+        if (r && r.ok) toast('초대 링크를 복사했습니다.');
+        else showErr('자동 복사가 막혔습니다. 링크 칸을 길게 눌러 직접 복사해 주세요.');
+      });
+    });
+    var open = $('#inviteOpen');
+    if (open) open.addEventListener('click', function () {
+      var input = $('#inviteUrl');
+      if (!input || !input.value) return;
+      if (global.open) global.open(input.value, '_blank');
+    });
   }
 
   function bindCompatView() {
@@ -3417,7 +3605,7 @@
     $('#copySummaryBtn').addEventListener('click', function () {
       clearExportError();
       if (!EX) return;
-      var text = EX.summaryText(lastResult, lastAnalysis, lastInterp, { name: lastResult.input.name || '' });
+      var text = EX.summaryText(lastResult, lastAnalysis, lastInterp, { name: lastResult.input.name || '', qna: lastQna });
       EX.copyText(text).then(function (res) {
         if (res && res.ok) toast('사주 요약을 복사했습니다. (' + (res.method === 'clipboard' ? 'Clipboard API' : 'execCommand 폴백') + ')');
         else showExportError('자동 복사가 차단되었습니다. 텍스트를 직접 선택해 복사해 주세요.');
@@ -3994,6 +4182,36 @@
     }
   }
 
+  /* ---------- v1.2: 첫 화면 12띠 맛보기 ---------- */
+  function renderZodiacHome() {
+    var grid = $('#zodiacGrid');
+    if (!grid || !V12) return;
+    grid.innerHTML = V12.zodiac.LIST.map(function (z) {
+      return '<button type="button" class="v12-zodiac-btn" data-branch="' + z.b + '" aria-pressed="false">' +
+        '<span>' + esc(z.name) + '</span><small>' + esc(MR.BRANCHES[z.b].hanja + ' ' + MR.BRANCHES[z.b].ko) + '</small></button>';
+    }).join('');
+    $$('.v12-zodiac-btn', grid).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var br = parseInt(b.getAttribute('data-branch'), 10);
+        $$('.v12-zodiac-btn', grid).forEach(function (x) {
+          x.setAttribute('aria-pressed', String(x === b));
+        });
+        var body = $('#zodiacBody');
+        if (body) body.innerHTML = V12.zodiac.body(br);
+      });
+    });
+  }
+
+  function loadInviteFromHash() {
+    if (!V12) return false;
+    var inv = V12.invite.readHash();
+    if (!inv) return false;
+    if (inv.ok) { compatInvite = inv; compatInviteError = null; }
+    else { compatInvite = null; compatInviteError = inv.error; }
+    compatReady = false;
+    return true;
+  }
+
   function init() {
     loadSettings();
     applyTheme();
@@ -4015,8 +4233,11 @@
     bindBlindView();
     bindCompatView();
     bindRecordsView();
+    renderZodiacHome();
+    var inviteOpened = loadInviteFromHash();
     var h = (global.location.hash || '#home').replace('#', '');
-    if (['home', 'form', 'settings', 'today', 'newyear', 'blind', 'compat', 'records'].indexOf(h) >= 0) setView(h, { noScroll: true });
+    if (inviteOpened) setView('compat', { noScroll: true });
+    else if (['home', 'form', 'settings', 'today', 'newyear', 'blind', 'compat', 'records'].indexOf(h) >= 0) setView(h, { noScroll: true });
     else setView('home', { noScroll: true });
   }
 

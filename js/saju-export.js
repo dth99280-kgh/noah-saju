@@ -75,6 +75,15 @@
       out.push('');
       out.push('핵심 한줄평: ' + interp.briefing.line);
     }
+    if (opts.qna && opts.qna.paragraphs && opts.qna.paragraphs.length) {
+      out.push('');
+      out.push('[네 질문에 답한다] ' + opts.qna.question);
+      opts.qna.paragraphs.forEach(function (p) {
+        out.push('· ' + p.title + ': ' + p.text);
+        if (p.tags && p.tags.length) out.push('  근거: ' + p.tags.join(' · '));
+      });
+      if (opts.qna.note) out.push(opts.qna.note);
+    }
     out.push('');
     out.push('사주명리학은 과학적으로 검증된 성격 진단이나 미래 예측 수단이 아닙니다. 이 요약은 전통 명리학의 계산 규칙에 따른 참고 자료입니다.');
     out.push('만든 곳: NOAH SAJU · NOAH 사주명리 연구실 (브라우저 안에서만 계산)');

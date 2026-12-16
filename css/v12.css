@@ -1,0 +1,188 @@
+/* NOAH SAJU — v1.2 스타일 (근거 태그 · 질문 답변 · 궁합 초대 · 12띠 맛보기 · 보관 안내)
+ * 모바일 우선(390×844), 320px에서도 가로 넘침 0. 터치 목표 44px 이상. */
+
+/* ---------- 공통: 근거 태그 ---------- */
+.ev-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 6px;
+}
+.ev-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 182, 101, 0.32);
+  background: rgba(217, 182, 101, 0.08);
+  color: var(--gold-soft);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.easy-points .ev-tags { margin-top: 4px; }
+.int-plain + .ev-tags { margin: 2px 0 8px; }
+
+/* 결과 맨 위 보관 안내 */
+.v12-keep {
+  margin: 0 0 2px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px dashed rgba(217, 182, 101, 0.4);
+  background: rgba(217, 182, 101, 0.06);
+  color: var(--text-dim);
+  font-size: 0.78rem;
+  line-height: 1.55;
+}
+.v12-keep b { color: var(--gold-soft); }
+
+/* ---------- 질문 한 줄 → 네 질문에 답한다 ---------- */
+.v12-qna .v12-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 12px;
+}
+.v12-chip {
+  flex: 0 0 auto;
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-family: inherit;
+  cursor: pointer;
+}
+.v12-chip:hover, .v12-chip:focus-visible { border-color: var(--gold); color: var(--gold-soft); }
+.v12-answer {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(180deg, rgba(23, 32, 51, 0.95), rgba(13, 18, 28, 0.95));
+}
+.v12-answer-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+.v12-answer-head b { font-size: 1rem; color: var(--text); overflow-wrap: anywhere; }
+.v12-topic {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(217, 182, 101, 0.14);
+  border: 1px solid rgba(217, 182, 101, 0.4);
+  color: var(--gold-soft);
+  font-size: 0.72rem;
+}
+.v12-answer-lead { margin: 0 0 4px; color: var(--muted); font-size: 0.82rem; }
+.v12-para { margin-top: 12px; }
+.v12-para h4 {
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+  text-transform: uppercase;
+}
+.v12-para p { margin: 0; line-height: 1.72; font-size: 0.92rem; color: var(--text); overflow-wrap: anywhere; }
+.v12-basis-line { margin: 10px 0 0; font-size: 0.72rem; color: var(--muted); }
+
+/* ---------- 궁합 초대 링크 ---------- */
+.v12-invite-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.v12-invite-out { margin-top: 12px; }
+.v12-invite-out label { display: block; font-size: 0.76rem; color: var(--muted); margin-bottom: 4px; }
+.v12-invite-out input {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-soft);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-family: inherit;
+}
+.v12-invite-out .row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+.v12-invite-out .note { margin: 8px 0 0; font-size: 0.72rem; color: var(--muted); }
+.v12-invite-banner {
+  border-color: var(--line-strong);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(217, 182, 101, 0.18), transparent 60%),
+    var(--surface);
+}
+.v12-banner-k {
+  display: inline-block;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(217, 182, 101, 0.16);
+  color: var(--gold-soft);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  margin-bottom: 6px;
+}
+.v12-invite-banner h2 { margin: 0 0 6px; font-size: 1.12rem; }
+.v12-invite-meta { margin: 0 0 4px; font-size: 0.86rem; color: var(--text-dim); overflow-wrap: anywhere; }
+.v12-invite-error { border-color: rgba(224, 108, 108, 0.5); }
+.v12-warn { color: #f0c98a; }
+
+/* ---------- 첫 화면 12띠 맛보기 ---------- */
+.v12-zodiac .v12-zodiac-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+@media (max-width: 359px) {
+  .v12-zodiac .v12-zodiac-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.v12-zodiac-btn {
+  min-height: 46px;
+  padding: 4px 2px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 0.8rem;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+}
+.v12-zodiac-btn small { font-size: 0.6rem; color: var(--muted); }
+.v12-zodiac-btn[aria-pressed="true"] {
+  border-color: var(--gold);
+  background: rgba(217, 182, 101, 0.14);
+  color: var(--gold-soft);
+}
+.v12-zodiac-hint { margin: 0; font-size: 0.82rem; color: var(--muted); }
+.v12-zodiac-out { margin-top: 4px; }
+.v12-zodiac-title { font-weight: 700; font-size: 0.98rem; color: var(--gold-soft); }
+.v12-zodiac-title small { font-weight: 400; font-size: 0.74rem; color: var(--muted); margin-left: 6px; }
+.v12-zodiac-row {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+}
+.v12-zodiac-year { display: block; font-size: 0.74rem; color: var(--gold); letter-spacing: 0.04em; }
+.v12-zodiac-row p { margin: 3px 0 4px; font-size: 0.9rem; line-height: 1.6; }
+.v12-zodiac-rel { font-size: 0.7rem; color: var(--muted); }
+.v12-zodiac-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+.v12-zodiac-cta .btn { min-height: 44px; }
+
+/* 라이트 테마 보정 */
+html[data-theme="light"] .v12-answer { background: #fffdf7; border-color: rgba(176, 138, 44, 0.4); }
+html[data-theme="light"] .ev-tag { background: rgba(176, 138, 44, 0.1); border-color: rgba(176, 138, 44, 0.35); color: #7a5c14; }
+html[data-theme="light"] .v12-zodiac-row { background: #f7f3e8; }
+html[data-theme="light"] .v12-chip { background: #f7f3e8; }
