@@ -375,27 +375,26 @@ body { line-height: 1.62; }
 .float-nav {
   position: fixed;
   right: 12px;
-  bottom: 16px;
+  bottom: 14px;
   z-index: 45;
   display: flex;
-  flex-direction: column;
-  gap: 8px;
+  flex-direction: row;
+  gap: 6px;
   padding-bottom: env(safe-area-inset-bottom, 0);
 }
 .float-btn {
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  width: 46px;
-  height: 46px;
-  border-radius: 14px;
+  gap: 5px;
+  height: 38px;
+  padding: 0 13px;
+  border-radius: 999px;
   border: 1px solid rgba(212, 175, 55, 0.34);
   background: rgba(17, 24, 39, 0.86);
   color: var(--gold-soft);
   font-family: inherit;
-  font-size: 0.62rem;
+  font-size: 0.74rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   backdrop-filter: blur(10px);
@@ -406,7 +405,7 @@ body { line-height: 1.62; }
   background: rgba(255, 253, 247, 0.94);
   color: var(--gold);
 }
-.float-btn svg { width: 16px; height: 16px; }
+.float-btn svg { width: 15px; height: 15px; }
 .float-btn:hover { border-color: var(--gold); }
 .float-btn:active { transform: translateY(1px); }
 
