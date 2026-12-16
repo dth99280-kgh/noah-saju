@@ -474,7 +474,7 @@
         nickname: nickname,
         halves: halves.map(function (h) { return { key: h.key, line: h.cardLine }; }),
         points: points.map(function (p) { return { key: p.key, short: p.short }; }),
-        good: good, bad: bad
+        good: good, bad: bad, months: months, year: year
       }),
       basis: {
         engine: 'NOAH NEW YEAR v' + VERSION + ' (PHASE 4 타임라인 재사용)',
@@ -518,6 +518,12 @@
       goodLine: d.good.length ? d.good[0].cardLine : '',
       badLabel: d.bad.map(function (m) { return m.label; }).join(' · '),
       badLine: d.bad.length ? d.bad[0].cardLine : '',
+      year: d.year || NEW_YEAR,
+      /* 12달 스트립 — 12칸 달력과 같은 grade(good/mid/care)를 그대로 받아 쓴다. */
+      months: (d.months || []).map(function (m) {
+        return { month: m.month, label: m.label || (m.month + '월'), grade: m.grade, gradeWord: m.gradeWord };
+      }),
+      calNote: '색은 이 해 12달을 서로 견준 상대 순서 — 다른 해·사람과 비교한 점수·등급이 아닙니다.',
       url: APP_URL
     };
   }
@@ -658,110 +664,172 @@
     /* 제목 */
     ctx.fillStyle = 'rgba(217,182,101,0.95)';
     ctx.font = '700 24px ' + FONT;
-    ctx.fillText(d.kicker, 92, 244);
+    ctx.fillText(d.kicker, 92, 240);
     ctx.fillStyle = '#f5e3b8';
-    ctx.font = '700 58px ' + FONT;
-    wrapText(ctx, d.title, 92, 310, 896, 64, 1);
+    ctx.font = '700 56px ' + FONT;
+    wrapText(ctx, d.title, 92, 300, 896, 62, 1);
 
     ctx.fillStyle = 'rgba(236,233,226,0.7)';
-    ctx.font = '400 26px ' + FONT;
-    ctx.fillText(d.name ? d.name + ' 님의 한 해' : '나의 한 해 미리 보기', 92, 354);
+    ctx.font = '400 25px ' + FONT;
+    ctx.fillText(d.name ? d.name + ' 님의 한 해' : '나의 한 해 미리 보기', 92, 340);
 
     /* 올해의 별명 */
     ctx.fillStyle = 'rgba(217,182,101,0.08)';
-    roundRect(ctx, 92, 384, 896, 104, 18);
+    roundRect(ctx, 92, 364, 896, 96, 18);
     ctx.fill();
     ctx.strokeStyle = 'rgba(217,182,101,0.32)';
     ctx.lineWidth = 1.5;
-    roundRect(ctx, 92, 384, 896, 104, 18);
+    roundRect(ctx, 92, 364, 896, 96, 18);
     ctx.stroke();
     ctx.fillStyle = 'rgba(217,182,101,0.9)';
-    ctx.font = '700 18px ' + FONT;
-    ctx.fillText('올해의 별명', 116, 418);
+    ctx.font = '700 17px ' + FONT;
+    ctx.fillText('올해의 별명', 116, 396);
     ctx.fillStyle = '#f5e3b8';
-    ctx.font = '700 32px ' + FONT;
-    wrapText(ctx, d.nickname, 116, 460, 848, 36, 1);
+    ctx.font = '700 31px ' + FONT;
+    wrapText(ctx, d.nickname, 116, 438, 848, 35, 1);
 
     /* 상반기 / 하반기 */
     d.halves.forEach(function (h, i) {
-      var y = 522 + i * 92;
+      var y = 492 + i * 74;
       ctx.fillStyle = 'rgba(217,182,101,0.16)';
-      roundRect(ctx, 92, y, 116, 38, 10);
+      roundRect(ctx, 92, y, 116, 36, 10);
       ctx.fill();
       ctx.fillStyle = '#f0d79a';
-      ctx.font = '700 21px ' + FONT;
+      ctx.font = '700 20px ' + FONT;
       ctx.textAlign = 'center';
-      ctx.fillText(h.key, 92 + 58, y + 26);
+      ctx.fillText(h.key, 92 + 58, y + 25);
       ctx.textAlign = 'left';
       ctx.fillStyle = '#ece9e2';
-      ctx.font = '400 27px ' + FONT;
-      wrapText(ctx, h.line, 226, y + 27, 762, 34, 2);
+      ctx.font = '400 26px ' + FONT;
+      wrapText(ctx, h.line, 226, y + 26, 762, 32, 2);
     });
 
     /* 일·돈·사랑·건강 */
     var icons = { '일': iconWork, '돈': iconMoney, '사랑': iconLove, '건강': iconHealth };
     d.points.forEach(function (p, i) {
       var x = 92 + (i % 2) * 458;
-      var y = 724 + Math.floor(i / 2) * 186;
+      var y = 644 + Math.floor(i / 2) * 168;
       ctx.fillStyle = 'rgba(19,26,40,0.9)';
-      roundRect(ctx, x, y, 438, 168, 18);
+      roundRect(ctx, x, y, 438, 156, 18);
       ctx.fill();
       ctx.strokeStyle = 'rgba(217,182,101,0.26)';
       ctx.lineWidth = 1.5;
-      roundRect(ctx, x, y, 438, 168, 18);
+      roundRect(ctx, x, y, 438, 156, 18);
       ctx.stroke();
 
       ctx.strokeStyle = 'rgba(217,182,101,0.75)';
       ctx.lineWidth = 2;
       var icon = icons[p.key] || iconWork;
-      icon(ctx, x + 50, y + 46);
+      icon(ctx, x + 50, y + 44);
 
       ctx.fillStyle = '#f0d79a';
-      ctx.font = '700 27px ' + FONT;
-      ctx.fillText(p.label, x + 92, y + 56);
+      ctx.font = '700 26px ' + FONT;
+      ctx.fillText(p.label, x + 92, y + 52);
 
       ctx.fillStyle = 'rgba(236,233,226,0.8)';
       ctx.font = '400 23px ' + FONT;
-      wrapText(ctx, p.short, x + 26, y + 112, 386, 30, 2);
+      wrapText(ctx, p.short, x + 26, y + 98, 386, 28, 2);
     });
 
+    /* 12달 스트립 (v1.1.1)
+     * 12칸 달력(js/app.js · css/v11.css)과 같은 grade 색만 쓴다.
+     * 새 점수·등급 규칙을 만들지 않고 data.card.months의 grade/gradeWord를 그대로 옮긴다. */
+    var GRADE_TONE = {
+      good: { text: '#58b894', fill: 'rgba(88,184,148,0.14)', line: 'rgba(88,184,148,0.46)' },
+      mid: { text: '#d9b665', fill: 'rgba(217,182,101,0.12)', line: 'rgba(217,182,101,0.38)' },
+      care: { text: '#e08777', fill: 'rgba(206,96,84,0.14)', line: 'rgba(206,96,84,0.46)' }
+    };
+    ctx.strokeStyle = 'rgba(217,182,101,0.18)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(92, 978);
+    ctx.lineTo(988, 978);
+    ctx.stroke();
+
+    ctx.fillStyle = 'rgba(217,182,101,0.92)';
+    ctx.font = '700 21px ' + FONT;
+    ctx.fillText('12달 흐름', 92, 1004);
+
+    /* 범례: 오른쪽 정렬 */
+    var legend = [['care', '조심'], ['mid', '보통'], ['good', '좋음']];
+    var lx = 988;
+    legend.forEach(function (lg, i) {
+      var tone = GRADE_TONE[lg[0]];
+      ctx.font = '700 16px ' + FONT;
+      var tw = ctx.measureText(lg[1]).width;
+      ctx.fillStyle = tone.text;
+      ctx.fillText(lg[1], lx - tw, 1004);
+      roundRect(ctx, lx - tw - 6 - 12, 992, 12, 12, 3);
+      ctx.fill();
+      lx = lx - tw - 6 - 12 - (i < legend.length - 1 ? 18 : 0);
+    });
+
+    var cells = d.months || [];
+    var cw = (896 - 5 * 8) / 6;
+    var chh = 54;
+    cells.forEach(function (m, i) {
+      var x = 92 + (i % 6) * (cw + 8);
+      var y = 1012 + Math.floor(i / 6) * (chh + 8);
+      var tone = GRADE_TONE[m.grade] || GRADE_TONE.mid;
+      ctx.fillStyle = tone.fill;
+      roundRect(ctx, x, y, cw, chh, 10);
+      ctx.fill();
+      ctx.strokeStyle = tone.line;
+      ctx.lineWidth = 1.5;
+      roundRect(ctx, x, y, cw, chh, 10);
+      ctx.stroke();
+
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#f2eee4';
+      ctx.font = '700 24px ' + FONT;
+      ctx.fillText(m.label || (m.month + '월'), x + cw / 2, y + 25);
+      ctx.fillStyle = tone.text;
+      ctx.font = '700 15px ' + FONT;
+      ctx.fillText(m.gradeWord || GRADE_WORD[m.grade] || '', x + cw / 2, y + 45);
+      ctx.textAlign = 'left';
+    });
+
+    ctx.fillStyle = 'rgba(236,233,226,0.62)';
+    ctx.font = '400 17px ' + FONT;
+    ctx.fillText(d.calNote || '색은 이 해 12달을 서로 견준 상대 순서입니다.', 92, 1152);
+
     /* 좋은 달 / 조심할 달 */
-    var months = [
+    var gb = [
       { label: '좋은 달', value: d.goodLabel, line: d.goodLine, color: '#58b894' },
       { label: '조심할 달', value: d.badLabel, line: d.badLine, color: '#d9b665' }
     ];
-    months.forEach(function (m, i) {
+    gb.forEach(function (m, i) {
       var x = 92 + i * 458;
-      var y = 1122;
+      var y = 1170;
       ctx.fillStyle = 'rgba(19,26,40,0.9)';
-      roundRect(ctx, x, y, 438, 148, 18);
+      roundRect(ctx, x, y, 438, 106, 18);
       ctx.fill();
       ctx.strokeStyle = 'rgba(217,182,101,0.26)';
       ctx.lineWidth = 1.5;
-      roundRect(ctx, x, y, 438, 148, 18);
+      roundRect(ctx, x, y, 438, 106, 18);
       ctx.stroke();
 
       ctx.fillStyle = m.color;
-      ctx.font = '700 20px ' + FONT;
-      ctx.fillText(m.label, x + 26, y + 38);
+      ctx.font = '700 19px ' + FONT;
+      ctx.fillText(m.label, x + 26, y + 30);
       ctx.fillStyle = '#f2eee4';
-      ctx.font = '700 38px ' + FONT;
-      ctx.fillText(m.value || '-', x + 26, y + 86);
+      ctx.font = '700 34px ' + FONT;
+      ctx.fillText(m.value || '-', x + 26, y + 70);
       ctx.fillStyle = 'rgba(236,233,226,0.66)';
-      ctx.font = '400 20px ' + FONT;
-      wrapText(ctx, m.line || '', x + 26, y + 118, 386, 26, 1);
+      ctx.font = '400 18px ' + FONT;
+      wrapText(ctx, m.line || '', x + 26, y + 96, 386, 22, 1);
     });
 
     /* 푸터 */
     ctx.fillStyle = 'rgba(236,233,226,0.42)';
     ctx.font = '400 18px ' + FONT;
-    ctx.fillText('사주명리학은 과학적으로 검증된 진단·예측 수단이 아닙니다. 참고 자료로만 활용하세요.', 92, 1298);
+    ctx.fillText('사주명리학은 과학적으로 검증된 진단·예측 수단이 아닙니다. 참고 자료로만 활용하세요.', 92, 1306);
     ctx.fillStyle = 'rgba(217,182,101,0.6)';
     ctx.font = '400 18px ' + FONT;
-    ctx.fillText('NOAH SYSTEM · 계산은 브라우저 안에서만', 92, 1328);
+    ctx.fillText('NOAH SYSTEM · 계산은 브라우저 안에서만', 92, 1334);
     ctx.fillStyle = 'rgba(240,215,154,0.85)';
     ctx.font = '700 20px ' + FONT;
-    ctx.fillText(d.url, 92, 1356);
+    ctx.fillText(d.url, 92, 1362);
 
     return ctx;
   }

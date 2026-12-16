@@ -2730,7 +2730,7 @@
 
     html += '<div class="card" id="nyShareCard">';
     html += '<div class="card-title"><h2>신년운세 카드</h2><span class="hint">1080×1440 PNG</span></div>';
-    html += '<p class="notice" style="margin-top:0">제목·별명·상하반기·네 가지 포인트·좋은 달/조심할 달을 한 장으로 만듭니다. 이미지는 이 브라우저에서만 그려지고 서버로 보내지지 않습니다.</p>';
+    html += '<p class="notice" style="margin-top:0">제목·별명·상하반기·네 가지 포인트·12달 스트립·좋은 달/조심할 달을 한 장으로 만듭니다. 이미지는 이 브라우저에서만 그려지고 서버로 보내지지 않습니다.</p>';
     html += '<div class="ny-share-actions"><button class="btn primary small" id="nyCardBtn" type="button">신년운세 카드 만들기</button>' +
       '<button class="btn ghost small" id="nyCloseBtn" type="button" hidden>미리보기 닫기</button></div>';
     html += '<div class="inline-error" id="nyCardError" role="alert"></div>';
@@ -2777,7 +2777,7 @@
       $('#nyPreviewImg').src = res.dataUrl;
       $('#nyPreview').hidden = false;
       $('#nyCloseBtn').hidden = false;
-      $('#nyCardNote').textContent = 'PNG ' + res.width + '×' + res.height + ' · 제목·올해의 별명·상하반기 흐름·4포인트·좋은 달/조심할 달·낙관 인장 포함';
+      $('#nyCardNote').textContent = 'PNG ' + res.width + '×' + res.height + ' · 제목·올해의 별명·상하반기 흐름·4포인트·12달 스트립(좋음/보통/조심 상대 순서)·좋은 달/조심할 달·낙관 인장 포함';
       toast('신년운세 카드를 만들었습니다. PNG로 내려받을 수 있습니다.');
     }).catch(function (e) {
       nyBusy = false;
