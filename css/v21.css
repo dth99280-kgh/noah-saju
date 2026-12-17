@@ -1,0 +1,315 @@
+/* NOAH SAJU — v2.1 (원국 구조 카드 아코디언 · 나란히 비교 궁합 요약)
+ * ------------------------------------------------------------------
+ *  1. 원국 구조 세부 카드 11개를 하나씩 접고 펴는 아코디언 + 「모두 펼치기 / 모두 접기」
+ *  2. 기록 「나란히 비교」 위의 궁합 한 줄 요약(100점 환산) + 「자세히 궁합 보기」
+ *  3. 인쇄 — 모든 카드 몸통을 펼쳐 내용 누락 없이, 카드·요약이 페이지 경계에서 찢기지 않게
+ */
+
+/* ============================================================
+   1. 원국 구조 아코디언
+   ============================================================ */
+.v21-acc-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+.v21-acc-count {
+  flex: 1 1 140px;
+  min-width: 0;
+  font-size: 0.72rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.v21-acc-count b { color: var(--gold-soft); }
+.v21-acc-btns { display: flex; gap: 6px; flex: 0 0 auto; }
+.v21-acc-all {
+  min-height: 44px;
+  padding: 0 13px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v21-acc-all:hover { border-color: var(--gold); color: var(--gold-soft); }
+.v21-acc-all:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+
+/* 카드 자체를 헤더 + 몸통 두 칸으로 쓴다 */
+#panel-won > .card.v21-acc {
+  padding: 0;
+  overflow: hidden;
+}
+#panel-won > .card.v21-acc.is-open { border-color: var(--line-strong); }
+
+.v21-acc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 52px;
+  padding: 10px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.v21-acc-head:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: -3px; }
+.v21-acc.is-open > .v21-acc-head { background: linear-gradient(170deg, rgba(217, 182, 101, 0.1), transparent 70%); }
+.v21-acc-n {
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line-strong);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.66rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.v21-acc.is-open .v21-acc-n {
+  border-color: transparent;
+  background: linear-gradient(160deg, #f0d79a, #d9b665 62%, #c6a253);
+  color: #1b1406;
+  font-weight: 700;
+}
+[data-theme="light"] .v21-acc.is-open .v21-acc-n { color: #2a1f05; }
+.v21-acc-t { flex: 1 1 auto; min-width: 0; }
+.v21-acc-t b {
+  display: block;
+  font-size: 0.92rem;
+  font-weight: 650;
+  line-height: 1.35;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+.v21-acc-t small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  margin-top: 3px;
+  font-size: 0.73rem;
+  line-height: 1.45;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.v21-acc-t small i { font-style: normal; opacity: 0.78; }
+/* 접힌 카드는 요약 한 줄만 — 원래 카드의 작은 설명(hint)은 펼쳤을 때 함께 보인다 */
+.v21-acc:not(.is-open) .v21-acc-t small i { display: none; }
+.v21-acc-x {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 46px;
+  justify-content: flex-end;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-dim);
+}
+.v21-acc.is-open .v21-acc-x { color: var(--gold-soft); }
+.v21-acc-caret {
+  width: 8px;
+  height: 8px;
+  margin-top: -3px;
+  border-right: 1.6px solid currentColor;
+  border-bottom: 1.6px solid currentColor;
+  transform: rotate(45deg);
+  transition: transform 0.18s ease, margin 0.18s ease;
+}
+.v21-acc.is-open .v21-acc-caret { transform: rotate(-135deg); margin-top: 2px; }
+@media (prefers-reduced-motion: reduce) {
+  .v21-acc-caret { transition: none; }
+}
+
+.v21-acc-body {
+  padding: 12px 14px 14px;
+  border-top: 1px dashed var(--line);
+}
+.v21-acc-body[hidden] { display: none; }
+#panel-won > .card.v21-acc > .v21-acc-body > *:last-child { margin-bottom: 0; }
+#panel-won > .card.v21-acc .table-wrap { margin-bottom: 0; }
+
+/* 좁은 화면(320~360px) */
+@media (max-width: 360px) {
+  .v21-acc-head { padding: 10px 11px; gap: 8px; }
+  .v21-acc-t b { font-size: 0.86rem; }
+  .v21-acc-t small { font-size: 0.7rem; }
+  .v21-acc-x { min-width: 30px; }
+  .v21-acc-lbl { display: none; }
+  .v21-acc-body { padding: 10px 11px 12px; }
+  .v21-acc-all { padding: 0 10px; font-size: 0.7rem; }
+}
+
+/* ============================================================
+   2. 기록 「나란히 비교」 — 궁합 한 줄 요약
+   ============================================================ */
+.v21-cc {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: linear-gradient(168deg, rgba(217, 182, 101, 0.14), var(--surface-2) 62%);
+}
+.v21-cc-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.v21-cc-k {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  line-height: 1.45;
+}
+.v21-cc-k b { display: block; font-size: 0.9rem; color: var(--text); margin-bottom: 2px; overflow-wrap: anywhere; }
+.v21-cc-k small { display: block; font-size: 0.68rem; color: var(--muted); }
+.v21-cc-total {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  color: var(--gold-soft);
+}
+.v21-cc-total b {
+  font-size: 1.6rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.v21-cc-total small { font-size: 0.7rem; color: var(--muted); }
+.v21-cc-total.is-na b { color: var(--muted); }
+.v21-cc-bar {
+  display: block;
+  height: 6px;
+  margin: 9px 0 0;
+  border-radius: 999px;
+  background: var(--surface-3, rgba(255, 255, 255, 0.08));
+  overflow: hidden;
+}
+.v21-cc-bar > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #c6a253, #f0d79a);
+}
+.v21-cc-line {
+  margin: 9px 0 0;
+  font-size: 0.8rem;
+  line-height: 1.55;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.v21-cc-line b { color: var(--text); font-weight: 650; }
+.v21-cc-easy {
+  margin: 6px 0 0;
+  font-size: 0.76rem;
+  line-height: 1.55;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.v21-cc-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 11px;
+}
+.v21-cc-go {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: linear-gradient(160deg, #f0d79a, #d9b665 62%, #c6a253);
+  color: #1b1406;
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+[data-theme="light"] .v21-cc-go { color: #2a1f05; }
+.v21-cc-go:hover { filter: brightness(1.05); }
+.v21-cc-go:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.v21-cc-note {
+  flex: 1 1 150px;
+  min-width: 0;
+  font-size: 0.68rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+@media (max-width: 360px) {
+  .v21-cc { padding: 10px 11px; }
+  .v21-cc-total b { font-size: 1.4rem; }
+  .v21-cc-go { width: 100%; }
+}
+
+/* ============================================================
+   3. 인쇄 — 접힌 카드도 전부 펼쳐서, 요약은 머리만 남긴다
+   ============================================================ */
+@media print {
+  .v21-acc-tools { display: none !important; }
+  #panel-won > .card.v21-acc {
+    padding: 0 !important;
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+  #panel-won > .card.v21-acc > .v21-acc-head {
+    min-height: 0;
+    padding: 0 0 2mm;
+    background: none !important;
+    cursor: default;
+  }
+  #panel-won .v21-acc-x { display: none !important; }
+  #panel-won .v21-acc-n {
+    width: auto;
+    height: auto;
+    border: 0;
+    background: none !important;
+    color: #555 !important;
+    font-weight: 700;
+  }
+  #panel-won .v21-acc-t b { color: #111 !important; font-size: 10.5pt; }
+  #panel-won .v21-acc-t small {
+    display: block !important;
+    -webkit-line-clamp: none;
+    overflow: visible;
+    color: #444 !important;
+    font-size: 8.5pt;
+  }
+  #panel-won .v21-acc-t small i { display: inline !important; }
+  /* 인쇄는 언제나 펼친 상태로 나간다 */
+  #panel-won > .card.v21-acc > .v21-acc-body,
+  #panel-won > .card.v21-acc > .v21-acc-body[hidden] {
+    display: block !important;
+    padding: 0 0 3mm !important;
+    border-top: 0 !important;
+  }
+
+  .v21-cc { break-inside: avoid; page-break-inside: avoid; border: 1pt solid #bbb !important; background: #fff !important; }
+  .v21-cc-go { display: none !important; }
+  .v21-cc-k b { color: #111 !important; }
+  .v21-cc-total b { color: #7a5a10 !important; }
+  .v21-cc-bar { border: 1px solid #ccc; background: #eee !important; }
+  .v21-cc-bar > span { background: #7a5a10 !important; }
+  .v21-cc-line, .v21-cc-easy, .v21-cc-note { color: #333 !important; }
+}

@@ -25,6 +25,7 @@
   var V18 = global.NOAH.SajuV18;
   var V19 = global.NOAH.SajuV19;
   var V20 = global.NOAH.SajuV20;
+  var V21 = global.NOAH.SajuV21;
   var CC = global.NOAH.SajuCompatCard;
 
   var STORE_KEY = 'noah.saju.settings.v2';
@@ -2155,6 +2156,8 @@
     if (V19) V19.enhance(view, opts && opts.keepView ? { keep: true } : null);
     /* v2.0: 3장 원국 구조 토글 · 12장 세운·월운 타임라인 · 대운/세운 선택 강조 (v1.9 뒤) */
     if (V20) V20.enhance(view);
+    /* v2.1: 원국 구조 세부 카드 아코디언 (v2.0 뒤) */
+    if (V21) V21.enhance(view);
     bindToneToggle();
     updateToneUI();
     if (V12) bindQuestion(r, a, interp);
@@ -4633,6 +4636,8 @@
     if (V20 && V20.compareCard) {
       /* v2.0: 일간·오행 막대·신강/신약·격국/용신·합충을 A/B 두 칸으로 대조하는 비교 카드 */
       body.innerHTML = V20.compareCard(cmp);
+      /* v2.1: 카드 위에 궁합 한 줄 요약 + 「자세히 궁합 보기」 (기존 궁합 엔진 재사용) */
+      if (V21 && V21.compareEnhance) V21.compareEnhance(cmp);
     } else {
       body.innerHTML = '<div class="card" id="compareCard">' +
         '<div class="card-title"><h2>비교 결과</h2><span class="hint">' + esc(recordDisplayName(a)) + ' ↔ ' + esc(recordDisplayName(b)) + '</span></div>' +
