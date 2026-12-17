@@ -1475,3 +1475,19 @@ Chromium을 연달아 띄우면 간헐적으로 `Target crashed`가 나서(환�
 - **궁합 100점의 성격은 그대로**: 6개 구조 항목 평균 환산이며 성공 확률·지속 여부·우열이 아닙니다. 성향·의사소통·개선 전략은 점수가 없습니다.
 - **실기기 미검증**: 390×844·320×568은 Chromium 뷰포트 에뮬레이션이고 인쇄는 print 미디어 에뮬레이션입니다. Android Chrome·iOS Safari 실기기의 접기 애니메이션·스크롤 감도는 확인하지 못했습니다.
 - **브라우저 환경 메모**: 이 작업 환경에서 Chromium을 연달아 띄우면 간헐적으로 `Target crashed`(메모리)가 나 몇 묶음은 다시 돌렸습니다 — 실패한 검사가 아니라 실행 자원 문제입니다.
+
+## 26-5. 라이브 검증 (v2.1, 커밋 `0d84aa9`)
+
+GitHub Pages 빌드: `commit 0d84aa9…` / `status: built`(2026-12-17T22:05Z) · 라이브 `https://dth99280-kgh.github.io/noah-saju/`
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` HTTP | **200**, 푸터 `NOAH SAJU v2.1`, `css/v21.css`·`js/saju-v21.js` **200** |
+| `live_v21_check.py` | **34/34 통과** — 원국 구조 아코디언(첫 카드만 → 카드 접기/펴기 → 모두 펼치기 4,000px 이상 → 모두 접기 1,200px 미만 → 인쇄에서 전부 펼침), 비교 카드 궁합 요약(100점 환산 = 엔진 값, 한 줄 요약, 버튼 44px), 「자세히 궁합 보기」로 A·B 인계 후 바로 계산, 390/320 넘침 0, 콘솔 0, 4xx/5xx 0 |
+| 회귀 | `live_v20_check` **37/37**, `live_v19_check` **34/34**, `live_v18_check` **29/29**, `live_check` **44/44** |
+| 라이브 스크린샷 | `tests/screenshots/v21-live-accordion-390.png`, `v21-live-accordion-320.png`, `v21-live-compare-390.png`, `v21-live-compat-jump-390.png` |
+
+## 26-6. 실행 환경 메모
+
+`bash tests/run_all.sh`(20묶음)는 셸 1회 실행 제한(300초)보다 오래 걸려, 묶음 하나씩 같은 명령으로 돌려 20/20 전부 통과를 확인했습니다.
+이번에도 Chromium을 연달아 띄우면 간헐적으로 `Target crashed`(환경 메모리)가 나 몇 묶음(`verify_v18`·`e2e_test` 등)은 다시 돌렸습니다 — 실패한 검사는 아니었습니다.

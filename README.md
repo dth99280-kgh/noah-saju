@@ -247,7 +247,8 @@ python3 tests/e2e_test.py            # 브라우저 E2E 564건(모바일·PC)
 웹앱 자체는 아무 패키지도 필요 없습니다.
 
 **최종 결과 (2026-12-18, v2.1): v2.1 81건 · v2.0 77건 · v1.9 80건 · v1.8 77건 · v1.7 65건 · v1.6 84건 · v1.5 37건 · v1.4 46건 · v1.3 61건 · v1.2 86건 · v1.1 82건 · 신년운세 105건 · PHASE 4·5 132건 · PHASE 6 154건 · PHASE 3 88건 · E2E 564건 · 음양력 110,291건 · 절기 PASS · 사주 2,450건 · 구조 분석 33건 전부 통과.**
-라이브(v2.0, 커밋 `8597c06`): `live_v20_check.py` **37/37**, `live_v19_check.py` 34/34, `live_v18_check.py` 29/29, `live_v17_check.py` 25/25, `live_v16_check.py` 20/20, `live_v15_check.py` 19/19, `live_v14_check.py` 22/22, `live_v13_check.py` 27/27, `live_v12_check.py` 27/27, `live_v11_check.py` 19/19, `live_check.py` 44/44, `live_newyear_check.py` 76/76 — HTTP 200 · 콘솔 오류 0 · 4xx/5xx 0.
+라이브(v2.1, 커밋 `0d84aa9`): `live_v21_check.py` **34/34**, `live_v20_check.py` 37/37, `live_v19_check.py` 34/34, `live_v18_check.py` 29/29, `live_check.py` 44/44 — HTTP 200(`css/v21.css`·`js/saju-v21.js` 포함) · 콘솔 오류 0 · 4xx/5xx 0.
+v2.0·이전 라이브 값은 `docs/TESTS.md` 25-5장에 있습니다.
 v1.9부터 결과의 기본 보기가 「한 장씩 보기」라, 전체 펼침을 전제로 쓰인 기존 검증은 `tests/pg_compat.py`의 `to_full()`로 **「전체 펼치기」를 한 번 누른 뒤** 검사합니다(바꾼 곳은 `docs/TESTS.md` 24-2).
 전체(123,497건 기준)는 2026-12-03 · 12-13에 돌린 값이고, 이번 개편에서는 영향 범위(수정 JS·궁합·공유 텍스트·UI)만 다시 돌렸습니다.
 상세 내역은 `docs/TESTS.md`.
