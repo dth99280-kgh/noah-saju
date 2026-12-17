@@ -24,6 +24,7 @@
   var V15 = global.NOAH.SajuV15;
   var V18 = global.NOAH.SajuV18;
   var V19 = global.NOAH.SajuV19;
+  var V20 = global.NOAH.SajuV20;
   var CC = global.NOAH.SajuCompatCard;
 
   var STORE_KEY = 'noah.saju.settings.v2';
@@ -2152,6 +2153,8 @@
     if (V18) V18.enhance(view, interp);
     /* v1.9: 「한 장씩 넘겨 보기」 기본 보기 + 목차 시트 + 한 장씩/전체 펼치기 (v1.8 뒤) */
     if (V19) V19.enhance(view, opts && opts.keepView ? { keep: true } : null);
+    /* v2.0: 3장 원국 구조 토글 · 12장 세운·월운 타임라인 · 대운/세운 선택 강조 (v1.9 뒤) */
+    if (V20) V20.enhance(view);
     bindToneToggle();
     updateToneUI();
     if (V12) bindQuestion(r, a, interp);
@@ -2422,7 +2425,7 @@
   }
 
   function timelineSeunCard(tl) {
-    var html = '<div class="card">';
+    var html = '<div class="card" id="tlSeunCard">';
     html += '<div class="card-title"><h2>올해 · 향후 10년 세운</h2><span class="hint">' + tl.seun.startYear + '~' + tl.seun.endYear + '년 · 카드를 누르면 상세</span></div>';
     html += '<div class="tl-track">';
     tl.seun.items.forEach(function (it, i) {
@@ -2441,7 +2444,7 @@
   }
 
   function timelineWolunCard(tl) {
-    var html = '<div class="card">';
+    var html = '<div class="card" id="tlWolunCard">';
     html += '<div class="card-title"><h2>월별 운세 (12개월)</h2><span class="hint">기준 연도 ' + tl.refYear + ' · 카드를 누르면 상세</span></div>';
     html += '<div class="tl-track">';
     tl.wolun.forEach(function (it, i) {
@@ -2488,7 +2491,7 @@
     html += '<div class="tl-sec"><b>내 사주와 부딪히는 지점</b><div class="tl-rel-list">' + relPills(it.relations) + '</div></div>';
     if (it.daeun) {
       html += '<div class="tl-sec"><b>지금 큰 흐름과의 관계</b><p style="margin:0;font-size:.86rem;color:var(--text-dim)">' +
-        it.daeun.order + '번째 큰 흐름(' + it.ageRange + ') ' + esc(it.daeun.ko) + (it.daeun.summary ? ' — ' + esc(it.daeun.summary) : ' — 뚜렷한 부딪힘 없음') + '</p></div>';
+        it.daeun.order + '번째 큰 흐름(' + it.daeun.ageRange + ') ' + esc(it.daeun.ko) + (it.daeun.summary ? ' — ' + esc(it.daeun.summary) : ' — 뚜렷한 부딪힘 없음') + '</p></div>';
     }
     html += '<div class="tl-sec"><b>주의 · 활용 포인트</b><ul class="tl-list">' +
       it.cautions.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') +
@@ -4627,16 +4630,21 @@
         '<td data-label="A">' + esc(row.a) + '</td><td data-label="B">' + esc(row.b) + '</td>' +
         '<td class="same-flag"><span class="flag' + (row.same ? '' : ' diff') + '">' + (row.same ? '같음' : '다름') + '</span></td></tr>';
     }).join('');
-    body.innerHTML = '<div class="card" id="compareCard">' +
-      '<div class="card-title"><h2>비교 결과</h2><span class="hint">' + esc(recordDisplayName(a)) + ' ↔ ' + esc(recordDisplayName(b)) + '</span></div>' +
-      '<div class="compare-head"><span class="chip gold">' + esc(recordDisplayName(a)) + '</span><span class="chip">A</span>' +
-      '<span class="chip gold">' + esc(recordDisplayName(b)) + '</span><span class="chip">B</span>' +
-      '<button class="btn ghost small no-print" id="comparePrintBtn" type="button">비교표 인쇄</button></div>' +
-      '<div class="compare-wrap"><table class="compare-table"><thead><tr><th scope="col">항목</th>' +
-      '<th scope="col">' + esc(recordDisplayName(a)) + ' (A)</th><th scope="col">' + esc(recordDisplayName(b)) + ' (B)</th>' +
-      '<th scope="col">비교</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
-      '<p class="compare-summary">같은 항목 ' + cmp.same + '개 · 다른 항목 ' + cmp.diff + '개. 우열이나 점수를 매기지 않습니다. 두 사주는 서로 다른 구조일 뿐입니다.</p>' +
-      '<p class="notice">오행 세력은 이 앱이 정의한 상대 지수이며, 운세 점수나 확률이 아닙니다.</p></div>';
+    if (V20 && V20.compareCard) {
+      /* v2.0: 일간·오행 막대·신강/신약·격국/용신·합충을 A/B 두 칸으로 대조하는 비교 카드 */
+      body.innerHTML = V20.compareCard(cmp);
+    } else {
+      body.innerHTML = '<div class="card" id="compareCard">' +
+        '<div class="card-title"><h2>비교 결과</h2><span class="hint">' + esc(recordDisplayName(a)) + ' ↔ ' + esc(recordDisplayName(b)) + '</span></div>' +
+        '<div class="compare-head"><span class="chip gold">' + esc(recordDisplayName(a)) + '</span><span class="chip">A</span>' +
+        '<span class="chip gold">' + esc(recordDisplayName(b)) + '</span><span class="chip">B</span>' +
+        '<button class="btn ghost small no-print" id="comparePrintBtn" type="button">비교표 인쇄</button></div>' +
+        '<div class="compare-wrap"><table class="compare-table"><thead><tr><th scope="col">항목</th>' +
+        '<th scope="col">' + esc(recordDisplayName(a)) + ' (A)</th><th scope="col">' + esc(recordDisplayName(b)) + ' (B)</th>' +
+        '<th scope="col">비교</th></tr></thead><tbody>' + rows + '</tbody></table></div>' +
+        '<p class="compare-summary">같은 항목 ' + cmp.same + '개 · 다른 항목 ' + cmp.diff + '개. 우열이나 점수를 매기지 않습니다. 두 사주는 서로 다른 구조일 뿐입니다.</p>' +
+        '<p class="notice">오행 세력은 이 앱이 정의한 상대 지수이며, 운세 점수나 확률이 아닙니다.</p></div>';
+    }
     var pb = $('#comparePrintBtn');
     if (pb) pb.addEventListener('click', function () {
       var meta = $('#printDocMeta');

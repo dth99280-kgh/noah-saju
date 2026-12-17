@@ -47,6 +47,13 @@
   function norm(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   function has(list, el) { for (var i = 0; i < list.length; i++) { if (list[i] === el) return true; } return false; }
 
+  /* (v2.0) 장이 아닌 요소를 그 장에서만 함께 보이게 하는 표시.
+   *  data-pg-keep="장 target" 이면 그 장에서 숨기지 않는다(12장의 세운·월운 타임라인, 3장의 원국 구조 토글). */
+  function keepExtra(el) {
+    var k = el && el.getAttribute ? el.getAttribute('data-pg-keep') : null;
+    return !!k && (k === target || k === '*');
+  }
+
   function chapters() {
     return (NH.App && NH.App.getChapters) ? NH.App.getChapters() : [];
   }
@@ -266,7 +273,7 @@
     var boxes = [view].concat(chain);
     boxes.forEach(function (box) {
       Array.prototype.forEach.call(box.children, function (el) {
-        if (has(keep, el)) return;
+        if (has(keep, el) || keepExtra(el)) return;
         el.classList.add('pg-hide');
       });
     });

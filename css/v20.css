@@ -1,0 +1,524 @@
+/* NOAH SAJU — v2.0 (원국 구조 접근 · 기록 비교 카드 · 대운·세운 선택 강조)
+ * ------------------------------------------------------------------
+ *  1. 3장 사주팔자 아래 「원국 구조」 접힌 토글 — 한 장씩 보기에서도 세부 표를 바로 펼친다
+ *  2. 12장 세운·월운·일진 — 세운·월운 타임라인 카드를 같은 장에 세운다(paged 전용 순서)
+ *  3. 대운·세운·월운 칸을 누르면 고른 칸이 또렷해지고, 상세에 「선택한 시기」 머리띠가 붙는다
+ *  4. 기록 「나란히 비교」 — 일간·오행 막대·신강/신약·격국/용신·합충을 A/B 두 칸으로 대조
+ *  인쇄에서는 접힌 토글과 타임라인 강조를 숨기고 본문만 나간다.
+ */
+
+/* ============================================================
+   1. 「원국 구조」 접힌 토글 (3장 사주팔자 아래)
+   ============================================================ */
+#v20WonFold {
+  margin: 0 0 16px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: linear-gradient(165deg, var(--surface), var(--bg-soft));
+  overflow: hidden;
+}
+#v20WonFold[data-open="1"] { border-color: var(--gold); }
+.v20-won-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 54px;
+  padding: 11px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.v20-won-btn:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: -3px; }
+.v20-won-btn .v20-won-t { display: block; min-width: 0; flex: 1 1 auto; }
+.v20-won-btn .v20-won-t b {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--gold-soft);
+  letter-spacing: 0.01em;
+}
+.v20-won-btn .v20-won-t small {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.74rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v20-won-x {
+  flex: 0 0 auto;
+  min-width: 52px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font-size: 0.74rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+#v20WonFold[data-open="1"] .v20-won-x {
+  color: #1b1406;
+  border-color: transparent;
+  background: linear-gradient(160deg, #f0d79a, #d9b665 62%, #c6a253);
+}
+[data-theme="light"] #v20WonFold[data-open="1"] .v20-won-x { color: #2a1f05; }
+.v20-won-body {
+  padding: 0 0 2px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+.v20-won-slot > #panel-won { padding: 14px 0 0; }
+.v20-won-slot .card:last-child { margin-bottom: 10px; }
+.v20-won-foot {
+  display: block;
+  width: calc(100% - 24px);
+  min-height: 44px;
+  margin: 4px 12px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.v20-won-foot:hover { border-color: var(--gold); color: var(--gold-soft); }
+
+/* 전체 펼치기·인쇄에서는 탭이 이미 보이므로 토글을 감춘다 */
+[data-pg="full"] #v20WonFold { display: none !important; }
+
+/* ============================================================
+   2. 12장 — 세운·월운 타임라인을 같은 장에 (paged 전용 순서)
+   ============================================================ */
+[data-pg="paged"] #panel-fortune {
+  display: flex;
+  flex-direction: column;
+}
+[data-pg="paged"] #panel-fortune > #tlSeunCard { order: 2; }
+[data-pg="paged"] #panel-fortune > #tlWolunCard { order: 3; }
+[data-pg="paged"] #panel-fortune > #fortuneTable { order: 4; }
+
+/* ============================================================
+   3. 대운·세운·월운 선택 강조
+   ============================================================ */
+#view-result .tl-item { position: relative; }
+#view-result .tl-item.v20-sel {
+  border-color: var(--gold);
+  background: linear-gradient(170deg, rgba(217, 182, 101, 0.26), var(--surface));
+  box-shadow: 0 0 0 2px rgba(217, 182, 101, 0.5), 0 8px 18px rgba(0, 0, 0, 0.22);
+  transform: translateY(-2px);
+}
+#view-result .tl-item.v20-sel .tl-age { color: var(--gold-soft); font-weight: 600; }
+#view-result .tl-item.v20-sel::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 2px rgba(217, 182, 101, 0.25);
+}
+[data-theme="light"] #view-result .tl-item.v20-sel { background: linear-gradient(170deg, rgba(141, 106, 23, 0.16), var(--surface)); }
+
+#view-result .tl-detail.v20-focus {
+  border-color: var(--gold);
+  box-shadow: 0 0 0 1px rgba(217, 182, 101, 0.32), 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+.v20-sel-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0 0 8px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  background: rgba(217, 182, 101, 0.16);
+  color: var(--gold-soft);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.v20-sel-tag b { color: var(--text); font-weight: 700; }
+[data-theme="light"] .v20-sel-tag { background: rgba(141, 106, 23, 0.12); }
+@keyframes v20pop {
+  from { opacity: 0.35; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#view-result .tl-detail.v20-pop { animation: v20pop 0.28s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  #view-result .tl-detail.v20-pop { animation: none; }
+  #view-result .tl-item.v20-sel { transform: none; }
+}
+
+/* ============================================================
+   4. 기록 「나란히 비교」 카드
+   ============================================================ */
+.v20-cmp .v20-cmp-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.v20-cmp-p { min-width: 0; }
+.v20-cmp-p .v20-cmp-tag {
+  display: inline-block;
+  margin-bottom: 3px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--gold);
+  color: var(--gold-soft);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+.v20-cmp-p b {
+  display: block;
+  font-size: 0.98rem;
+  color: var(--text);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.v20-cmp-p small {
+  display: block;
+  margin-top: 3px;
+  font-size: 0.7rem;
+  color: var(--muted);
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.v20-cmp-vs { color: var(--gold); font-size: 0.9rem; font-weight: 700; }
+.v20-cmp-lead {
+  margin: 10px 0 0;
+  font-size: 0.8rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.v20-cmp-sec {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.v20-cmp-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 9px;
+}
+.v20-cmp-h h3 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--gold-soft);
+  letter-spacing: 0.01em;
+}
+.v20-cmp-h span { font-size: 0.7rem; color: var(--muted); text-align: right; }
+.v20-cmp-two {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+.v20-box {
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.v20-box-k {
+  display: inline-block;
+  margin-bottom: 6px;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+.v20-box.a { border-left: 3px solid var(--gold); }
+.v20-box.b { border-left: 3px solid var(--ok); }
+.v20-box > b { display: block; font-size: 0.94rem; color: var(--text); overflow-wrap: anywhere; }
+.v20-box-s { display: block; margin-top: 4px; font-size: 0.7rem; color: var(--muted); line-height: 1.4; }
+
+/* 원국(사주팔자) — 네 기둥 한 줄 */
+.v20-cmp-pillar-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.v20-cmp-k {
+  flex: 0 0 16px;
+  align-self: center;
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.v20-pillars {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.v20-pil {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  padding: 5px 2px 4px;
+  border-radius: 9px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.v20-pil i { font-style: normal; font-size: 0.6rem; color: var(--muted); }
+.v20-pil b { font-size: 1.05rem; line-height: 1.15; font-weight: 600; }
+.v20-pil small { font-size: 0.62rem; color: var(--text-dim); line-height: 1.2; }
+.v20-pil b.el-mok { color: var(--el-mok); }
+.v20-pil b.el-hwa { color: var(--el-hwa); }
+.v20-pil b.el-to { color: var(--el-to); }
+.v20-pil b.el-geum { color: var(--el-geum); }
+.v20-pil b.el-su { color: var(--el-su); }
+.v20-pil-none { font-size: 0.78rem; color: var(--muted); }
+
+/* 일간 */
+.v20-day {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.v20-day .hj {
+  font-size: 1.6rem;
+  line-height: 1;
+  font-weight: 600;
+  font-family: "Noto Serif KR", serif;
+}
+.v20-day b { font-size: 0.9rem; }
+.v20-day small { font-size: 0.7rem; color: var(--muted); }
+.v20-day.el-mok { color: var(--el-mok); }
+.v20-day.el-hwa { color: var(--el-hwa); }
+.v20-day.el-to { color: var(--el-to); }
+.v20-day.el-geum { color: var(--el-geum); }
+.v20-day.el-su { color: var(--el-su); }
+
+/* 오행 분포 — A/B 두 줄 막대 */
+.v20-oh-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 6px;
+  font-size: 0.7rem;
+  color: var(--text-dim);
+}
+.v20-oh-legend .sw {
+  display: inline-block;
+  width: 10px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 2px;
+  vertical-align: middle;
+}
+.v20-oh-legend .sw.a { background: var(--gold); }
+.v20-oh-legend .sw.b { background: var(--ok); }
+.v20-oh-legend .dim { color: var(--muted); }
+.v20-oh-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-top: 1px dashed var(--line);
+}
+.v20-oh-row:first-child { border-top: 0; }
+.v20-oh-k {
+  flex: 0 0 34px;
+  text-align: center;
+  line-height: 1.1;
+}
+.v20-oh-k b { display: block; font-size: 0.9rem; }
+.v20-oh-k small { display: block; font-size: 0.62rem; color: var(--muted); }
+.v20-oh-k.el-mok b { color: var(--el-mok); }
+.v20-oh-k.el-hwa b { color: var(--el-hwa); }
+.v20-oh-k.el-to b { color: var(--el-to); }
+.v20-oh-k.el-geum b { color: var(--el-geum); }
+.v20-oh-k.el-su b { color: var(--el-su); }
+.v20-oh-bars { flex: 1 1 auto; min-width: 0; display: block; }
+.v20-oh-line {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) 46px;
+  align-items: center;
+  gap: 6px;
+  height: 16px;
+}
+.v20-oh-line i {
+  font-style: normal;
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: var(--muted);
+  text-align: center;
+}
+.v20-oh-line .v20-bar {
+  display: block;
+  height: 7px;
+  border-radius: 999px;
+  background: rgba(141, 150, 168, 0.18);
+  overflow: hidden;
+}
+.v20-bar > span { display: block; height: 100%; border-radius: 999px; }
+.v20-oh-line.a .v20-bar > span { background: linear-gradient(90deg, #c6a253, #f0d79a); }
+.v20-oh-line.b .v20-bar > span { background: linear-gradient(90deg, #3f9a7b, #58b894); }
+.v20-oh-line b {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--muted);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.v20-oh-line b.win { color: var(--text); font-weight: 700; }
+
+/* 신강·신약 게이지 */
+.v20-strong-v { font-size: 0.98rem !important; }
+.v20-strong-v small { font-size: 0.7rem; color: var(--muted); font-weight: 500; }
+.v20-gauge {
+  display: block;
+  height: 6px;
+  margin: 7px 0 2px;
+  border-radius: 999px;
+  background: rgba(141, 150, 168, 0.2);
+  overflow: hidden;
+}
+.v20-gauge > span { display: block; height: 100%; background: linear-gradient(90deg, #c6a253, #f0d79a); }
+.v20-box.b .v20-gauge > span { background: linear-gradient(90deg, #3f9a7b, #58b894); }
+
+/* 격국·용신 — 항목별 세 칸 */
+.v20-cmp-rows { display: block; }
+.v20-cmp-r {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr);
+  gap: 6px;
+  align-items: start;
+  padding: 7px 0;
+  border-top: 1px dashed var(--line);
+  font-size: 0.78rem;
+}
+.v20-cmp-r:first-child { border-top: 0; }
+.v20-cmp-r.head { padding: 0 0 4px; border-top: 0; color: var(--muted); font-size: 0.68rem; font-weight: 700; }
+.v20-cmp-r .k { color: var(--muted); font-size: 0.72rem; }
+.v20-cmp-r .a, .v20-cmp-r .b { color: var(--text-dim); overflow-wrap: anywhere; line-height: 1.4; }
+.v20-cmp-r.same .a, .v20-cmp-r.same .b { color: var(--gold-soft); }
+
+/* 합충 */
+.v20-rel-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 7px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+.v20-rel-counts b { color: var(--text); }
+.v20-rel-chips { display: flex; flex-direction: column; gap: 4px; }
+.v20-rel-chip {
+  display: block;
+  padding: 3px 8px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 0.7rem;
+  line-height: 1.35;
+  color: var(--text-dim);
+  overflow-wrap: anywhere;
+}
+.v20-rel-chip.hap { border-color: rgba(88, 184, 148, 0.5); color: var(--ok); }
+.v20-rel-chip.chung { border-color: rgba(224, 108, 108, 0.5); color: var(--danger); }
+.v20-rel-chip.hyeong, .v20-rel-chip.pa, .v20-rel-chip.hae { border-color: var(--line-strong); color: var(--gold); }
+.v20-rel-empty { font-size: 0.72rem; color: var(--muted); }
+.v20-rel-more { font-size: 0.68rem; color: var(--muted); }
+
+.v20-cmp-note {
+  margin: 8px 0 0;
+  font-size: 0.74rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.v20-cmp-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gold-soft);
+  font: inherit;
+  font-size: 0.74rem;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.v20-cmp-all {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.v20-cmp-all > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 6px 2px;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  list-style: none;
+}
+.v20-cmp-all > summary::-webkit-details-marker { display: none; }
+.v20-cmp-all > summary::after {
+  content: "▾";
+  color: var(--gold);
+  font-size: 0.8rem;
+  transition: transform 0.15s;
+}
+.v20-cmp-all[open] > summary::after { transform: rotate(180deg); }
+.v20-cmp-all > summary span { margin-left: auto; font-size: 0.7rem; color: var(--muted); font-weight: 500; }
+.v20-cmp-all .compare-wrap {
+  margin-top: 8px;
+  padding: 2px 12px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.v20-cmp .compare-head { margin: 12px 0 0; }
+
+/* 좁은 화면(320px) */
+@media (max-width: 360px) {
+  .v20-cmp-head { padding: 8px 9px; }
+  .v20-cmp-p b { font-size: 0.9rem; }
+  .v20-box { padding: 8px; }
+  .v20-oh-line { grid-template-columns: 10px minmax(0, 1fr) 40px; }
+  .v20-cmp-r { grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr); font-size: 0.74rem; }
+  .v20-won-btn { padding: 10px 12px; }
+  .v20-won-x { min-width: 46px; padding: 5px 8px; font-size: 0.7rem; }
+}
+
+/* 인쇄 — 토글·선택 표시는 빼고 본문만 */
+@media print {
+  /* 접힌 토글은 종이에 싣지 않는다. 펼쳐 둔 채 인쇄하면 beforeprint에서 닫히지만,
+     이벤트가 없어도 내용이 사라지지 않도록 열린 토글은 그대로 둔다. */
+  #v20WonFold[data-open="0"] { display: none !important; }
+  #v20WonFold { border: 0; background: none; box-shadow: none; }
+  #v20WonBtn, #v20WonFoot { display: none !important; }
+  #view-result .tl-item.v20-sel { box-shadow: none; transform: none; background: var(--surface-2); }
+  .v20-sel-tag { border-color: #999; background: #f2f2f2; color: #333; }
+  .v20-cmp-all[open] > summary::after { content: ""; }
+  .v20-cmp-all, .v20-box, .v20-cmp-r { break-inside: avoid; }
+}
