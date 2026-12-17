@@ -290,9 +290,8 @@
       { k: '나의 바탕', t: stem.core + ' ' + stem.flip },
       {
         k: '힘의 균형',
-        t: st.line + (f.agree ? '' :
-          ' (옛 계산으로는 힘이 ' + strengthShort(f.strengthLabel) + ' (' + f.tradScore + '/100), 요즘 계산으로는 ‘' + strengthShort(f.modernLabel) +
-          '’(' + pct(f.modernRatio) + ')이라 조금 갈려요. 그래서 “평균 근처”로 보면 잘 맞아요.)')
+        /* v1.8: 긴 괄호·점수 설명은 본문에서 걷어내고 블록의 「명리 용어·근거 보기」로 내린다. */
+        t: st.line
       },
       {
         k: '제일 센 기운',
@@ -364,6 +363,10 @@
       '힘의 세기 ' + f.strengthLabel + ' ' + f.tradScore + '/100 · 요즘 방식 ' + f.modernLabel + ' ' + pct(f.modernRatio),
       '오행 세력 ' + ELS.map(function (e) { return HANJA[e] + ' ' + pct(f.el[e]); }).join(' / ')
     ];
+    if (!f.agree) {
+      basisBase.push('힘의 균형 해설 — 옛 계산은 ' + strengthShort(f.strengthLabel) + ' ' + f.tradScore + '/100, 요즘 계산은 ' +
+        strengthShort(f.modernLabel) + ' ' + pct(f.modernRatio) + '로 갈립니다. 두 방식의 중간인 “평균 근처”로 보면 잘 맞습니다.');
+    }
     var basisWork = [
       '가장 두터운 성질 ' + f.topGroup + ' ' + pct(f.topGroupRatio) + ' · 다음 ' + sec.key + ' ' + pct(sec.ratio),
       '성격 유형 ' + f.gyeok + ' (' + f.gyeokStrength + ')',

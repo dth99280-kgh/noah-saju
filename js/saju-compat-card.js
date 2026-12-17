@@ -8,7 +8,7 @@
  *
  * 카드에 담는 것: 두 사람의 이름(또는 호칭) · 일간/오행 궁합 요약 ·
  * 100점 총점 배지 · 점수가 매겨진 항목의 막대 그래프 · 핵심 조언 한 줄 ·
- * NOAH SAJU v1.7 푸터. 사진을 쓰지 않으므로 file:// 에서도 캔버스가 오염되지 않는다.
+ * NOAH SAJU v1.8 푸터. 사진을 쓰지 않으므로 file:// 에서도 캔버스가 오염되지 않는다.
  *
  * 원칙: 카드의 100점은 관계의 성공 확률·지속 가능성이 아니라 두 원국의
  * 맞물림을 100점 척도로 옮긴 표시다(기존 NOAH.SajuCompatibility.compatScore 재사용).
@@ -16,7 +16,7 @@
 (function (global) {
   'use strict';
 
-  var VERSION = '1.7.0';
+  var VERSION = '1.8.0';
   var W = 1080, H = 1440;
   var FONT = '"Noto Sans CJK KR","Noto Sans KR",Pretendard,"Malgun Gothic","Apple SD Gothic Neo",sans-serif';
   var GOLD = '#d9b665';
@@ -142,7 +142,7 @@
       na: na,
       advice: advice,
       date: todayLabel(),
-      version: 'NOAH SAJU v1.7',
+      version: 'NOAH SAJU v1.8',
       engine: 'NOAH COMPATIBILITY v1.1'
     };
   }

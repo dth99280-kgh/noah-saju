@@ -1,0 +1,189 @@
+/* NOAH SAJU — v1.8 (가독성 4종 통합)
+ * ------------------------------------------------------------------
+ *  1. 보조 글씨 밝기 상향 — 어두운 남색 위 흐린 회색(--muted)을 한 단계 밝게
+ *  2. 「핵심만 보기 / 14장 전체」 알약 토글
+ *  3. 해석 카드 — 굵은 결론 한 줄 + 2문장씩 문단 + 카드 아래 태그 칩
+ *  4. 긍정·강점은 민트, 주의·보완은 코랄 왼쪽 색선
+ */
+
+/* ---------- 1. 보조 글씨 대비 ---------- */
+:root {
+  /* #8d96a8 (카드 위 5.96:1) → #a2adc0 (7.8:1) : 한 단계 밝게 */
+  --muted: #a2adc0;
+}
+[data-theme="light"] {
+  /* #6b7385 (4.67:1) → #5a6274 (6.0:1) */
+  --muted: #5a6274;
+}
+
+/* ---------- 2. 보기 범위 토글 ---------- */
+.v18-focus {
+  margin: -2px 0 14px;
+}
+.v18-focus-pill {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: linear-gradient(160deg, var(--surface-2), var(--bg-soft));
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
+}
+.v18-focus-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+}
+.v18-focus-btn.active {
+  color: #1b1406;
+  background: linear-gradient(160deg, #f0d79a, #d9b665 62%, #c6a253);
+  box-shadow: 0 4px 12px rgba(217, 182, 101, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+.v18-focus-btn:focus-visible {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 2px;
+}
+.v18-focus-note {
+  margin: 8px 2px 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+[data-theme="light"] .v18-focus-btn.active { color: #2a1f05; }
+
+/* 숨긴 장 — 목차·장 머리·영역 탭이 함께 빠진다. */
+[data-v18-off="1"] { display: none !important; }
+
+/* ---------- 3. 결론 한 줄 · 문단 ---------- */
+.v18-concl {
+  display: block;
+  margin: 0 0 8px;
+  color: var(--text);
+  font-weight: 700;
+  font-size: 0.98rem;
+  line-height: 1.62;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+.v18-para {
+  display: block;
+  margin: 0 0 9px;
+  color: var(--text-dim);
+  line-height: 1.72;
+  word-break: keep-all;
+}
+.v18-para:last-of-type { margin-bottom: 2px; }
+.brief-line .v18-concl { font-size: 1rem; margin-bottom: 6px; }
+
+/* 카드 아래 작은 태그 칩 */
+.v18-note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+}
+.v18-note .ev-tags {
+  display: contents;
+}
+.v18-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 182, 101, 0.3);
+  background: rgba(217, 182, 101, 0.08);
+  color: var(--gold-soft);
+  font-size: 0.68rem;
+  line-height: 1.55;
+  word-break: break-word;
+}
+.v18-chip-note {
+  border-color: rgba(140, 160, 190, 0.32);
+  background: rgba(140, 160, 190, 0.1);
+  color: var(--text-dim);
+}
+[data-theme="light"] .v18-chip {
+  border-color: rgba(176, 138, 44, 0.35);
+  background: rgba(176, 138, 44, 0.1);
+  color: #7a5c14;
+}
+[data-theme="light"] .v18-chip-note {
+  border-color: rgba(90, 98, 116, 0.3);
+  background: rgba(90, 98, 116, 0.08);
+  color: #4a5262;
+}
+
+/* 성질 카드의 포인트 — 결론 + 문단 */
+.easy-points li .v18-k {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+.easy-points li .v18-concl { font-size: 0.94rem; margin-bottom: 6px; }
+.easy-points li .v18-para { font-size: 0.9rem; margin-bottom: 7px; }
+.easy-points li .v18-note { margin-top: 4px; }
+.int-item .v18-concl { font-size: 0.96rem; }
+.int-item .v18-para { font-size: 0.93rem; }
+
+/* ---------- 4. 민트/코랄 왼쪽 색선 ---------- */
+.v18-mint,
+.v18-coral {
+  position: relative;
+}
+.easy-points li.v18-mint,
+.easy-points li.v18-coral,
+.int-item.v18-mint,
+.int-item.v18-coral {
+  border-left-width: 3px;
+  border-left-style: solid;
+  padding-left: 12px;
+}
+.easy-points li.v18-mint, .int-item.v18-mint { border-left-color: #58b894; }
+.easy-points li.v18-coral, .int-item.v18-coral { border-left-color: #e08777; }
+[data-theme="light"] .easy-points li.v18-mint, [data-theme="light"] .int-item.v18-mint { border-left-color: #1f7a4a; }
+[data-theme="light"] .easy-points li.v18-coral, [data-theme="light"] .int-item.v18-coral { border-left-color: #c05a45; }
+
+/* 강점·약점 상자 */
+.col-box.v18-mint { border-left: 3px solid #58b894; padding-left: 10px; }
+.col-box.v18-coral { border-left: 3px solid #e08777; padding-left: 10px; }
+[data-theme="light"] .col-box.v18-mint { border-left-color: #1f7a4a; }
+[data-theme="light"] .col-box.v18-coral { border-left-color: #c05a45; }
+
+/* ---------- 좁은 화면(320) ---------- */
+@media (max-width: 360px) {
+  .v18-focus-btn { padding: 8px 6px; font-size: 0.8rem; }
+  .v18-focus-note { font-size: 0.72rem; }
+  .v18-concl { font-size: 0.93rem; }
+  .v18-para { font-size: 0.9rem; }
+  .easy-points li .v18-concl { font-size: 0.9rem; }
+  .int-item.v18-mint, .int-item.v18-coral { padding-left: 10px; }
+}
+
+/* ---------- 인쇄 ---------- */
+@media print {
+  .v18-focus { display: none !important; }
+  .v18-para { color: #333; }
+  .v18-chip, .v18-chip-note { color: #333; border-color: #999; background: none; }
+}

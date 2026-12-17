@@ -22,6 +22,7 @@
   var V13 = global.NOAH.SajuV13;
   var V14 = global.NOAH.SajuV14;
   var V15 = global.NOAH.SajuV15;
+  var V18 = global.NOAH.SajuV18;
   var CC = global.NOAH.SajuCompatCard;
 
   var STORE_KEY = 'noah.saju.settings.v2';
@@ -566,8 +567,11 @@
       '</div>';
   }
 
-  /* 실제로 화면에 있는 section id만 장으로 삼는다(DOM 순서와 같게). */
-  function buildChapters(interp) {
+  /* 실제로 화면에 있는 section id만 장으로 삼는다(DOM 순서와 같게).
+   * v1.8: 「핵심만 보기」에서 가려 둔 장(data-v18-off="1")은 목차에서 빼고,
+   *       전체 목록이 필요할 때는 includeHidden으로 모두 받는다. */
+  function buildChapters(interp, opts) {
+    var includeHidden = !!(opts && opts.includeHidden);
     var specs = [
       { title: '한 줄 평', target: 'briefCard', panel: 'summary' },
       { title: '타고난 성질', target: 'easyProfile', panel: 'summary' },
@@ -585,7 +589,9 @@
     if (document.getElementById('basisCard')) specs.push({ title: '계산 근거', target: 'basisCard', panel: null, openDetails: 'calcBasis' });
     var out = [];
     specs.forEach(function (s) {
-      if (!document.getElementById(s.target)) return;
+      var node = document.getElementById(s.target);
+      if (!node) return;
+      if (!includeHidden && node.getAttribute('data-v18-off') === '1') return;
       s.no = out.length + 1;
       out.push(s);
     });
@@ -619,11 +625,19 @@
       });
     }
 
-    /* 장 머리 배지 — 카드 안쪽을 건드리지 않고 바로 앞에 제목 줄을 놓는다. */
+    /* 장 머리 배지 — 카드 안쪽을 건드리지 않고 바로 앞에 제목 줄을 놓는다.
+     * 이미 있으면 번호·이름만 고쳐 쓴다(v1.8 보기 범위 전환에서 번호가 밀리지 않게). */
     chs.forEach(function (ch) {
       var node = document.getElementById(ch.target);
       if (!node || !node.parentNode) return;
-      if (node.previousElementSibling && node.previousElementSibling.classList && node.previousElementSibling.classList.contains('ch-head')) return;
+      var prevHead = node.previousElementSibling;
+      if (prevHead && prevHead.classList && prevHead.classList.contains('ch-head')) {
+        prevHead.setAttribute('data-chapter', String(ch.no));
+        var noEl = prevHead.querySelector('.ch-no'), nameEl = prevHead.querySelector('.ch-name');
+        if (noEl) noEl.textContent = ch.no + '장';
+        if (nameEl) nameEl.textContent = ch.title;
+        return;
+      }
       var head = document.createElement('div');
       head.className = 'ch-head';
       head.setAttribute('data-chapter', String(ch.no));
@@ -1939,7 +1953,11 @@
       if (currentPanel === 'roast' && lastInterp.roast) {
         line = lastInterp.briefing.core + ({ 0: '. 차분히 짚어 보겠습니다.', 3: '. 장점과 같은 뿌리입니다.', 5: '. 그래서 반복됩니다.', 8: '. 변명할 수 없는 구조입니다.', 10: '. 포장하지 않겠습니다.' }[lastInterp.roast.level] || '.');
       }
-      if ($('#briefLine')) $('#briefLine').textContent = line;
+      if ($('#briefLine')) {
+        $('#briefLine').textContent = line;
+        /* v1.8: 말투가 바뀌어도 「굵은 결론 한 줄 + 문단」 모양을 유지한다. */
+        if (V18) V18.briefLine($('#briefLine'), line);
+      }
     }
     var rp = $('#roastPortrait');
     if (rp) {
@@ -2128,6 +2146,8 @@
     }
     if (V15) bindV15Buttons();
     renderTocAndHeads(interp);
+    /* v1.8: 결론 한 줄·문단·태그·색선 + 「핵심만 보기 / 14장 전체」 (목차를 만든 뒤) */
+    if (V18) V18.enhance(view, interp);
     bindToneToggle();
     updateToneUI();
     if (V12) bindQuestion(r, a, interp);
@@ -3514,7 +3534,7 @@
         if (dl) dl.hidden = false;
         if (note) {
           note.textContent = 'PNG ' + res.width + '×' + res.height + ' · 두 사람 이름 · 일간/오행 요약 · 100점 배지 · 항목 막대 ' +
-            res.data.scoredCount + '개 · 핵심 조언 · NOAH SAJU v1.7';
+            res.data.scoredCount + '개 · 핵심 조언 · NOAH SAJU v1.8';
         }
         toast('궁합 카드를 만들었습니다. PNG로 저장할 수 있습니다.');
       }).catch(function (e) {
@@ -5040,6 +5060,9 @@
     getSettings: function () { return settings; },
     setRoast: function (v) { paintRoast(v); return currentRoast; },
     activatePanel: activatePanel,
-    activateCategory: activateCategory
+    activateCategory: activateCategory,
+    getChapters: function () { return buildChapters(lastInterp); },
+    getAllChapters: function () { return buildChapters(lastInterp, { includeHidden: true }); },
+    renderToc: function () { renderTocAndHeads(lastInterp); }
   };
 })(typeof window !== 'undefined' ? window : globalThis);
