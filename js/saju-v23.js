@@ -56,12 +56,6 @@
       .sort(function (x, y) { return y[1] - x[1]; });
     return { key: arr[1][0], ratio: arr[1][1] };
   }
-  function weakestGod(f) {
-    var arr = [['비겁', f.g.bi], ['인성', f.g.in], ['식상', f.g.sik], ['재성', f.g.jae], ['관성', f.g.gwan]]
-      .sort(function (x, y) { return y[1] - x[1]; });
-    return arr[4][0];
-  }
-
   /* ---------- 어구 은행 (계산값 → 말) ---------- */
   var STEM_MOVE = {
     갑: '방향을 먼저 세우고 그 방향으로만 움직이세요',
@@ -266,7 +260,7 @@
     'strengths/핵심 약점': function (f) {
       var tool = (LOW_SUB[f.lowGroup] || '').trim();
       var label = { 비겁: '내 주장', 인성: '정리', 식상: '표현', 재성: '관리', 관성: '규율' }[f.lowGroup] || f.lowGroup;
-      return '약한 ' + label + '은 의지로 고치지 말고 ' + tool + ' 같은 걸로 대신하세요. ' +
+      return label + jI(label) + ' 약한 건 의지로 고치지 말고 ' + tool + ' 같은 걸로 대신하세요. ' +
         (f.breaks && f.breaks.length ? '삐끗하는 자리는 미리 체크리스트로 막으세요.' : '지금은 큰 약점이 없으니 습관만 점검하세요.');
     },
     'strengths/자기모순 가능성': function (f) {
@@ -868,20 +862,16 @@
     return uniq;
   }
 
-  var FINAL_TAIL = {
-    태왕: '힘은 넘치니 남는 힘을 어디에 쓸지 정하는 것이 마지막 숙제예요.',
-    신강: '버티는 힘은 충분하니, 도움을 청하는 연습 하나만 더하면 됩니다.',
-    중화: '균형은 이미 잡혀 있으니, 결정을 미루지 않는 것만 남았어요.',
-    신약: '혼자 다 짊어지지 말고 빌릴 손을 정해 두면 오래 갈 수 있어요.',
-    태약: '기운이 얇은 만큼 고르는 일이 곧 실력이에요. 하나만 남기세요.'
+  var GROUP_LABEL = {
+    비겁: '밀고 나가는 힘', 인성: '배우고 정리하는 힘', 식상: '만들고 알리는 힘',
+    재성: '숫자로 따지는 힘', 관성: '맡은 일을 지키는 힘'
   };
-  var GROUP_CLOSE = {
-    비겁: '내 기준을 어디까지 밀지가 관건이에요.',
-    인성: '정리한 것을 언제 내놓을지가 관건이에요.',
-    식상: '만든 것을 언제 멈추고 마무리할지가 관건이에요.',
-    재성: '계산한 것을 사람에게 어떻게 말할지가 관건이에요.',
-    관성: '규칙을 어디서 풀어 줄지가 관건이에요.'
-  };
+  /* 마무리 문장: 제일 센 성질과 가장 약한 성질을 함께 짚어 사람마다 달라진다. */
+  function finalClose(f) {
+    var top = GROUP_LABEL[f.topGroup] || f.topGroup;
+    var low = GROUP_LABEL[f.lowGroup] || f.lowGroup;
+    return '제일 센 ' + top + ' ' + pct(f.topGroupRatio) + jEul(top) + ' 살리되, 약한 ' + low + ' ' + pct(f.lowGroupRatio) + jEun(low) + ' 사람에게 맡기는 것이 이 사주의 마무리예요.';
+  }
   function finalLineFor(f, level) {
     var base = {
       0: '구조를 알았으니, 서두르지 말고 하나씩 고쳐 가면 돼요.',
@@ -890,7 +880,7 @@
       8: '이 구조를 알고도 그대로 산다면, 그건 사주 탓이 아니라 선택이에요.',
       10: '사주는 변명이 아니에요. 같은 패턴을 또 반복한다면, 이제 핑계는 없어요.'
     }[level] || '';
-    return base + ' ' + (GROUP_CLOSE[f.topGroup] || FINAL_TAIL[f.strengthKey] || '');
+    return base + ' ' + finalClose(f);
   }
 
   /* ================================================================
