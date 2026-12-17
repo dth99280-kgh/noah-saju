@@ -1,0 +1,182 @@
+/* NOAH SAJU — v2.2 (내 사주 한눈에 공유 카드 · 상단 프로필 빠른 전환 칩)
+ * ------------------------------------------------------------------
+ *  1. 홈 · 사주 입력 · 사주 결과 위의 최근 프로필 빠른 전환 칩 (가로 스크롤, 터치 44px)
+ *  2. 결과 상단의 「내 사주 한눈에」 카드 만들기 패널과 미리보기
+ */
+
+/* ============================================================
+   1. 프로필 빠른 전환 칩
+   ============================================================ */
+.v22-quickbar {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0 0 14px;
+  padding: 9px 10px 10px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: linear-gradient(170deg, var(--surface-2), var(--surface));
+}
+.v22-quick-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin: 0 2px 8px;
+}
+.v22-quick-label {
+  flex: 0 0 auto;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+  letter-spacing: 0.02em;
+}
+.v22-quick-count {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v22-quick-all {
+  flex: 0 0 auto;
+  min-height: 44px;
+  margin: -12px -6px -12px 0;
+  padding: 0 8px;
+  border: 0;
+  background: transparent;
+  color: var(--gold);
+  font: inherit;
+  font-size: 0.74rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v22-quick-all:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: -2px; border-radius: 8px; }
+
+.v22-quick-list {
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 2px 4px;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.v22-quick-list::-webkit-scrollbar { display: none; }
+
+.v22-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  max-width: 200px;
+  padding: 5px 12px 5px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+.v22-chip:hover { border-color: var(--gold); }
+.v22-chip:focus-visible { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+.v22-chip.is-active {
+  border-color: var(--gold);
+  background: linear-gradient(170deg, rgba(217, 182, 101, 0.18), rgba(217, 182, 101, 0.06));
+}
+.v22-chip-avatar {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line-strong);
+  background: rgba(217, 182, 101, 0.12);
+  color: var(--gold-soft);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+.v22-chip.is-active .v22-chip-avatar { background: rgba(217, 182, 101, 0.28); }
+.v22-chip-body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 1px;
+}
+.v22-chip-body b {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 132px;
+}
+.v22-chip-body small {
+  font-size: 0.68rem;
+  line-height: 1.25;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 132px;
+}
+
+/* ============================================================
+   2. 「내 사주 한눈에」 카드 패널
+   ============================================================ */
+.v22-onelook { scroll-margin-top: 120px; }
+.v22-one-desc {
+  margin: 0 0 12px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+.v22-one-desc b { color: var(--gold-soft); }
+.v22-one-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.v22-one-actions .btn { min-height: 44px; }
+.v22-one-preview {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v22-one-preview img {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow);
+}
+.v22-one-preview .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.v22-one-preview .btn { min-height: 44px; }
+.v22-one-preview .note {
+  margin: 0;
+  font-size: 0.76rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+[data-theme="light"] .v22-chip.is-active {
+  background: linear-gradient(170deg, rgba(141, 106, 23, 0.14), rgba(141, 106, 23, 0.04));
+}
+
+@media print {
+  .v22-quickbar, .v22-onelook { display: none !important; }
+}

@@ -26,6 +26,7 @@
   var V19 = global.NOAH.SajuV19;
   var V20 = global.NOAH.SajuV20;
   var V21 = global.NOAH.SajuV21;
+  var V22 = global.NOAH.SajuV22;
   var CC = global.NOAH.SajuCompatCard;
 
   var STORE_KEY = 'noah.saju.settings.v2';
@@ -2158,6 +2159,8 @@
     if (V20) V20.enhance(view);
     /* v2.1: 원국 구조 세부 카드 아코디언 (v2.0 뒤) */
     if (V21) V21.enhance(view);
+    /* v2.2: 내 사주 한눈에 공유 카드 패널 · 프로필 빠른 전환 칩 (v2.1 뒤) */
+    if (V22) V22.enhance(view);
     bindToneToggle();
     updateToneUI();
     if (V12) bindQuestion(r, a, interp);
