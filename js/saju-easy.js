@@ -444,16 +444,32 @@
         return {
           label: out.label || label,
           line: out.line || it.modern,
-          tip: out.tip || it.action
+          tip: tipOf(cat, label, f, out.tip || it.action)
         };
       } catch (e) { /* 아래 폴백 */ }
     }
-    return { label: label, line: it && it.modern ? it.modern : '', tip: it && it.action ? it.action : '' };
+    return { label: label, line: it && it.modern ? it.modern : '', tip: tipOf(cat, label, f, it && it.action ? it.action : '') };
+  }
+
+  /* v2.3 — 「오늘 해볼 것」을 사람마다 다르게. 개인화 문장이 없으면 기존 문장을 쓴다. */
+  function tipOf(cat, label, f, base) {
+    var V = global.NOAH && global.NOAH.SajuV23;
+    if (V && V.tipFor) {
+      try { return V.tipFor(cat, label, f, base) || base; } catch (e) { return base; }
+    }
+    return base;
   }
 
   function categoryIntroFor(cat, f) {
     var stem = STEM[f.dayKo] || STEM['신'];
     var top = GROUP[f.topGroup] || GROUP['인성'];
+    var V = global.NOAH && global.NOAH.SajuV23;
+    if (V && V.categoryIntro) {
+      try {
+        var v = V.categoryIntro(cat, f);
+        if (v) return v;
+      } catch (e) { /* 기본 문구로 */ }
+    }
     return {
       personality: '태어난 날의 기운(' + stem.name + ')과 제일 센 성질(' + top.tag + ')부터 볼게요. 성격은 바꾸기 어렵지만, 어디서 힘이 새는지는 알 수 있어요.',
       strengths: '잘하는 것과 약한 것은 같은 뿌리에서 나와요. 뭘 살리고 뭘 막을지가 이 장의 목적이에요.',
@@ -614,7 +630,7 @@
       },
       '이상형': function (f) {
         var spEl = f.spouseGroup === '재성' ? f.gEl.jae : f.gEl.gwan;
-        var line = '말이 통하고 ' + (EL_PERSON_EASY[spEl] || '자기 기준이 있는 사람') + '에게 끌려요. ' +
+        var line = '끌리는 사람은 ' + (EL_PERSON_EASY[spEl] || '자기 기준이 있는 사람') + ' 쪽이에요. ' +
           (EL_VALUE_EASY[spEl] || '서로의 기준을 존중하는 태도') + '을 관계의 기준으로 봐요.';
         return { label: '어떤 사람에게 끌리는가', line: line, tip: '내가 사람을 고르는 기준 세 가지를 적어 보면 반복되는 패턴이 보여요.' };
       },
@@ -753,7 +769,7 @@
         return {
           label: '돈이 되는 일',
           line: '잘 맞는 방식은 ' + (EL_MONEY_EASY[f.eokbuEl] || '내가 만든 것으로 값을 받는 방식') +
-            '이에요. ' + (EL_MONEY_EASY[f.dominant] || '') + ' 쪽도 잘 통해요.',
+            '이에요. ' + (EL_MONEY_EASY[f.dominant] || '') + '도 잘 통해요.',
           tip: '한 가지 방식을 정해 6개월만 반복해 보세요. 바꾸는 것보다 쌓는 게 남아요.'
         };
       },
@@ -1048,7 +1064,11 @@
     return {
       lead: lead + ' ' + stemLine,
       branch: branchLine,
-      tip: '중요한 이야기는 (1) 사실 (2) 내 기분 (3) 부탁할 것 순서로 나눠서 말해 보세요.'
+      tip: (function () {
+        var V = global.NOAH && global.NOAH.SajuV23;
+        if (V && V.compatTip) { try { var t = V.compatTip(res); if (t) return t; } catch (e) { /* 기본 */ } }
+        return '중요한 이야기는 (1) 사실 (2) 내 기분 (3) 부탁할 것 순서로 나눠서 말해 보세요.';
+      })()
     };
   }
 

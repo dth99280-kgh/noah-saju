@@ -383,6 +383,16 @@
         c.items.forEach(function (it) { it.easy = Easy.itemText(key, it, f); });
       } catch (e) { /* 쉬운 설명을 못 만들면 전문 해석만 표시한다 */ }
     }
+    /* v2.3 — 고정 「반대 가능성」·「현실적인 대응」을 이 사주의 값에 맞춰 바꾼다. */
+    var V23 = global.NOAH && global.NOAH.SajuV23;
+    if (V23 && f) {
+      c.items.forEach(function (it) {
+        try {
+          it.counter = V23.counterFor(key, it.label, f, it.counter);
+          it.action = V23.actionFor(key, it.label, f, it.action);
+        } catch (e) { /* 기존 문장 유지 */ }
+      });
+    }
     return c;
   }
 
@@ -667,7 +677,16 @@
     pool.push('가장 미룬 일 하나를 15분만 시작하기');
     pool.push('이번 달 지출을 세 줄로 요약하기');
 
-    var checklist = uniq(pool).slice(0, 6).map(function (t) { return { text: t }; });
+    var checklist = (function () {
+      var V23 = global.NOAH && global.NOAH.SajuV23;
+      if (V23 && V23.checklistFor) {
+        try {
+          var own = V23.checklistFor(f);
+          if (own && own.length >= 5) return own;
+        } catch (e) { /* 아래 기본 목록 */ }
+      }
+      return uniq(pool).slice(0, 6).map(function (t) { return { text: t }; });
+    })();
 
     return category('strengths', '장점과 약점', '優', 'analyze', items, {
       lists: { strengths: uniq(strengths).slice(0, 4), weaknesses: uniq(weaknesses).slice(0, 4) },
@@ -1202,16 +1221,28 @@
     stubborn.easy = sec('stubborn', stubborn.core);
     rel.easy = sec('relations', rel.core);
 
-    var strategy = {
-      title: '현실적인 개선 전략',
-      items: [
-        top[0].action,
-        '가장 약한 영역(' + GROUP_TEXT[f.lowGroup].keyword + ' ' + p1(f.lowGroupRatio) + ')을 사람이나 절차로 대신할 방법을 하나 정하기',
-        '월 1회, 같은 실수가 반복됐는지 세 줄로 점검하기',
-        (f.g.in >= 25 ? '준비를 멈추는 마감 규칙 만들기' : '시작 전 10분 계획 규칙 만들기'),
-        '결정 후 24시간 안에 뒤집지 않는다는 원칙 지키기'
-      ]
-    };
+    var strategy = (function () {
+      var V23 = global.NOAH && global.NOAH.SajuV23;
+      var fallback = {
+        title: '현실적인 개선 전략',
+        items: [
+          '가장 약한 영역(' + GROUP_TEXT[f.lowGroup].keyword + ' ' + p1(f.lowGroupRatio) + ')을 사람이나 절차로 대신할 방법을 하나 정하기',
+          '월 1회, 같은 실수가 반복됐는지 세 줄로 점검하기',
+          (f.g.in >= 25 ? '준비를 멈추는 마감 규칙 만들기' : '시작 전 10분 계획 규칙 만들기'),
+          '결정 후 24시간 안에 뒤집지 않는다는 원칙 지키기'
+        ]
+      };
+      if (!V23 || !V23.strategyFor) return fallback;
+      try {
+        var list = V23.strategyFor(f) || [];
+        if (!list.length) return fallback;
+        var seen = {}, out = [];
+        (top[0] ? [top[0].action] : []).concat(list).forEach(function (t) {
+          if (t && !seen[t]) { seen[t] = 1; out.push(t); }
+        });
+        return { title: '현실적인 개선 전략', items: out };
+      } catch (e) { return fallback; }
+    })();
 
     var finalBase = f.dayHanja + ' ' + f.dayKo + ' 일간 · ' + f.monthKo + '월(' + f.monthHanja + '월) ' + f.gyeok + ' — ' +
       (f.strengthKey === '태왕' || f.strengthKey === '신강' ? '힘은 충분하고 브레이크가 부족한 구조' :
@@ -1240,6 +1271,11 @@
 
   function roastOf(f, tone) {
     var core = roastCore(f);
+    var V23 = global.NOAH && global.NOAH.SajuV23;
+    var finalLine = FINAL_LINES[tone.level] || FINAL_LINES[5];
+    if (V23 && V23.finalLineFor) {
+      try { finalLine = V23.finalLineFor(f, tone.level) || finalLine; } catch (e) { /* 기본 문장 */ }
+    }
     return {
       level: tone.level,
       key: tone.key,
@@ -1248,7 +1284,7 @@
       accent: tone.accent,
       voice: { open: tone.open, lead: tone.lead, tail: tone.tail, tails: tone.tails || [tone.tail], close: tone.close },
       core: core,
-      finalLine: FINAL_LINES[tone.level] || FINAL_LINES[5],
+      finalLine: finalLine,
       finalBase: core.finalBase,
       disclaimer: 'HARD ROAST의 강도는 표현 방식에만 적용됩니다. 강도를 올려도 새로운 단점을 만들지 않으며, 사람을 공격하지 않습니다.'
     };
