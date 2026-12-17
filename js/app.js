@@ -22,6 +22,7 @@
   var V13 = global.NOAH.SajuV13;
   var V14 = global.NOAH.SajuV14;
   var V15 = global.NOAH.SajuV15;
+  var CC = global.NOAH.SajuCompatCard;
 
   var STORE_KEY = 'noah.saju.settings.v2';
   var LEGACY_KEY = 'noah.saju.settings.v1';
@@ -38,6 +39,9 @@
   var blindActual = null;
   var blindComparison = null;
   var compatReady = false;
+  var lastCompat = null;
+  var compatShare = null;
+  var compatBusy = false;
   var blindQuestionsReady = false;
   var nyResult = null;
   var nyAnalysis = null;
@@ -3463,9 +3467,78 @@
     return html;
   }
 
+  /* v1.7 — 궁합 100점 공유 카드(1080×1440 PNG) */
+  function compatCardPanelHTML() {
+    return '<div class="card cm-card-panel" id="compatCardPanel">' +
+      '<div class="card-title"><h2>궁합 카드 저장</h2><span class="hint">1080×1440 PNG</span></div>' +
+      '<p class="notice" style="margin-top:0">두 사람의 이름과 100점 환산, 항목별 점수, 핵심 조언 한 줄을 한 장으로 담습니다. 카드는 이 브라우저 안에서만 그려지고, 생년월일은 서버로 가지 않습니다.</p>' +
+      '<div class="export-actions">' +
+      '<button class="btn primary small" id="compatCardBtn" type="button">궁합 카드 저장</button>' +
+      '<button class="btn ghost small" id="compatCardDownloadBtn" type="button" hidden>PNG 다운로드</button>' +
+      '</div>' +
+      '<div class="inline-error" id="compatCardError" role="alert"></div>' +
+      '<div class="share-preview" id="compatCardPreview" hidden>' +
+      '<img id="compatCardImg" alt="궁합 공유 카드 미리보기" width="1080" height="1440">' +
+      '<p class="note" id="compatCardNote"></p>' +
+      '</div></div>';
+  }
+
+  function bindCompatCard() {
+    var btn = $('#compatCardBtn');
+    if (!btn || !CC) return;
+    var err = $('#compatCardError');
+    function showErr(msg) {
+      if (!err) { toast(msg); return; }
+      err.innerHTML = '<ul><li>' + esc(msg) + '</li></ul>';
+      err.classList.add('show');
+    }
+    function clearErr() { if (err) { err.innerHTML = ''; err.classList.remove('show'); } }
+
+    btn.addEventListener('click', function () {
+      if (!lastCompat || compatBusy) return;
+      clearErr();
+      compatBusy = true;
+      var oldLabel = btn.textContent;
+      btn.disabled = true;
+      btn.innerHTML = '<span class="canvas-busy"></span>카드 그리는 중…';
+      CC.render(lastCompat).then(function (res) {
+        compatBusy = false;
+        btn.disabled = false;
+        btn.textContent = '궁합 카드 다시 만들기';
+        if (!res || !res.dataUrl) throw new Error('카드를 만들지 못했습니다.');
+        compatShare = { dataUrl: res.dataUrl, filename: CC.filename(lastCompat) };
+        var wrap = $('#compatCardPreview'), img = $('#compatCardImg'), note = $('#compatCardNote');
+        var dl = $('#compatCardDownloadBtn');
+        if (img) img.src = res.dataUrl;
+        if (wrap) wrap.hidden = false;
+        if (dl) dl.hidden = false;
+        if (note) {
+          note.textContent = 'PNG ' + res.width + '×' + res.height + ' · 두 사람 이름 · 일간/오행 요약 · 100점 배지 · 항목 막대 ' +
+            res.data.scoredCount + '개 · 핵심 조언 · NOAH SAJU v1.7';
+        }
+        toast('궁합 카드를 만들었습니다. PNG로 저장할 수 있습니다.');
+      }).catch(function (e) {
+        compatBusy = false;
+        btn.disabled = false;
+        btn.textContent = oldLabel || '궁합 카드 저장';
+        showErr('궁합 카드를 만들지 못했습니다: ' + (e && e.message ? e.message : e));
+      });
+    });
+
+    var dl = $('#compatCardDownloadBtn');
+    if (dl) {
+      dl.addEventListener('click', function () {
+        if (!compatShare) return;
+        EX.downloadDataUrl(compatShare.dataUrl, compatShare.filename);
+        toast('궁합 카드 PNG를 내려받았습니다.');
+      });
+    }
+  }
+
   function renderCompat(res) {
     var body = $('#compatBody');
     if (!body) return;
+    lastCompat = res; compatShare = null;
     var ez = (EZ() && EZ().compatEasy) ? EZ().compatEasy(res) : null;
     var html = '';
     html += '<div class="card"><div class="card-title"><h2>두 사람의 원국</h2><span class="hint">각각 만세력·구조 분석으로 계산</span></div>' +
@@ -3473,6 +3546,7 @@
       (res.samePerson ? '<p class="notice">같은 사람의 출생 정보를 양쪽에 입력했습니다. 자기 자신과의 비교는 원래 용도가 아니므로 참고용으로만 보세요.</p>' : '') +
       '</div>';
     html += compatScoreHTML(res.score);
+    html += compatCardPanelHTML();
     html += '<div class="card"><div class="card-title"><h2>관계 비교</h2><span class="hint">쉬운 말 우선</span></div>';
     if (ez) {
       html += '<div class="compat-easy"><h3>' + esc(res.a.label + ' · ' + res.b.label) + ' 궁합 한눈에</h3>' +
@@ -3496,6 +3570,7 @@
       });
     }
     body.innerHTML = html;
+    bindCompatCard();
     if (V12) bindCompatInvite();
   }
 
@@ -4960,6 +5035,7 @@
     getLastResult: function () { return lastResult; },
     getAnalysis: function () { return lastAnalysis; },
     getInterpretation: function () { return lastInterp; },
+    getCompat: function () { return lastCompat; },
     getPersona: function () { return lastPersona; },
     getSettings: function () { return settings; },
     setRoast: function (v) { paintRoast(v); return currentRoast; },
