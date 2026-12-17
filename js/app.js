@@ -23,6 +23,7 @@
   var V14 = global.NOAH.SajuV14;
   var V15 = global.NOAH.SajuV15;
   var V18 = global.NOAH.SajuV18;
+  var V19 = global.NOAH.SajuV19;
   var CC = global.NOAH.SajuCompatCard;
 
   var STORE_KEY = 'noah.saju.settings.v2';
@@ -2019,7 +2020,8 @@
     updatePoseImages();
   }
 
-  function renderResult(r) {
+  /* opts.keepView — 같은 사주를 다시 그릴 때(캐릭터·설정 변경) v1.9 보던 장·보기 모드를 유지 */
+  function renderResult(r, opts) {
     var view = $('#view-result');
     var a = lastAnalysis;
     if (!a && SA) {
@@ -2148,6 +2150,8 @@
     renderTocAndHeads(interp);
     /* v1.8: 결론 한 줄·문단·태그·색선 + 「핵심만 보기 / 14장 전체」 (목차를 만든 뒤) */
     if (V18) V18.enhance(view, interp);
+    /* v1.9: 「한 장씩 넘겨 보기」 기본 보기 + 목차 시트 + 한 장씩/전체 펼치기 (v1.8 뒤) */
+    if (V19) V19.enhance(view, opts && opts.keepView ? { keep: true } : null);
     bindToneToggle();
     updateToneUI();
     if (V12) bindQuestion(r, a, interp);
@@ -2665,6 +2669,11 @@
       renderResult(result);
       setView('result');
       activatePanel('fortune');
+      /* v1.9: 「인생 흐름」을 보러 왔으니 그 장으로 바로 넘긴다 */
+      if (V19) {
+        var chs = V19.chapters();
+        for (var ci = 0; ci < chs.length; ci++) { if (chs[ci].target === 'tlDaeunCard') { V19.goTo(ci); break; } }
+      }
     });
     var dateBtn = $('#todayDateBtn');
     if (dateBtn) dateBtn.addEventListener('click', function () {
@@ -4845,7 +4854,7 @@
         renderSpeakers();
         if (lastResult) {
           var p = currentPanel, c = currentCat;
-          renderResult(lastResult);
+          renderResult(lastResult, { keepView: true });
           if (p === 'detail') { activatePanel('detail'); activateCategory(c); } else { activatePanel(p); }
         }
         toast(settings.persona === 'auto'
@@ -4894,7 +4903,7 @@
       if (AIBridge) AIBridge.clearConfig();
       settings = { theme: 'dark', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
       applyTheme(); syncSettingsUI(); applyDefaultsToForm(); renderHomeCharacter();
-      if (lastResult) renderResult(lastResult);
+      if (lastResult) renderResult(lastResult, { keepView: true });
       if ($('#view-records')) renderRecords();
       toast('저장된 설정과 AI 키를 초기화했습니다. 분석 기록은 그대로 남아 있습니다.');
     });
@@ -5059,6 +5068,7 @@
     getPersona: function () { return lastPersona; },
     getSettings: function () { return settings; },
     setRoast: function (v) { paintRoast(v); return currentRoast; },
+    setTone: function (v) { applyTone(v); return currentTone; },
     activatePanel: activatePanel,
     activateCategory: activateCategory,
     getChapters: function () { return buildChapters(lastInterp); },
