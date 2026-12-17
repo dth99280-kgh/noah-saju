@@ -180,16 +180,17 @@
 #view-result .pg-foot { display: none; }
 #view-result.pg-on .pg-foot {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
   margin: 14px 0 6px;
 }
-#view-result.pg-on .pg-foot[data-single="1"] { grid-template-columns: 1fr; }
+#view-result.pg-on .pg-foot[data-single="1"] { grid-template-columns: minmax(0, 1fr); }
 .pg-foot-btn {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 3px;
+  min-width: 0;
   min-height: 58px;
   max-width: 100%;
   padding: 9px 13px;
