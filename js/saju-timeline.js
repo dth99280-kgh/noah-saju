@@ -29,6 +29,8 @@
   if (!MR || !SA) throw new Error('SajuTimeline: Manseryeok·SajuAnalysis 모듈이 먼저 로드되어야 합니다.');
 
   var VERSION = '1.0.0';
+  /* v2.5 — 부합도 고지문은 카드마다 반복하지 않고 화면에 한 번만 보여 준다(fit.note 제거). */
+  var FIT_NOTE = '용신·기신은 학파와 관점(억부·조후·통관)에 따라 달라질 수 있습니다. 이 판정은 후보 비교이며 사건의 발생 여부를 뜻하지 않습니다.';
   var ELS = ['목', '화', '토', '금', '수'];
   var HANJA = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
   var GOD_GROUP = {
@@ -183,19 +185,18 @@
       '견제': '힘이 새는 지점이 있는 때예요. 먼저 새는 곳을 막으세요.',
       '중립': '특별히 밀거나 당기는 기운이 없는 때예요. 평소 방식이 그대로 나와요.'
     }[verdict];
-    /* v2.4 — 같은 판정이라도 시기·사람에 따라 문장을 갈라 쓴다(판정 자체는 그대로). */
-    var V24 = global.NOAH && global.NOAH.SajuV24;
+    /* v2.5(있으면 V25, 없으면 v2.4) — 같은 판정이라도 시기·사람에 따라 문장을 갈라 쓴다(판정 자체는 그대로). */
+    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.fitLine) {
       try {
         var by24 = V24.fitLine(analysis, { verdict: verdict }, ctx || {});
         if (by24 && by24.line) line = by24.line;
         if (by24 && by24.easyLine) easyLine = by24.easyLine;
-      } catch (e) { /* v2.4 문장을 못 만들면 기존 문장 유지 */ }
+      } catch (e) { /* 문장을 못 만들면 기존 문장 유지 */ }
     }
     return {
       verdict: verdict, line: line, easyLine: easyLine, parts: parts,
-      favor: favor, sub: sub, against: against, guard: guard, conflict: conflict,
-      note: '용신·기신은 학파와 관점(억부·조후·통관)에 따라 달라질 수 있습니다. 이 판정은 후보 비교이며 사건의 발생 여부를 뜻하지 않습니다.'
+      favor: favor, sub: sub, against: against, guard: guard, conflict: conflict
     };
   }
 
@@ -213,7 +214,7 @@
     정인: { title: '학습과 보호', text: '기반을 채우고 정리하는 시기로 봅니다. 안정은 좋지만 익숙한 것에 머물면 변화의 때를 놓칠 수 있습니다.' }
   };
 
-  function themeOf(stemGod, branchGod) {
+  function themeOf(stemGod, branchGod, analysis, ctx) {
     var a = THEME[stemGod] || THEME[branchGod] || { title: '기본 흐름', text: '운의 간지가 원국의 성향을 그대로 드러내는 시기로 봅니다.' };
     var g1 = groupOf(stemGod), g2 = groupOf(branchGod);
     var extra = '';
@@ -222,16 +223,40 @@
     } else if (g1 && g2) {
       extra = ' 천간과 지지가 모두 ' + g1 + '이라 그 성향이 진하게 드러납니다.';
     }
-    return { title: a.title, text: a.text + extra, stemGod: stemGod, branchGod: branchGod };
+    /* v2.5 — 시기 분위기에 원국 값(강점·약점·힘·필요 오행) 한 줄을 붙이고, 문장 앞에도 원국 기준 어구를 둔다. */
+    var V25 = global.NOAH && global.NOAH.SajuV25;
+    var tie = '', pfx = '';
+    if (analysis && V25) {
+      try {
+        if (V25.themeExtra) tie = V25.themeExtra(analysis, { title: a.title }, ctx || {});
+        if (V25.themePrefix) pfx = V25.themePrefix(analysis, ctx || {});
+      } catch (e) { tie = ''; pfx = ''; }
+    }
+    return { title: a.title, text: (pfx ? pfx + a.text : a.text) + extra + (tie ? ' ' + tie : ''), stemGod: stemGod, branchGod: branchGod };
+  }
+
+  /* v2.5 — 카드 맨 앞의 한 줄 결론과 눈에 보이는 근거 한 줄(유료 샘플의 「결론 먼저 + 근거 병기」 구조). */
+  function headlineOf(analysis, theme, fit, ctx) {
+    var V25 = global.NOAH && global.NOAH.SajuV25;
+    if (V25 && V25.headline) { try { return V25.headline(analysis, theme, fit, ctx) || ''; } catch (e) { return ''; } }
+    return '';
+  }
+  function evidenceOf(analysis, info) {
+    var V25 = global.NOAH && global.NOAH.SajuV25;
+    if (V25 && V25.evidence) { try { return V25.evidence(analysis, info) || ''; } catch (e) { return ''; } }
+    return '';
   }
 
   function pairFlowOf(g1, g2) {
     if (!g1 || !g2) return '';
     if (g1 === g2) return '같은 기운이 겹쳐 ' + GROUP_TEXT[g1] + ' 쪽이 진하게 드러나는 흐름';
+    function jI(w) { var c = String(w).charCodeAt(String(w).length - 1); var j = (c >= 0xac00 && c <= 0xd7a3) ? ((c - 0xac00) % 28) : 0; return j ? '이' : '가'; }
+    function jGwa(w) { var c = String(w).charCodeAt(String(w).length - 1); var j = (c >= 0xac00 && c <= 0xd7a3) ? ((c - 0xac00) % 28) : 0; return j ? '과' : '와'; }
+    function jRo(w) { var c = String(w).charCodeAt(String(w).length - 1); var j = (c >= 0xac00 && c <= 0xd7a3) ? ((c - 0xac00) % 28) : 0; return (j === 0 || j === 8) ? '로' : '으로'; }
     var i1 = GROUP_ORDER.indexOf(g1), i2 = GROUP_ORDER.indexOf(g2);
-    if ((i1 + 1) % 5 === i2) return GROUP_TEXT[g1] + '이 ' + GROUP_TEXT[g2] + '으로 이어지는 순한 흐름';
-    if ((i2 + 1) % 5 === i1) return GROUP_TEXT[g2] + '에서 ' + GROUP_TEXT[g1] + '로 거슬러 오르는 흐름 — 에너지가 분산되기 쉬움';
-    return GROUP_TEXT[g1] + '과 ' + GROUP_TEXT[g2] + '이 맞서는 흐름 — 우선순위를 정해야 함';
+    if ((i1 + 1) % 5 === i2) return GROUP_TEXT[g1] + jI(GROUP_TEXT[g1]) + ' ' + GROUP_TEXT[g2] + jRo(GROUP_TEXT[g2]) + ' 이어지는 순한 흐름';
+    if ((i2 + 1) % 5 === i1) return GROUP_TEXT[g2] + '에서 ' + GROUP_TEXT[g1] + jRo(GROUP_TEXT[g1]) + ' 거슬러 오르는 흐름 — 에너지가 분산되기 쉬움';
+    return GROUP_TEXT[g1] + jGwa(GROUP_TEXT[g1]) + ' ' + GROUP_TEXT[g2] + jI(GROUP_TEXT[g2]) + ' 맞서는 흐름 — 우선순위를 정해야 함';
   }
 
   function flowText(stemGod, branchGod) {
@@ -251,7 +276,7 @@
   }
 
   function relationChecks(analysis, rel, fit, theme, span, ctx) {
-    var V24 = global.NOAH && global.NOAH.SajuV24;
+    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.relationChecks) {
       try {
         var by24 = V24.relationChecks(analysis, rel, fit, theme, span, ctx || {});
@@ -303,7 +328,7 @@
   }
 
   function guideOf(rel, stemGod, branchGod, span, analysis, ctx) {
-    var V24 = global.NOAH && global.NOAH.SajuV24;
+    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.guide) {
       try {
         var by24 = V24.guide(analysis, rel, stemGod, branchGod, span, ctx || {});
@@ -375,9 +400,9 @@
       var startYear = birthYear + result.daeun.years + i * 10;
       var endYear = startYear + 10;
       var rel = SA.relateExternal(result, { stem: d.stem, branch: d.branch });
-      var ctx = { order: i, key: 'daeun:' + d.ko };
+      var ctx = { order: i, key: 'daeun:' + d.ko, span: 'daeun' };
       var fit = fitOf(analysis, MR.STEMS[d.stem].el, MR.BRANCHES[d.branch].el, ctx);
-      var theme = themeOf(d.stemGod, d.branchGod);
+      var theme = themeOf(d.stemGod, d.branchGod, analysis, ctx);
       var checks = relationChecks(analysis, rel, fit, theme, 'daeun', ctx);
       var years = [];
       for (var y = startYear; y < endYear; y++) {
@@ -397,6 +422,8 @@
         stemGod: d.stemGod, branchGod: d.branchGod,
         stemElement: MR.STEMS[d.stem].el, branchElement: MR.BRANCHES[d.branch].el,
         relations: rel, fit: fit, theme: theme,
+        headline: headlineOf(analysis, theme, fit, ctx),
+        evidence: evidenceOf(analysis, { label: d.ko + ' 대운 ' + d.age + '~' + (d.age + 9) + '세', stemGod: d.stemGod, branchGod: d.branchGod, verdict: fit.verdict }),
         checks: checks, years: years,
         current: refYear >= startYear && refYear < endYear
       };
@@ -439,10 +466,10 @@
       var stem = ((y - 4) % 10 + 10) % 10;
       var branch = ((y - 4) % 12 + 12) % 12;
       var rel = SA.relateExternal(result, { stem: stem, branch: branch });
-      var sctx = { order: y - refYear, key: 'seun:' + y };
+      var sctx = { order: y - refYear, key: 'seun:' + y, span: 'year' };
       var fit = fitOf(analysis, MR.STEMS[stem].el, MR.BRANCHES[branch].el, sctx);
       var flow = flowText(MR.tenGod(result.pillars.day.stem, stem), MR.tenGod(result.pillars.day.stem, MR.BRANCHES[branch].hidden[0][0]));
-      var theme = themeOf(flow.stem, flow.branch);
+      var theme = themeOf(flow.stem, flow.branch, analysis, sctx);
       var daeun = null;
       var daeunHit = null;
       daeunItems.forEach(function (d) { if (y >= d.startYear && y < d.endYear) daeunHit = d; });
@@ -461,6 +488,8 @@
         stemGod: flow.stem, branchGod: flow.branch,
         stemElement: MR.STEMS[stem].el, branchElement: MR.BRANCHES[branch].el,
         relations: rel, fit: fit, flow: flow, theme: theme,
+        headline: headlineOf(analysis, theme, fit, sctx),
+        evidence: evidenceOf(analysis, { label: y + ' ' + MR.STEMS[stem].ko + MR.BRANCHES[branch].ko + '년', stemGod: flow.stem, branchGod: flow.branch, verdict: fit.verdict }),
         daeun: daeun,
         cautions: relationChecks(analysis, rel, fit, theme, 'year', sctx).slice(0, 3),
         do: guideOf(rel, flow.stem, flow.branch, 'year', analysis, sctx).do.slice(0, 2),
@@ -476,10 +505,10 @@
     var dayStem = result.pillars.day.stem;
     var items = (result.wolun || []).map(function (w, wi) {
       var rel = SA.relateExternal(result, { stem: w.stem, branch: w.branch });
-      var wctx = { order: wi, key: 'wolun:' + w.ko };
+      var wctx = { order: wi, key: 'wolun:' + w.ko, span: 'month' };
       var fit = fitOf(analysis, MR.STEMS[w.stem].el, MR.BRANCHES[w.branch].el, wctx);
       var flow = flowText(w.stemGod, w.branchGod);
-      var theme = themeOf(w.stemGod, w.branchGod);
+      var theme = themeOf(w.stemGod, w.branchGod, analysis, wctx);
       var g = guideOf(rel, w.stemGod, w.branchGod, 'month', analysis, wctx);
       return {
         name: w.name, hanja: w.hanja, start: w.start,
@@ -488,6 +517,8 @@
         stemGod: w.stemGod, branchGod: w.branchGod,
         stemElement: MR.STEMS[w.stem].el, branchElement: MR.BRANCHES[w.branch].el,
         relations: rel, fit: fit, flow: flow, theme: theme,
+        headline: headlineOf(analysis, theme, fit, wctx),
+        evidence: evidenceOf(analysis, { label: w.name + ' ' + w.ko + '월', stemGod: w.stemGod, branchGod: w.branchGod, verdict: fit.verdict }),
         do: g.do, avoid: g.avoid, checks: g.checks
       };
     });
@@ -500,10 +531,10 @@
     var gz = dayGanzhiOf(p);
     var dayStem = result.pillars.day.stem;
     var rel = SA.relateExternal(result, { stem: gz.stem, branch: gz.branch });
-    var dctx = { order: gz.index, key: 'day:' + gz.ko };
+    var dctx = { order: gz.index, key: 'day:' + gz.ko, span: 'day' };
     var fit = fitOf(analysis, MR.STEMS[gz.stem].el, MR.BRANCHES[gz.branch].el, dctx);
     var flow = flowText(MR.tenGod(dayStem, gz.stem), MR.tenGod(dayStem, MR.BRANCHES[gz.branch].hidden[0][0]));
-    var theme = themeOf(flow.stem, flow.branch);
+    var theme = themeOf(flow.stem, flow.branch, analysis, dctx);
     var g = guideOf(rel, flow.stem, flow.branch, 'day', analysis, dctx);
     var weekday = '일월화수목금토'[Lunar.weekday(p.year, p.month, p.day)];
     var line = dayLine(rel, flow, fit, analysis, dctx);
@@ -514,13 +545,15 @@
       stemGod: flow.stem, branchGod: flow.branch,
       stemElement: MR.STEMS[gz.stem].el, branchElement: MR.BRANCHES[gz.branch].el,
       relations: rel, fit: fit, flow: flow, theme: theme,
+      headline: headlineOf(analysis, theme, fit, dctx),
+      evidence: evidenceOf(analysis, { label: p.year + '-' + pad2(p.month) + '-' + pad2(p.day) + ' ' + gz.ko + '일', stemGod: flow.stem, branchGod: flow.branch, verdict: fit.verdict }),
       do: g.do, avoid: g.avoid, checks: g.checks,
       line: line
     };
   }
 
   function dayLine(rel, flow, fit, analysis, ctx) {
-    var V24 = global.NOAH && global.NOAH.SajuV24;
+    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.dayLine) {
       try {
         var by24 = V24.dayLine(rel, flow, fit, analysis, ctx || {});
@@ -595,7 +628,7 @@
     var monthCtx = monthContextAt(day);
     var daeunCurrent = daeunTimeline(result, analysis, refYear).current;
     var personaLine = day.line;
-    var V24t = global.NOAH && global.NOAH.SajuV24;
+    var V24t = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (!(V24t && V24t.dayLine)) {
       if (day.fit && day.fit.verdict === '부합') personaLine += ' 내게 잘 맞는 기운이 오는 날이라, 미뤄 둔 작은 일 하나를 처리하기 좋아요.';
       else if (day.fit && day.fit.verdict === '어긋남') personaLine += ' 내게 버거운 기운이 오는 날이라, 새로 시작하기보다 정리와 회복에 시간을 쓰는 편이 나아요.';
@@ -647,6 +680,7 @@
         wolunRule: '12절 절입 시각 기준 월운(만세력 계산값)',
         iljinRule: '율리우스일 기반 60갑자(만세력과 동일)',
         fitRule: '억부·조후·통관 용신과 각 관점의 희신·기신·구신·한신을 오행 단위로 대조. 관점이 엇갈리면 혼재로 표시',
+        fitNote: FIT_NOTE,
         note: '용신·기신 부합도는 명리학 체계 안의 해석 일치도이며 과학적 확률이 아닙니다. 사건을 예고하지 않습니다.'
       }
     };
@@ -664,6 +698,7 @@
     sevenDays: sevenDays,
     preferenceMap: preferenceMap,
     fitOf: fitOf,
+    FIT_NOTE: FIT_NOTE,
     _internal: {
       themeOf: themeOf, flowText: flowText, guideOf: guideOf, relationChecks: relationChecks,
       monthContextAt: monthContextAt,

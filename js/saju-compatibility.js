@@ -724,8 +724,8 @@
       disclaimer: '사주명리학은 과학적으로 검증된 관계 진단 수단이 아닙니다. 이 결과는 두 원국의 구조 비교이며, 관계의 방향을 결정하지 않습니다.'
     };
     resp.score = compatScore(resp.cards);
-    /* v2.4 — 9개 항목의 「반대 가능성」을 두 사람의 값(일간 관계·일지 관계·오행·십성·최강 성향)으로 갈라 쓴다. */
-    var V24 = global.NOAH && global.NOAH.SajuV24;
+    /* v2.5(없으면 v2.4) — 9개 항목의 「반대 가능성」을 두 사람의 값으로 갈라 쓴다. */
+    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.compatCounters) {
       try { V24.compatCounters(resp); } catch (e) { /* 기존 문장 유지 */ }
     }

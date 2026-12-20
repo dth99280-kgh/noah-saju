@@ -69,8 +69,8 @@
     closer = CLOSERS[idx];
     if (yong && day.stemElement === yong) closer = '오늘은 내게 맞는 기운이 오는 날 — 미뤄 둔 일 하나를 꺼내 보세요.';
     else if (relCounts['충']) closer = '오늘은 부딪히는 기운이 있는 날 — 큰 결정은 하루 미뤄 두세요.';
-    /* v2.4 — 닫는 문장도 사람(일간·용신·오늘 십성)과 날짜에 따라 갈라 쓴다. */
-    var V24 = global.NOAH && global.NOAH.SajuV24;
+    /* v2.5(없으면 v2.4) — 닫는 문장도 사람(일간·용신·오늘 십성)과 날짜에 따라 갈라 쓴다. */
+    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.dailyCloser) {
       try {
         var by24 = V24.dailyCloser(analysis, day, t.date);
@@ -287,7 +287,7 @@
     if (word && word.actions && word.actions[0]) beats.push({ k: '지금 할 일', v: word.actions[0] });
     if (!beats.length) beats.push({ k: '타고난 결', v: analysis.gyeokguk ? analysis.gyeokguk.name : '사주 구조' });
     var hook = '2027년, 내 사주에서 뭐가 먼저 바뀔까요?';
-    var V24 = global.NOAH && global.NOAH.SajuV24;
+    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.shortsHook) { try { hook = V24.shortsHook(analysis) || hook; } catch (e) { /* 기존 훅 */ } }
     return {
       hook: hook,

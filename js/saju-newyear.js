@@ -86,9 +86,9 @@
     var stemGod = MR.tenGod(dayStem, ctx.stem);
     var branchGod = MR.tenGod(dayStem, MR.BRANCHES[ctx.branch].hidden[0][0]);
     var rel = SA.relateExternal(result, { stem: ctx.stem, branch: ctx.branch });
-    var mctx = { order: month - 1, key: 'newyear:' + year + ':' + month };
+    var mctx = { order: month - 1, key: 'newyear:' + year + ':' + month, span: 'month' };
     var fit = TL.fitOf(analysis, MR.STEMS[ctx.stem].el, MR.BRANCHES[ctx.branch].el, mctx);
-    var theme = TL._internal.themeOf(stemGod, branchGod);
+    var theme = TL._internal.themeOf(stemGod, branchGod, analysis, mctx);
     var guide = TL._internal.guideOf(rel, stemGod, branchGod, 'month', analysis, mctx);
     return {
       month: month, label: month + '월', jeol: ctx.name, start: ctx.start,
@@ -184,7 +184,7 @@
 
   /* ---------- 월별 한 줄 ---------- */
   function monthWhy(it, tone, analysis) {
-    var V24 = global.NOAH && global.NOAH.SajuV24;
+    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.monthWhy) {
       try {
         var by24 = V24.monthWhy(it, tone, analysis, { order: (it.month || 1) - 1, key: 'why:' + it.month });
@@ -233,20 +233,21 @@
       [groupOf(m.stemGod), groupOf(m.branchGod)].forEach(function (g) { if (g) groups[g] = (groups[g] || 0) + 1; });
       if (!best || m.score > best.score) best = m;
     });
+    var fam = (favor >= 3 && favor > against) ? 'favor' : (against >= 3 && against > favor) ? 'against' : 'mixed';
     var lead;
-    if (favor >= 3 && favor > against) lead = label + '는 내게 잘 맞는 기운이 이어져요.';
-    else if (against >= 3 && against > favor) lead = label + '는 내게 버거운 기운이 자주 와요.';
+    if (fam === 'favor') lead = label + '는 내게 잘 맞는 기운이 이어져요.';
+    else if (fam === 'against') lead = label + '는 내게 버거운 기운이 자주 와요.';
     else lead = label + '는 좋은 기운과 버거운 기운이 섞여 와요.';
 
     var dom = null, domN = -1;
     Object.keys(groups).forEach(function (g) { if (groups[g] > domN) { domN = groups[g]; dom = g; } });
     var plain = { 비겁: '내 힘으로 밀어붙이는', 식상: '만들어 내고 표현하는', 재성: '현실의 숫자를 다루는', 관성: '역할과 책임을 지는', 인성: '배우고 정리하는' }[dom] || '하던 일을 이어 가는';
     var body = '이 기간에는 ' + plain + ' 일이 많아요.';
-    /* v2.4 — 반기 문단의 첫 두 문장도 사람·반기 값에 따라 갈라 쓴다. */
-    var V24h = global.NOAH && global.NOAH.SajuV24;
+    /* v2.5(없으면 v2.4) — 반기 문단의 첫 두 문장도 사람·반기 값에 따라 갈라 쓴다. */
+    var V24h = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24h && V24h.halfParts) {
       try {
-        var hp = V24h.halfParts({ label: label, favor: favor, against: against, dominant: dom }, analysis);
+        var hp = V24h.halfParts({ label: label, favor: favor, against: against, dominant: dom, fam: fam }, analysis);
         if (hp && hp.lead && hp.body) { lead = hp.lead; body = hp.body; }
       } catch (e) { /* 기존 문장 유지 */ }
     }
@@ -254,8 +255,13 @@
     var action = best && best.guide.do.length ? best.guide.do[0] : '';
     var tail = '';
     if (best) {
-      tail = '그중 ' + best.month + '월(' + best.jeol + '월)이 제일 편해요. ' +
-        (action ? action + ' 좋아요.' : '미뤄 둔 일을 꺼내기 좋아요.');
+      /* v2.5 — 버거운 반기에서는 '제일 편해요'라고 단정하지 않는다. */
+      var bestLead = fam === 'against'
+        ? '그중 ' + best.month + '월(' + best.jeol + '월)이 그나마 숨을 돌리기 좋은 달이에요.'
+        : fam === 'favor'
+          ? '그중 ' + best.month + '월(' + best.jeol + '월)이 제일 편해요.'
+          : '그중 ' + best.month + '월(' + best.jeol + '월)이 무난한 달이에요.';
+      tail = bestLead + ' ' + (action ? action + ' 좋아요.' : '미뤄 둔 일을 꺼내기 좋아요.');
     }
     return {
       key: label, from: from, to: to,
@@ -274,8 +280,8 @@
   }
 
   /* ---------- 일·돈·사랑·건강 ---------- */
-  function pointOf(key, text, short, note, basis) {
-    return { key: key, label: key, text: text, short: short, note: note || '', basis: basis };
+  function pointOf(key, text, short, note, basis, evidence) {
+    return { key: key, label: key, text: text, short: short, note: note || '', basis: basis, evidence: evidence || '' };
   }
 
   function dayPalaceHits(seun) {
@@ -307,6 +313,8 @@
     var dayStemKo = result.dayMaster.stemKo, dayStemHanja = result.dayMaster.stemHanja;
     var mainG = g1 || g2;
     var fitHint = FIT_HINT[seun.fit.verdict] || '';
+    var v25f = (global.NOAH && global.NOAH.SajuV25) ? global.NOAH.SajuV25.facts(analysis || {}) : null;
+    var topTxt = v25f && v25f.top ? (v25f.top + ' ' + (Math.round((v25f.topRatio || 0) * 10) / 10).toFixed(1) + '%') : '';
     var out = [];
 
     /* 일 */
@@ -321,7 +329,8 @@
           dayStemHanja + '(' + dayStemKo + ') 기준 ' + seun.stemGod + ', 지지 ' + brH + '(' + brK + ')의 본기 기운은 ' + seun.branchGod,
         '올해의 십성 묶음: ' + groups.join(' · ') + ' (그룹: ' + (g1 ? '천간 ' + g1 : '천간 뚜렷하지 않음') + ' / ' + (g2 ? '지지 ' + g2 : '지지 뚜렷하지 않음') + ')',
         '용신·기신 부합도: ' + seun.fit.verdict + ' — ' + seun.fit.parts.map(function (p) { return p.text; }).join(' / ')
-      ]
+      ],
+      '근거: ' + seun.year + ' ' + seun.ko + ' 세운 · 천간 ' + seun.stemGod + ' · 지지 ' + seun.branchGod + (topTxt ? ' · 원국 ' + topTxt : '')
     ));
 
     /* 돈 */
@@ -343,7 +352,8 @@
         '재성(편재·정재)이 세운에 있는가: ' + (groups.indexOf('재성') >= 0 ? '있음 — ' + seun.stemGod + '·' + seun.branchGod : '없음 — 이번 해의 십성은 ' + groups.join('·')),
         '비겁(비견·겁재) 동반: ' + (groups.indexOf('비겁') >= 0 ? '있음 — 사람과 나누는 돈에 주의' : '없음'),
         '원국의 재물 성향 기준: 정재 ' + gc['정재'] + '개 · 편재 ' + gc['편재'] + '개'
-      ]
+      ],
+      '근거: 원국 정재 ' + gc['정재'] + '개 · 편재 ' + gc['편재'] + '개 · 세운 십성 ' + groups.join('·')
     ));
 
     /* 사랑 */
@@ -366,7 +376,8 @@
         '배우자 자리(일지)와 2027 세운의 관계: ' + (hit.chung ? '충' : hit.hap ? '합' : hit.hyeong ? '형' : hit.paehae ? '파·해' : '뚜렷한 관계 없음'),
         '원국 관계 전체: ' + (seun.relations.summary || '뚜렷한 합·충 없음'),
         '관성(책임·약속) 동반: ' + (groups.indexOf('관성') >= 0 ? '있음' : '없음')
-      ]
+      ],
+      '근거: 일지와 세운 관계 ' + (hit.chung ? '충' : hit.hap ? '합' : hit.hyeong ? '형' : hit.paehae ? '파·해' : '뚜렷한 관계 없음') + ' · 관성 ' + (groups.indexOf('관성') >= 0 ? '포함' : '없음')
     ));
 
     /* 건강 */
@@ -388,11 +399,12 @@
         '관성(책임·압박) 동반: ' + (press ? '있음 — 책임이 몸에 먼저 쌓이기 쉬움' : '없음'),
         '월주와의 충·형: ' + (monthHit ? '있음' : '없음'),
         '일간 ' + dayStemHanja + '(' + dayStemKo + ')의 오행 ' + result.dayMaster.element + ' 기준 — 세운 천간 ' + seun.stemElement + ' · 지지 ' + seun.branchElement
-      ]
+      ],
+      '근거: 관성 ' + (press ? '포함' : '없음') + ' · 월주와 충·형 ' + (monthHit ? '있음' : '없음')
     ));
 
-    /* v2.4 — 일·돈·사랑·건강마다 원국 값에서 나온 근거 한 문장을 덧붙인다. */
-    var V24p = global.NOAH && global.NOAH.SajuV24;
+    /* v2.5(없으면 v2.4) — 일·돈·사랑·건강마다 원국 값에서 나온 근거 한 문장을 덧붙인다. */
+    var V24p = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24p && V24p.pointExtra) {
       out = out.map(function (pt) {
         try {
@@ -448,7 +460,7 @@
     var tag = YEAR_TAG[seun.theme.title] || YEAR_TAG._default;
     var nickname = (stemEz ? stemEz.adj + ' ' + stemEz.name + ', ' : '') + '올해는 ‘' + tag + '’ 해';
     var summary = year + ' ' + gz.ko + '년은 내게 ' + fitWord(seun.fit.verdict) + ' 기운이 오는 해예요. ' +
-      seun.theme.title + ' — ' + (YEAR_WORD[seun.theme.title] || YEAR_WORD._default) + '.';
+      '‘' + seun.theme.title + '’ 흐름이라 ' + (YEAR_WORD[seun.theme.title] || YEAR_WORD._default) + ' 쪽이 잘 맞아요.';
 
     var actions = uniq(
       [seun.do[0], seun.do[1]]
@@ -493,7 +505,7 @@
       word: {
         line: (function () {
           var base = YEAR_WORD[seun.theme.title] || YEAR_WORD._default;
-          var V24w = global.NOAH && global.NOAH.SajuV24;
+          var V24w = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
           if (V24w && V24w.wordLine) { try { return V24w.wordLine(base, a) || base; } catch (e) { return base; } }
           return base;
         })(),
@@ -514,7 +526,8 @@
         monthRule: '월운은 12절 절입 시각 기준 달력 1~12월(각 달 15일이 속한 절기월)',
         pickRule: '좋은 달·조심할 달은 용신·기신 부합도와 합·충·형·파·해 개수만으로 정한 순서이며, 운세 점수나 성적표가 아닙니다.',
         calRule: '12달 달력의 색은 이 해 12달을 서로 견준 상대 순서입니다 — 용신·기신 부합도와 합·충·형·파·해 개수를 더해 위에서 4달=좋음, 가운데 4달=보통, 아래 4달=조심. 다른 해나 다른 사람과 비교한 점수도, 등급도 아닙니다.',
-        note: '새 명리 규칙·점수를 만들지 않고 기존 계산 결과만 다시 엮었습니다. 용신·기신 판정은 학파에 따라 달라질 수 있습니다.'
+        fitNote: '용신·기신은 학파와 관점(억부·조후·통관)에 따라 달라질 수 있습니다. 이 판정은 후보 비교이며 사건의 발생 여부를 뜻하지 않습니다.',
+        note: '새 명리 규칙·점수를 만들지 않고 기존 계산 결과만 다시 엮었습니다.'
       },
       disclaimer: '사주명리학은 과학적으로 검증된 미래 예측 수단이 아닙니다. 이 신년운세는 원국과 세운·월운 간지의 관계를 전통 규칙으로 풀어 쓴 참고 자료이며, 특정 사건을 확정하지 않습니다.'
     };

@@ -2396,9 +2396,10 @@
     var html = '<div class="card" id="tlToday">';
     html += '<div class="card-title"><h2>오늘의 운세</h2><span class="hint">' + esc(day.date) + '</span></div>';
     html += '<div class="chip-row" style="margin:0 0 8px">' +
-      '<span class="chip easy-chip">오늘의 기운 ' + esc(godEasy(day.stemGod)) + ' · ' + esc(godEasy(day.branchGod)) + '</span>' +
+      '<span class="chip easy-chip">오늘의 기운 ' + esc(godEasy(day.stemGod)) + (godEasy(day.branchGod) !== godEasy(day.stemGod) ? ' · ' + esc(godEasy(day.branchGod)) : '') + '</span>' +
       '<span class="chip easy-chip">내게 ' + esc(fitEasy(day.fit.verdict)) + '</span></div>';
     html += '<p class="tl-easy">' + esc(tl.today.line) + '</p>';
+    if (day.evidence) html += '<p class="tl-evidence" style="margin:0 0 8px;font-size:.78rem;color:var(--muted);line-height:1.55">' + esc(day.evidence) + '</p>';
     html += '<div class="today-do">';
     html += '<div class="box good"><b>하면 좋은 일</b><ul>' + day.do.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     html += '<div class="box bad"><b>피하면 좋은 일</b><ul>' + day.avoid.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
@@ -2414,6 +2415,8 @@
     var html = '<div class="card" id="tlDaeunCard">';
     html += '<div class="card-title"><h2>평생 대운 타임라인</h2><span class="hint">현재 대운 자동 표시 · 카드를 누르면 상세</span></div>';
     html += '<p class="notice" style="margin-top:0">' + esc(tl.daeun.note) + ' · ' + esc(tl.basis.daeunRule) + '</p>';
+    /* v2.5 — 부합도 고지문은 카드마다 반복하지 않고 이 장에 한 번만 분명히 보여 준다. */
+    html += '<p class="notice tl-fitnote" style="margin-top:0">' + esc(tl.basis.fitNote || (TL && TL.FIT_NOTE) || '') + '</p>';
     html += '<div class="tl-track">';
     tl.daeun.items.forEach(function (it, i) {
       html += '<button type="button" class="tl-item' + (it.current ? ' current' : '') + '" data-kind="daeun" data-idx="' + i + '">' +
@@ -2425,7 +2428,6 @@
     });
     html += '</div>';
     html += '<div class="tl-detail" id="tlDaeunDetail"></div>';
-    html += '<p class="notice">용신·기신 부합도는 억부·조후·통관 후보를 오행 단위로 대조한 결과입니다. 학파에 따라 달라질 수 있습니다.</p>';
     html += '</div>';
     return html;
   }
@@ -2468,9 +2470,17 @@
     return html;
   }
 
-  function daeunDetailHTML(it, r) {
-    var html = '<h4>' + it.order + '번째 대운 · ' + esc(it.ko) + ' <small>(' + esc(it.hanja) + ')</small>' + (it.current ? ' <span class="badge">현재</span>' : '') + '</h4>';
+  /* v2.5 — 카드 맨 앞의 한 줄 결론(headline)과 눈에 보이는 근거 한 줄(evidence). */
+  function tlVerdictHead(it) {
+    var html = '';
+    if (it && it.headline) html += '<p class="tl-headline" style="margin:6px 0 4px;font-weight:700;font-size:.95rem;color:var(--text);line-height:1.5">' + esc(it.headline) + '</p>';
+    if (it && it.evidence) html += '<p class="tl-evidence" style="margin:0 0 4px;font-size:.78rem;color:var(--muted);line-height:1.55">' + esc(it.evidence) + '</p>';
+    return html;
+  }
+
+  function daeunDetailHTML(it, r) {    var html = '<h4>' + it.order + '번째 대운 · ' + esc(it.ko) + ' <small>(' + esc(it.hanja) + ')</small>' + (it.current ? ' <span class="badge">현재</span>' : '') + '</h4>';
     html += '<div class="tl-sub">' + it.ageRange + ' · ' + it.startYear + '~' + (it.endYear - 1) + '년</div>';
+    html += tlVerdictHead(it);
     html += '<p class="tl-easy">' + esc(themeEasy(it)) + ' ' + esc(it.fit.easyLine || it.fit.line) + '</p>';
     html += '<div class="chip-row"><span class="chip easy-chip">분위기 ' + esc(it.theme.title) + '</span>' +
       '<span class="chip easy-chip">내게 ' + esc(fitEasy(it.fit.verdict)) + '</span></div>';
@@ -2482,14 +2492,14 @@
     }).join('') + '</div></div>';
     html += '<details class="easy-basis"><summary>명리 용어·근거 보기</summary>' +
       '<p>천간 ' + esc(it.stemGod) + ' · 지지 ' + esc(it.branchGod) + ' · 용신·기신 ' + esc(it.fit.verdict) + ' · 핵심 테마 ' + esc(it.theme.title) + '</p>' +
-      '<ul>' + it.fit.parts.map(function (p) { return '<li>' + esc(p.text) + '</li>'; }).join('') + '</ul>' +
-      '<p>' + esc(it.fit.note) + '</p></details>';
+      '<ul>' + it.fit.parts.map(function (p) { return '<li>' + esc(p.text) + '</li>'; }).join('') + '</ul></details>';
     return html;
   }
 
   function seunDetailHTML(it) {
     var html = '<h4>' + it.year + '년 · ' + esc(it.ko) + ' <small>(' + esc(it.hanja) + ')</small>' + (it.current ? ' <span class="badge">올해</span>' : '') + '</h4>';
     html += '<div class="tl-sub">' + it.age + '세</div>';
+    html += tlVerdictHead(it);
     html += '<p class="tl-easy">' + esc(themeEasy(it)) + ' ' + esc(it.fit.easyLine || it.fit.line) + '</p>';
     html += '<div class="chip-row"><span class="chip easy-chip">이 해의 기운 ' + esc(godEasy(it.stemGod)) + '</span>' +
       '<span class="chip easy-chip">내게 ' + esc(fitEasy(it.fit.verdict)) + '</span></div>';
@@ -2511,6 +2521,7 @@
   function wolunDetailHTML(it) {
     var html = '<h4>' + esc(it.name) + ' 월 · ' + esc(it.ko) + ' <small>(' + esc(it.hanjaGanzi) + ')</small></h4>';
     html += '<div class="tl-sub">이 달의 시작 ' + esc(it.start) + '</div>';
+    html += tlVerdictHead(it);
     html += '<p class="tl-easy">' + esc(themeEasy(it)) + ' ' + esc(it.fit.easyLine || it.fit.line) + '</p>';
     html += '<div class="chip-row"><span class="chip easy-chip">이 달의 기운 ' + esc(godEasy(it.stemGod)) + '</span>' +
       '<span class="chip easy-chip">내게 ' + esc(fitEasy(it.fit.verdict)) + '</span></div>';
@@ -2655,6 +2666,7 @@
     html += '<div class="chip-row" style="margin-bottom:6px">' + chartChipsHTML(result) + '</div>';
     html += '<div class="tl-rel-list" style="margin-bottom:10px">' + relPills(t.day.relations) + '</div>';
     html += '<p class="notice" style="margin-top:0">' + esc(t.day.theme.title) + ' — ' + esc(t.day.theme.text) + '</p>';
+    if (t.day.evidence) html += '<p class="tl-evidence" style="margin:0 0 8px;font-size:.78rem;color:var(--muted);line-height:1.55">' + esc(t.day.evidence) + '</p>';
     html += todayContextHTML(tl);
     html += '<div class="today-do">';
     html += '<div class="box good"><b>하면 좋은 일</b><ul>' + t.day.do.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
@@ -2796,6 +2808,7 @@
     var html = '<div class="ny-point" data-point="' + esc(p.key) + '">';
     html += '<h3><span class="ny-ico" aria-hidden="true">' + esc(mark) + '</span>' + esc(p.label) + '</h3>';
     html += '<p>' + esc(p.text) + '</p>';
+    if (p.evidence) html += '<span class="ny-evidence" style="display:block;margin:2px 0 6px;font-size:.78rem;color:var(--muted);line-height:1.55">' + esc(p.evidence) + '</span>';
     if (p.note) html += '<span class="ny-note">' + esc(p.note) + '</span>';
     html += '<details class="easy-basis ny-basis"><summary>명리 용어·근거 보기</summary><ul>' +
       (p.basis || []).map(function (b) { return '<li>' + esc(b) + '</li>'; }).join('') + '</ul></details>';
@@ -2913,7 +2926,9 @@
       '<li>' + esc('세운 천간 ' + data.seun.ko.charAt(0) + ' = 일간 ' + result.dayMaster.stemKo + ' 기준 ' + data.seun.stemGod + ' · 지지 ' + data.seun.ko.charAt(1) + ' 본기 기운 = ' + data.seun.branchGod) + '</li>' +
       '<li>' + esc('내 사주와의 관계: ' + (data.seun.relations.summary || '뚜렷한 합·충 없음')) + '</li>' +
       (data.seun.daeun ? '<li>' + esc('지금 큰 흐름(' + data.seun.daeun.ageRange + ') ' + data.seun.daeun.ko + (data.seun.daeun.summary ? ' — ' + data.seun.daeun.summary : ' — 뚜렷한 부딪힘 없음')) + '</li>' : '') +
-      '<li>' + esc(data.basis.pickRule) + '</li></ul><p>' + esc(data.basis.note) + '</p></details>';
+      '</ul><p>' + esc(data.basis.note) + '</p></details>';
+    /* v2.5 — 부합도 고지문은 화면에 한 번만 분명히 보여 준다(카드·달마다 반복하지 않음). */
+    html += '<p class="notice ny-fitnote" style="margin-top:0">' + esc(data.basis.fitNote || (NY && NY._internal && NY._internal.FIT_NOTE) || '') + '</p>';
     html += '</div>';
 
     html += '<div class="brief-card today-brief" data-persona="' + persona + '" data-pose="advice">' +
