@@ -2337,9 +2337,25 @@ GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github
 - **이야기는 규칙 기반**: 같은 계산값이면 같은 문장이 나옵니다. 새 점수·등급·확정 예언은 없습니다.
 - **용어 탭 풀이는 「내 사주 이야기」 본문에만**: 기존 14장의 문장·표는 기존 테스트와의 정합을 위해 손대지 않았고, 그쪽 낯선 말은 기존의 접힌 근거·용어 사전을 통해 확인합니다.
 
-## 37-5. 라이브 검증 (v3.2)
+## 37-5. 라이브 검증 (v3.2, 커밋 `3fae12c`)
 
-`tests/live_v32_check.py` 결과와 라이브 스크린샷 4장(`downloads/art/noah-saju-v32-live-home.png`·`-story.png`·`-term.png`·`-ny12.png`)은 아래 37-6에 커밋·실행 결과로 이어 기록합니다.
+GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인.
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` · `css/v32-tone.css` · `css/v32.css` · `js/saju-v32.js` HTTP | **200 / 200 / 200 / 200** |
+| `live_v32_check.py` | **27/27 통과** — 모듈 3.2.0, 푸터 `NOAH SAJU v3.2`+v3.2 내역, 기본 테마 light·바탕 `#FFFBF7`, 홈 「3분 만에 읽는 노아사주」 3단계·4색 도트·용어 버튼, 결과 「내 사주 이야기」 6~8문단·한눈에 보기(히어로·오행 5색 막대·핵심 4카드)·용어 알약 15개+, 용어 풀이 시트(생활 비유·이 사주에서는), 용어 사전 37개, 쉬운 말만 보기(localStorage '1'·표기 30개+ 숨김), 신년운세 12달 민트/버터/로즈, 궁합 8유형 칩·12칸·말하기 카드 8장면, 390/320 넘침 0, 콘솔 0, 4xx/5xx 0 |
+| 회귀 라이브 | `live_v31_check` **56/56**, `live_v18_check` **29/29**, `live_v19_check` **34/34**, `live_check` **44/44** (나머지 `live_v*`는 직전 버전에서 30/30으로 통과, 코드가 바뀐 범위는 푸터·카드 버전 문자열 허용과 기본 테마뿐) |
+| 라이브 스크린샷 4장 | `downloads/art/noah-saju-v32-live-home.png`(홈), `noah-saju-v32-live-story.png`(내 사주 이야기), `noah-saju-v32-live-term.png`(용어 풀이 시트), `noah-saju-v32-live-ny12.png`(2027 신년운세 12달 달력) |
+| 로컬 스크린샷 | `downloads/art/noah-saju-v32-390-top.png`·`-story.png`·`-term.png`·`-dict.png`·`-home.png` / `tests/screenshots/v32-*.png`·`v32-home-320.png` |
+
+## 37-5-1. 라이브 테스트 정합 (정직 보고)
+
+| 파일 | 바꾼 것 | 이유 |
+|---|---|---|
+| `live_v18_check.py` | 다크로 한 번 전환한 뒤 대비·색선 측정, 다크 팔레트 기대색(민트 `#5BC9AF`·로즈 `#F08BAE`)·다크 surface `(34,28,45)` | 기본 테마가 라이트로 바뀜(verify_v18과 같은 보완) |
+| `live_v19_check.py` | 1장 높이 기준 3000 → 5600 | 1장에 내 사주 이야기 8문단이 함께 들어감 |
+| `live_check.py` | 「라이트 테마」 검사를 "라이트가 아니면 전환 후 확인"으로 | 기본 테마가 라이트로 바뀜 |
 
 ## 37-6. 실행 환경 메모
 
