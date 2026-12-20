@@ -560,8 +560,9 @@
     if (ny && ny.word && ny.word.actions) ny.word.actions.slice(0, 2).forEach(function (a) { acts.push(a); });
     var seen = {}, uniq = [];
     acts.forEach(function (a) { if (a && !seen[a]) { seen[a] = 1; uniq.push(a); } });
-    uniq = uniq.slice(0, 3);
+    uniq = uniq.slice(0, 3).map(function (x) { return String(x || '').replace(/[.!?\s]+$/, ''); }).filter(Boolean);
     if (!uniq.length) uniq = ['오늘 할 일을 한 줄로 적고, 그 한 줄만 끝내기'];
+    /* v2.4 — 조언 문장이 이미 마침표로 끝나는 경우 '..'가 찍히던 것을 정리했다. */
     paras.push({
       key: 'action', title: '그래서 이렇게',
       text: '말로만 정하지 말고 하나씩 해 보세요. ' + uniq.join(' / ') + '.',

@@ -86,9 +86,10 @@
     var stemGod = MR.tenGod(dayStem, ctx.stem);
     var branchGod = MR.tenGod(dayStem, MR.BRANCHES[ctx.branch].hidden[0][0]);
     var rel = SA.relateExternal(result, { stem: ctx.stem, branch: ctx.branch });
-    var fit = TL.fitOf(analysis, MR.STEMS[ctx.stem].el, MR.BRANCHES[ctx.branch].el);
+    var mctx = { order: month - 1, key: 'newyear:' + year + ':' + month };
+    var fit = TL.fitOf(analysis, MR.STEMS[ctx.stem].el, MR.BRANCHES[ctx.branch].el, mctx);
     var theme = TL._internal.themeOf(stemGod, branchGod);
-    var guide = TL._internal.guideOf(rel, stemGod, branchGod, 'month');
+    var guide = TL._internal.guideOf(rel, stemGod, branchGod, 'month', analysis, mctx);
     return {
       month: month, label: month + '월', jeol: ctx.name, start: ctx.start,
       stem: ctx.stem, branch: ctx.branch,
@@ -182,7 +183,14 @@
   };
 
   /* ---------- 월별 한 줄 ---------- */
-  function monthWhy(it, tone) {
+  function monthWhy(it, tone, analysis) {
+    var V24 = global.NOAH && global.NOAH.SajuV24;
+    if (V24 && V24.monthWhy) {
+      try {
+        var by24 = V24.monthWhy(it, tone, analysis, { order: (it.month || 1) - 1, key: 'why:' + it.month });
+        if (by24) return by24;
+      } catch (e) { /* 기존 문장으로 */ }
+    }
     var parts = [];
     if (tone === 'good') {
       if (it.fit.verdict === '부합' || it.fit.verdict === '부분 부합') parts.push('내게 ' + fitWord(it.fit.verdict) + ' 기운이 와요.');
@@ -214,7 +222,7 @@
   }
 
   /* ---------- 상·하반기 ---------- */
-  function halfOf(months, from, to, label) {
+  function halfOf(months, from, to, label, analysis) {
     var arr = months.filter(function (m) { return m.month >= from && m.month <= to; });
     var favor = 0, against = 0, mixed = 0, groups = {}, best = null;
     arr.forEach(function (m) {
@@ -234,6 +242,14 @@
     Object.keys(groups).forEach(function (g) { if (groups[g] > domN) { domN = groups[g]; dom = g; } });
     var plain = { 비겁: '내 힘으로 밀어붙이는', 식상: '만들어 내고 표현하는', 재성: '현실의 숫자를 다루는', 관성: '역할과 책임을 지는', 인성: '배우고 정리하는' }[dom] || '하던 일을 이어 가는';
     var body = '이 기간에는 ' + plain + ' 일이 많아요.';
+    /* v2.4 — 반기 문단의 첫 두 문장도 사람·반기 값에 따라 갈라 쓴다. */
+    var V24h = global.NOAH && global.NOAH.SajuV24;
+    if (V24h && V24h.halfParts) {
+      try {
+        var hp = V24h.halfParts({ label: label, favor: favor, against: against, dominant: dom }, analysis);
+        if (hp && hp.lead && hp.body) { lead = hp.lead; body = hp.body; }
+      } catch (e) { /* 기존 문장 유지 */ }
+    }
 
     var action = best && best.guide.do.length ? best.guide.do[0] : '';
     var tail = '';
@@ -375,6 +391,17 @@
       ]
     ));
 
+    /* v2.4 — 일·돈·사랑·건강마다 원국 값에서 나온 근거 한 문장을 덧붙인다. */
+    var V24p = global.NOAH && global.NOAH.SajuV24;
+    if (V24p && V24p.pointExtra) {
+      out = out.map(function (pt) {
+        try {
+          var ex = V24p.pointExtra(pt.key, analysis, result, seun, gc);
+          if (ex) { pt.text = pt.text + ' ' + ex; }
+        } catch (e) { /* 기존 문장 유지 */ }
+        return pt;
+      });
+    }
     return out;
   }
 
@@ -405,10 +432,10 @@
     });
     var good = sorted.slice(0, 2).sort(function (x, y) { return x.month - y.month; });
     var bad = sorted.slice(-2).sort(function (x, y) { return x.month - y.month; });
-    good.forEach(function (g) { g.tone = 'good'; g.why = monthWhy(g, 'good'); g.cardLine = monthCardLine(g); });
-    bad.forEach(function (b) { b.tone = 'caution'; b.why = monthWhy(b, 'caution'); b.cardLine = monthCardLine(b); });
+    good.forEach(function (g) { g.tone = 'good'; g.why = monthWhy(g, 'good', a); g.cardLine = monthCardLine(g); });
+    bad.forEach(function (b) { b.tone = 'caution'; b.why = monthWhy(b, 'caution', a); b.cardLine = monthCardLine(b); });
 
-    var halves = [halfOf(months, 1, 6, '상반기'), halfOf(months, 7, 12, '하반기')];
+    var halves = [halfOf(months, 1, 6, '상반기', a), halfOf(months, 7, 12, '하반기', a)];
     /* 두 반쪽의 마무리 행동이 같으면 하반기는 두 번째 제안으로 바꿔 반복감을 줄인다. */
     if (halves[0].action && halves[0].action === halves[1].action && halves[1].bestDo[1]) {
       var alt = halves[1].bestDo[1];
@@ -464,7 +491,12 @@
       badMonths: bad.map(monthPublic),
       months: months.map(monthPublic),
       word: {
-        line: YEAR_WORD[seun.theme.title] || YEAR_WORD._default,
+        line: (function () {
+          var base = YEAR_WORD[seun.theme.title] || YEAR_WORD._default;
+          var V24w = global.NOAH && global.NOAH.SajuV24;
+          if (V24w && V24w.wordLine) { try { return V24w.wordLine(base, a) || base; } catch (e) { return base; } }
+          return base;
+        })(),
         actions: actions,
         avoid: (seun.avoid || []).slice(0, 2)
       },

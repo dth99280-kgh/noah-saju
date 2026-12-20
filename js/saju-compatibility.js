@@ -32,6 +32,13 @@
   ELS.forEach(function (e) { GEN_BY[GEN[e]] = e; CTL_BY[CTL[e]] = e; });
   var GROUP_KEY = ['비겁', '인성', '식상', '재성', '관성'];
 
+  /* 받침에 맞춰 '로/으로'를 고른다 (v2.4: '(으)로' 표기 수정). */
+  function jRo(w) {
+    var t = String(w || '');
+    var c = t.charCodeAt(t.length - 1);
+    var jong = (c >= 0xac00 && c <= 0xd7a3) ? ((c - 0xac00) % 28) : 0;
+    return (jong === 0 || jong === 8) ? '로' : '으로';
+  }
   function n1(v) { return Math.round((v || 0) * 10) / 10; }
   function p1(v) { return n1(v).toFixed(1) + '%'; }
   /* 오행 이름 뒤 조사: 화·토·수는 받침이 없다 */
@@ -275,7 +282,7 @@
     }).sort(function (x, y) { return y.diff - x.diff; });
     var big = diffs.filter(function (d) { return d.diff >= 12; }).slice(0, 3);
     var lines = [
-      'A는 B를 ' + toA + '(으)로, B는 A를 ' + toB + '(으)로 봅니다.'
+      'A는 B를 ' + toA + jRo(toA) + ', B는 A를 ' + toB + jRo(toB) + ' 봅니다.'
     ];
     big.forEach(function (d) {
       lines.push(d.group + ' 세력 A ' + p1(d.a) + ' · B ' + p1(d.b) + ' — 차이 ' + p1(d.diff) + '로 ' + d.group + '을 쓰는 방식이 다름');
@@ -717,6 +724,11 @@
       disclaimer: '사주명리학은 과학적으로 검증된 관계 진단 수단이 아닙니다. 이 결과는 두 원국의 구조 비교이며, 관계의 방향을 결정하지 않습니다.'
     };
     resp.score = compatScore(resp.cards);
+    /* v2.4 — 9개 항목의 「반대 가능성」을 두 사람의 값(일간 관계·일지 관계·오행·십성·최강 성향)으로 갈라 쓴다. */
+    var V24 = global.NOAH && global.NOAH.SajuV24;
+    if (V24 && V24.compatCounters) {
+      try { V24.compatCounters(resp); } catch (e) { /* 기존 문장 유지 */ }
+    }
     return attachEasy(resp);
   }
   global.NOAH = global.NOAH || {};

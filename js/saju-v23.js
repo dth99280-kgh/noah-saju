@@ -870,7 +870,8 @@
   function finalClose(f) {
     var top = GROUP_LABEL[f.topGroup] || f.topGroup;
     var low = GROUP_LABEL[f.lowGroup] || f.lowGroup;
-    return '제일 센 ' + top + ' ' + pct(f.topGroupRatio) + jEul(top) + ' 살리되, 약한 ' + low + ' ' + pct(f.lowGroupRatio) + jEun(low) + ' 사람에게 맡기는 것이 이 사주의 마무리예요.';
+    /* v2.4 — '%' 뒤 조사를 바로잡았다('30.2%를', '7.1%는'). */
+    return '제일 센 ' + top + ' ' + pct(f.topGroupRatio) + '를 살리되, 약한 ' + low + ' ' + pct(f.lowGroupRatio) + '는 사람에게 맡기는 것이 이 사주의 마무리예요.';
   }
   function finalLineFor(f, level) {
     var base = {
@@ -889,13 +890,35 @@
   function categoryIntro(cat, f) {
     var st = { 태왕: '아주 센 편', 신강: '조금 센 편', 중화: '딱 중간', 신약: '조금 약한 편', 태약: '많이 약한 편' }[f.strengthKey] || '중간';
     var stemName = { 갑: '큰 나무', 을: '덩굴', 병: '태양', 정: '촛불', 무: '큰 산', 기: '밭', 경: '도끼', 신: '보석', 임: '바다', 계: '샘물' }[f.dayKo] || f.dayKo;
+    /* v2.4 — '일지 축를/신를', '주도 오행 목를'처럼 받침과 어긋나던 조사를 고치고,
+     *        장마다 붙던 고정 마무리 문장을 그 사주의 값(힘·약한 성질·일지 합충·재성/관성·조직 비율)에 따라 갈라 썼다. */
+    var strongTail = {
+      태왕: '힘이 아주 세니 시작 전에 그만둘 기준을 먼저 정해 두면 좋아요.',
+      신강: '힘이 넉넉하니 혼자 다 하지 말고 나눠 맡기는 연습이 필요해요.',
+      중화: '힘이 균형이라 어느 한쪽에 치우치지 않고 쓸 수 있어요.',
+      신약: '힘이 조금 약하니 큰일은 나눠 맡기고 회복 시간을 먼저 챙기세요.',
+      태약: '힘이 많이 약하니 하루에 큰일 하나로 제한하면 편해요.'
+    }[f.strengthKey] || '지금의 균형을 그대로 쓰면 됩니다.';
+    var loveTail = (f.dayHits && f.dayHits.length)
+      ? '일지에 ' + (hitKind[f.dayHits[0].type] || '걸리는') + ' 기운이 있어 가까운 사이에서 조정할 지점이 보여요.'
+      : '누가 맞는지보다 어떻게 부딪히는지가 중요해요.';
+    var wealthTail = f.g.jae >= f.g.gwan + 10
+      ? '재성이 더 두터우니 버는 쪽에 강하고 지키는 쪽은 규칙으로 보완하세요.'
+      : f.g.gwan >= f.g.jae + 10
+        ? '관성이 더 두터우니 지키는 힘은 좋고 버는 쪽은 기회를 넓혀 보세요.'
+        : '버는 힘과 지키는 힘이 비슷해 균형을 잡기 좋은 사주예요.';
+    var org = f.g.gwan + f.g.in, free = f.g.bi + f.g.sik;
+    var careerTail = org > free + 10 ? '조직과 역할이 분명한 자리에서 안정적으로 성과가 납니다.'
+      : free > org + 10 ? '재량이 넓은 자리에서 힘이 나니, 혼자 맡을 일을 하나 만들어 보세요.'
+        : '회사와 혼자는 우열이 아니라 재량의 문제예요.';
     var map = {
-      personality: '태어난 날의 기운(' + stemName + ')과 힘의 크기(' + st + '), 제일 센 성질(' + f.topGroup + ')부터 볼게요. 성격은 바꾸기 어렵지만 어디서 힘이 새는지는 알 수 있어요.',
-      strengths: '격국 ' + f.gyeok + '에 ' + f.topGroup + ' ' + pct(f.topGroupRatio) + '가 실린 사주예요. 잘하는 것과 약한 것은 같은 뿌리에서 나오니, 뭘 살리고 뭘 막을지만 정하면 됩니다.',
-      love: '배우자성 ' + f.spouseGroup + ' ' + pct(f.spouseGroup === '재성' ? f.g.jae : f.g.gwan) + '와 일지 ' + f.dayBranchKo + '를 봐요. 누가 맞는지보다 어떻게 부딪히는지가 중요해요.',
+      personality: '태어난 날의 기운(' + stemName + ')과 힘의 크기(' + st + '), 제일 센 성질(' + f.topGroup + ')부터 볼게요. ' + strongTail,
+      strengths: '격국 ' + f.gyeok + '에 ' + f.topGroup + ' ' + pct(f.topGroupRatio) + '가 실린 사주예요. ' +
+        (f.lowGroupRatio <= 10 ? '가장 약한 ' + f.lowGroup + ' ' + pct(f.lowGroupRatio) + '는 사람이나 절차로 채우면 됩니다.' : '잘하는 것과 약한 것은 같은 뿌리에서 나오니, 뭘 살리고 뭘 막을지만 정하면 됩니다.'),
+      love: '배우자성 ' + f.spouseGroup + ' ' + pct(f.spouseGroup === '재성' ? f.g.jae : f.g.gwan) + '와 일지 ' + f.dayBranchKo + jEul(f.dayBranchKo) + ' 봐요. ' + loveTail,
       relation: '사람 사이의 거리는 타고난 성질(' + f.topGroup + ')에 그대로 드러나요. 식상 ' + pct(f.g.sik) + '·관성 ' + pct(f.g.gwan) + '의 비율이 말투와 거리를 만듭니다.',
-      wealth: '재성 ' + pct(f.g.jae) + '와 관성 ' + pct(f.g.gwan) + '를 나눠 볼게요. 버는 힘과 지키는 힘은 다른 이야기예요.',
-      career: '격국 ' + f.gyeok + ', 주도 오행 ' + f.dominant + '를 봐요. 회사와 혼자는 우열이 아니라 재량의 문제예요.'
+      wealth: '재성 ' + pct(f.g.jae) + '와 관성 ' + pct(f.g.gwan) + '를 나눠 볼게요. ' + wealthTail,
+      career: '격국 ' + f.gyeok + ', 주도 오행 ' + f.dominant + jEul(f.dominant) + ' 봐요. ' + careerTail
     };
     return map[cat] || '';
   }
