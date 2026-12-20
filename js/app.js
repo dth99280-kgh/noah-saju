@@ -27,7 +27,9 @@
   var V20 = global.NOAH.SajuV20;
   var V21 = global.NOAH.SajuV21;
   var V22 = global.NOAH.SajuV22;
+  var V29 = global.NOAH.SajuV29;
   var CC = global.NOAH.SajuCompatCard;
+  var lastCompatCal = null;
 
   var STORE_KEY = 'noah.saju.settings.v2';
   var LEGACY_KEY = 'noah.saju.settings.v1';
@@ -1629,6 +1631,8 @@
     html += '<div class="icat-head"><div><div class="section-label">' + esc(cat.hanja) + ' · ' + esc(cat.title) + '</div>' +
       '<h3>' + esc(cat.title) + '</h3></div><span class="icat-count">' + cat.items.length + '개 항목</span></div>';
     html += '<p class="icat-intro">' + esc(cat.easyIntro || CAT_INTRO[cat.key] || '') + '</p>';
+    /* v2.9 — 재물·경제 장 맨 위에 「내 돈그릇 한눈에」 요약 카드(기존 해석 문장 그대로) */
+    if (cat.key === 'wealth') html += moneyPotCardHTML();
     if (cat.lists) {
       html += '<div class="int-lists two-col">' +
         '<div class="col-box"><div class="col-title good">강점</div><ul class="plain">' + cat.lists.strengths.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' +
@@ -3537,6 +3541,111 @@
     return html;
   }
 
+  /* v2.9 — 궁합 「앞으로 12개월 관계 달력」(2027 정미년)
+   * 달력 판정·문장은 SajuV29가 기존 값(두 사람 월운·세운·일간·일지 관계)만 조합해 만든다. */
+  function compatCalCellHTML(m) {
+    return '<button type="button" class="rc-cell ' + esc(m.tone) + '" data-month="' + m.month + '" aria-pressed="false" aria-controls="rcDetail" aria-label="' +
+      esc(m.label + ' ' + m.ko + ' · ' + m.toneWord) + '">' +
+      '<span class="rc-m">' + esc(m.label) + '</span>' +
+      '<span class="rc-j">' + esc(m.ko) + '</span>' +
+      '<span class="rc-g">' + esc(m.toneWord) + '</span></button>';
+  }
+
+  function compatCalDetailHTML(m) {
+    if (!m) return '<p class="rc-empty">달을 누르면 그 달의 관계 한 줄 조언이 여기에 펼쳐집니다.</p>';
+    var html = '<div class="rc-d-head"><span class="rc-d-no">' + esc(m.label) + '</span>' +
+      '<span class="rc-d-gz">' + esc(m.jeol + '월 · ' + m.ko + '(' + m.hanja + ')') + '</span>' +
+      '<span class="rc-d-tone ' + esc(m.tone) + '">' + esc(m.toneWord) + '</span></div>';
+    html += '<div class="rc-d-advice"><span class="rc-d-k">관계 한 줄 조언</span><p>' + esc(m.advice) + '</p></div>';
+    html += '<div class="rc-d-people">' +
+      '<span class="rc-pill">' + esc(m.a.name) + ' 님 <b>' + esc(m.a.gradeWord) + '</b> · ' + esc(m.a.verdict) + '</span>' +
+      '<span class="rc-pill">' + esc(m.b.name) + ' 님 <b>' + esc(m.b.gradeWord) + '</b> · ' + esc(m.b.verdict) + '</span></div>';
+    html += '<details class="easy-basis rc-basis"><summary>근거 보기</summary><p>' + esc(m.basis) + '</p></details>';
+    return html;
+  }
+
+  function compatSeunChip(p) {
+    var v = p.verdict || '-';
+    var cls = (v === '부합' || v === '부분 부합') ? ' favor' : (v === '어긋남' || v === '견제') ? ' caution' : '';
+    return '<span class="rc-chip' + cls + '">' + esc(p.name) + ' 님 세운 <b>' + esc(v) + '</b></span>';
+  }
+
+  function compatCalendarHTML(res) {
+    if (!V29 || !V29.compatCalendar) return '';
+    var cal = null;
+    try { cal = V29.compatCalendar(res); } catch (e) { cal = null; }
+    lastCompatCal = (cal && cal.ok) ? cal : null;
+    if (!cal || !cal.ok) return '';
+    var html = '<div class="card rc-card" id="compatCalendar">';
+    html += '<div class="card-title"><h2>앞으로 12개월 관계 달력</h2><span class="hint">' + esc(cal.ganji.label) + ' · 달을 누르면 펼쳐져요</span></div>';
+    html += '<div class="rc-chips">' + compatSeunChip(cal.seun.a) + compatSeunChip(cal.seun.b) +
+      '<span class="rc-chip">두 사람 <b>' + esc(cal.pair.summary) + '</b></span></div>';
+    if (cal.samePerson) html += '<p class="notice rc-same">같은 사람의 출생 정보를 양쪽에 입력했습니다. 관계 달력은 참고용으로만 보세요.</p>';
+    html += '<div class="rc-legend"><span class="lg good"><i></i>좋음</span><span class="lg mid"><i></i>보통</span><span class="lg care"><i></i>조심</span></div>';
+    html += '<div class="rc-cal" id="rcCal" role="group" aria-label="' + esc(cal.ganji.label + ' 12달 관계 달력') + '">' +
+      cal.months.map(compatCalCellHTML).join('') + '</div>';
+    html += '<div class="rc-detail" id="rcDetail" aria-live="polite"><p class="rc-empty">달을 누르면 그 달의 관계 한 줄 조언이 여기에 펼쳐집니다.</p></div>';
+    html += '<p class="notice rc-rule">' + esc(cal.rule) + '</p>';
+    html += '<p class="rc-note">' + esc(cal.note) + '</p>';
+    html += '</div>';
+    return html;
+  }
+
+  function bindCompatCalendar() {
+    var cal = lastCompatCal;
+    var wrap = $('#rcCal'), box = $('#rcDetail');
+    if (!cal || !wrap || !box) return;
+    var byMonth = {};
+    (cal.months || []).forEach(function (m) { byMonth[m.month] = m; });
+    box.innerHTML = compatCalDetailHTML(null);
+    $$('.rc-cell', wrap).forEach(function (cell) {
+      cell.addEventListener('click', function () {
+        var mm = parseInt(cell.getAttribute('data-month'), 10);
+        var m = byMonth[mm];
+        if (!m) return;
+        var wasOn = cell.getAttribute('aria-pressed') === 'true';
+        $$('.rc-cell', wrap).forEach(function (c) {
+          c.classList.remove('selected');
+          c.setAttribute('aria-pressed', 'false');
+        });
+        if (wasOn) {
+          box.innerHTML = compatCalDetailHTML(null);
+          return;
+        }
+        cell.classList.add('selected');
+        cell.setAttribute('aria-pressed', 'true');
+        box.innerHTML = compatCalDetailHTML(m);
+      });
+    });
+  }
+
+  /* v2.9 — 재물·경제 장 맨 위 「내 돈그릇 한눈에」 요약 카드 */
+  function moneyPotCardHTML() {
+    if (!V29 || !V29.moneyPot || !lastInterp) return '';
+    var mp = null;
+    try { mp = V29.moneyPot(lastInterp, lastResult, lastAnalysis); } catch (e) { mp = null; }
+    if (!mp || !mp.ok) return '';
+    var html = '<div class="card mp-card" id="moneyPotCard">';
+    html += '<div class="card-title"><h2>' + esc(mp.title) + '</h2><span class="hint">기존 해석 요약</span></div>';
+    html += '<div class="mp-row is-size" data-row="size"><span class="mp-k">' + esc(mp.size.label) + '</span>' +
+      '<div class="mp-size-line"><b class="mp-word" id="mpWord">' + esc(mp.size.word) + '</b>' +
+      '<span class="mp-ratio">재성 ' + esc(mp.size.ratioText) + '</span>' +
+      (mp.size.counts && mp.size.counts.jung != null ? '<span class="mp-counts">정재 ' + mp.size.counts.jung + ' · 편재 ' + mp.size.counts.pyeon + '</span>' : '') + '</div>' +
+      '<span class="mp-bar"><span class="mp-fill" style="width:' + Math.max(0, Math.min(100, mp.size.ratio)) + '%"></span></span>' +
+      (mp.size.line ? '<p class="mp-text">' + esc(mp.size.line) + '</p>' : '') +
+      '<p class="mp-note">' + esc(mp.size.note) + '</p></div>';
+    html += '<div class="mp-row" data-row="strength"><span class="mp-k">' + esc(mp.strength.label) + '</span><p class="mp-text">' + esc(mp.strength.text) + '</p></div>';
+    html += '<div class="mp-row" data-row="caution"><span class="mp-k">' + esc(mp.caution.label) + '</span><p class="mp-text">' + esc(mp.caution.text) + '</p></div>';
+    if (mp.flow) {
+      html += '<div class="mp-row" data-row="flow"><span class="mp-k">' + esc(mp.flow.label) + '</span><p class="mp-text">' + esc(mp.flow.text) + '</p>' +
+        (mp.flow.short ? '<span class="mp-chip">' + esc(mp.flow.year + '년 행동: ' + mp.flow.short) + '</span>' : '') + '</div>';
+    }
+    html += '<details class="easy-basis"><summary>이 요약의 출처 보기</summary><ul>' +
+      (mp.sources || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul><p>' + esc(mp.note) + '</p></details>';
+    html += '</div>';
+    return html;
+  }
+
   /* v1.7 — 궁합 100점 공유 카드(1080×1440 PNG) */
   function compatCardPanelHTML() {
     return '<div class="card cm-card-panel" id="compatCardPanel">' +
@@ -3616,6 +3725,7 @@
       (res.samePerson ? '<p class="notice">같은 사람의 출생 정보를 양쪽에 입력했습니다. 자기 자신과의 비교는 원래 용도가 아니므로 참고용으로만 보세요.</p>' : '') +
       '</div>';
     html += compatScoreHTML(res.score);
+    html += compatCalendarHTML(res);
     html += compatCardPanelHTML();
     html += '<div class="card"><div class="card-title"><h2>관계 비교</h2><span class="hint">쉬운 말 우선</span></div>';
     if (ez) {
@@ -3641,6 +3751,7 @@
     }
     body.innerHTML = html;
     bindCompatCard();
+    bindCompatCalendar();
     if (V12) bindCompatInvite();
   }
 

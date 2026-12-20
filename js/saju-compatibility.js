@@ -701,6 +701,8 @@
       version: VERSION,
       a: sumA,
       b: sumB,
+      /* v2.9 — 두 사람의 2027 월운·세운으로 「12달 관계 달력」을 그릴 때 다시 계산할 수 있도록 정규화한 입력을 남긴다. */
+      inputs: { a: va.person, b: vb.person },
       samePerson: samePerson,
       cards: {
         dayStem: stem, dayBranch: branch, hourBranch: hour,
