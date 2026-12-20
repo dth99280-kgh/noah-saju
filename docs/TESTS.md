@@ -1698,7 +1698,7 @@ v2.3 문장 점검에서 드러난 문제에 적용했습니다. 새 계산·새
 | `verify_newyear.py` · `verify_phase45.py` · `verify_phase6.py` · `verify_interpretation.py` | **105 · 132 · 154 · 88건 통과** |
 | `e2e_test.py` | **564건 통과** |
 | `verify_analysis.py` · `verify_manseryeok.py` · `verify_solar_terms.py` | **33건(4,634건 대조) · 2,450건 · PASS** |
-| `verify_lunar.py` | 계산 엔진 무수정(직전 110,291건 PASS 유지) |
+| `verify_lunar.py` | **110,291건 통과**(100% 일치) |
 
 ## 29-4. 한계·유의
 
