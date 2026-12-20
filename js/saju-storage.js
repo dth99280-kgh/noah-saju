@@ -11,11 +11,15 @@
  *     importBackup(text, mode)           'merge' | 'replace'
  *
  * 기록 하나의 구조
- *   { id, schema, name, createdAt, updatedAt,
+ *   { id, schema, name, memo, createdAt, updatedAt,
  *     input,      // 재계산용 출생 정보 (MR.compute 입력과 같은 모양)
  *     display,    // 목록·공유 카드용 요약 스냅샷
  *     analysis,   // 오행 세력·신강신약·격국·용신 스냅샷
  *     meta }      // 해설자·HARD ROAST 강도·엔진 버전
+ *
+ * v3.9 — 기록마다 짧은 메모(최대 80자)를 둘 수 있고, search()는 기록 화면에 보이는
+ *        정보(이름·메모·생년월일·시간·성별·출생지·한 줄평·사주 글자·양력/음력 등)를 모두 찾는다.
+ *        여러 낱말은 모두 들어 있는 기록만 찾고, 날짜는 구분 기호를 빼고도 비교한다.
  */
 (function (global) {
   'use strict';
@@ -71,6 +75,7 @@
       id: typeof raw.id === 'string' && raw.id ? raw.id.slice(0, 64) : uid(),
       schema: SCHEMA,
       name: str(raw.name, 40),
+      memo: str(raw.memo, 80).trim(),
       createdAt: typeof raw.createdAt === 'string' ? raw.createdAt : isoNow(),
       updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : isoNow(),
       input: {
@@ -213,6 +218,7 @@
       id: opts.id || uid(),
       schema: SCHEMA,
       name: str((opts.name != null ? opts.name : (result.input.name || '')).trim(), 40),
+      memo: str(opts.memo != null ? opts.memo : '', 80).trim(),
       createdAt: opts.createdAt || isoNow(),
       updatedAt: isoNow(),
       input: {
@@ -256,6 +262,7 @@
       rec = makeRecord(result, analysis, interp, {
         id: existing.id, createdAt: existing.createdAt,
         name: opts.name != null ? opts.name : (existing.name || result.input.name || ''),
+        memo: opts.memo != null ? opts.memo : (existing.memo || ''),
         persona: opts.persona, roast: opts.roast
       });
       records = records.map(function (r) { return r.id === existing.id ? rec : r; });
@@ -293,14 +300,49 @@
     try { s.removeItem(KEY); return { ok: true, count: 0 }; } catch (e) { return { ok: false }; }
   }
 
+  function compactText(s) {
+    return String(s == null ? '' : s).toLowerCase().replace(/[\s\-./:()]+/g, '');
+  }
+
+  /* 기록 화면에 보이는 글자를 모두 모은다 — 이름·메모·생년월일·시간·성별·출생지·
+     한 줄평·사주 글자·일간·신강/약·격국·용신. 숨은 값(생년월일 원 숫자 등)은 넣지 않는다. */
+  function searchHay(rec) {
+    var d = rec.display || {};
+    var a = rec.analysis || {};
+    var parts = [
+      rec.name, rec.memo, rec.input && rec.input.name,
+      d.birth, d.lunar, d.place, d.time, d.genderKo, d.briefing,
+      d.dayMaster && d.dayMaster.ko, d.dayMaster && d.dayMaster.hanja,
+      d.calendar === 'lunar' ? '음력' : '양력'
+    ];
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(d.birth || ''));
+    if (m) {
+      var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), da = parseInt(m[3], 10);
+      parts.push(y + '년 ' + mo + '월 ' + da + '일', y + '년생');
+    }
+    (d.pillars || []).forEach(function (p) {
+      if (!p) return;
+      parts.push(p.ko, p.hanja, p.stemKo, p.branchKo);
+    });
+    if (a.strength && a.strength.traditional) parts.push(a.strength.traditional.label);
+    if (a.gyeokguk) parts.push(a.gyeokguk.name);
+    if (a.yongsin && a.yongsin.eokbu) parts.push(a.yongsin.eokbu.element, a.yongsin.eokbu.tenGod);
+    return parts.filter(Boolean).join(' ');
+  }
+
   function search(q) {
     var query = str(q).trim().toLowerCase();
     var records = list().slice().sort(function (a, b) { return (b.updatedAt || '').localeCompare(a.updatedAt || ''); });
     if (!query) return records;
+    var tokens = query.split(/\s+/).filter(Boolean);
     return records.filter(function (r) {
-      var hay = [r.name, r.input.name, r.display.birth, r.display.lunar, r.display.place, r.display.dayMaster && r.display.dayMaster.ko]
-        .filter(Boolean).join(' ').toLowerCase();
-      return hay.indexOf(query) >= 0;
+      var hay = searchHay(r).toLowerCase();
+      var chay = compactText(hay);
+      return tokens.every(function (t) {
+        if (hay.indexOf(t) >= 0) return true;
+        var ct = compactText(t);
+        return ct.length >= 2 && chay.indexOf(ct) >= 0;
+      });
     });
   }
 

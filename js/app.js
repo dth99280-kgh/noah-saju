@@ -36,6 +36,7 @@
   var V35 = global.NOAH.SajuV35;
   var V37 = global.NOAH.SajuV37;
   var V38 = global.NOAH.SajuV38;
+  var V39 = global.NOAH.SajuV39;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -3237,11 +3238,15 @@
     html += '<h4>' + esc(d.label) + (mode === 'A' ? ' <span class="grade ' + (d.strength === '높음' ? 'high' : d.strength === '보통' ? 'mid' : 'low') + '">근거 ' + esc(d.strength) + '</span>' : '') + '</h4>';
     html += '<div class="dim-value">' + esc(mode === 'A' ? d.primaryLabel : d.valueLabel) + '</div>';
     if (mode === 'A') {
+      /* v3.9: 행 라벨(행동 가설·반대)과 엔진 문장 앞의 같은 접두어가 겹쳐 보이지 않게
+         표시할 때만 접두어를 떼어 낸다(js/saju-blind.js 출력은 그대로). */
+      var modernText = V39 && V39.cleanBlindText ? V39.cleanBlindText('modern', d.modern) : d.modern;
+      var counterText = V39 && V39.cleanBlindText ? V39.cleanBlindText('counter', d.counter) : d.counter;
       html += '<div class="dim-meta">대안: ' + (d.alternatives.length ? d.alternatives.map(function (a) { return esc(a.label); }).join(' / ') : '없음') + '</div>';
       html += '<div class="dim-row"><b>근거</b> ' + esc(d.evidence) + '</div>';
       html += '<div class="dim-row"><b>전통</b> ' + esc(d.traditional) + '</div>';
-      html += '<div class="dim-row"><b>행동 가설</b> ' + esc(d.modern) + '</div>';
-      html += '<div class="dim-row"><b>반대</b> ' + esc(d.counter) + '</div>';
+      html += '<div class="dim-row"><b>행동 가설</b> ' + esc(modernText) + '</div>';
+      html += '<div class="dim-row"><b>반대</b> ' + esc(counterText) + '</div>';
       if (d.generic) html += '<div class="dim-note">바넘 위험: 구조적 근거가 약해 누구에게나 해당할 수 있는 설명으로 표시했습니다. 비교에서 판단 보류로 셉니다.</div>';
     } else {
       html += '<div class="dim-meta">' + esc(d.question) + '</div>';
@@ -4671,6 +4676,8 @@
   var EX = global.NOAH.SajuExport;
   var recordQuery = '';
   var recordSortMode = 'recent';
+  var recordFilter = 'all';
+  var recordComposing = false;
   var lastShare = null;
   var shareBusy = false;
 
@@ -4855,6 +4862,9 @@
   function allRecords() {
     if (!ST) return [];
     var arr = ST.search(recordQuery);
+    if (recordFilter === 'male' || recordFilter === 'female') {
+      arr = arr.filter(function (r) { return r.input && r.input.gender === recordFilter; });
+    }
     if (recordSortMode === 'name') {
       arr.sort(function (a, b) { return recordDisplayName(a).localeCompare(recordDisplayName(b), 'ko'); });
     } else if (recordSortMode === 'birth') {
@@ -4890,6 +4900,10 @@
       '<div class="rec-chips">' + chips.join('') + '</div>' +
       (pillars ? '<div class="rec-pillars">' + pillars + '</div>' : '') +
       (d.briefing ? '<p class="rec-brief">' + esc(d.briefing) + '</p>' : '') +
+      (rec.memo ? '<p class="v39-rec-memo"><span>메모</span> ' + esc(rec.memo) + '</p>' : '') +
+      '<div class="v39-memo-edit" hidden><input type="text" maxlength="80" aria-label="기록 메모" placeholder="예: 친구, 상담용, 엄마 사주" value="' + esc(rec.memo || '') + '">' +
+      '<button class="btn primary small" data-act="memo-save" type="button">저장</button>' +
+      '<button class="btn ghost small" data-act="memo-cancel" type="button">취소</button></div>' +
       '<div class="rec-rename" hidden><input type="text" maxlength="40" aria-label="새 이름" value="' + esc(rec.name || '') + '">' +
       '<button class="btn primary small" data-act="rename-save" type="button">저장</button>' +
       '<button class="btn ghost small" data-act="rename-cancel" type="button">취소</button></div>' +
@@ -4900,6 +4914,7 @@
       '<div class="rec-actions">' +
       '<button class="btn primary small" data-act="view" type="button">다시 보기</button>' +
       '<button class="btn ghost small" data-act="rename" type="button">이름 수정</button>' +
+      '<button class="btn ghost small" data-act="memo" type="button">메모 수정</button>' +
       '<button class="btn ghost small danger" data-act="delete" type="button">삭제</button>' +
       '</div></article>';
   }
@@ -4913,7 +4928,6 @@
     var kb = bytes ? (Math.round(bytes / 102.4) / 10) + 'KB' : '0KB';
     var msg = [
       '<span>기록 <b>' + stats.count + '</b>건</span>',
-      recordQuery ? '<span>검색 결과 <b>' + shown + '</b>건</span>' : '',
       '<span>사용 용량 약 <b>' + kb + '</b></span>',
       '<span>최대 ' + (ST ? ST.MAX_RECORDS : 0) + '건</span>',
       '<span>이 기기에만 저장</span>'
@@ -4921,6 +4935,39 @@
     if (stats.error === 'NO_STORAGE') msg += ' · <b>저장소를 쓸 수 없음</b>(시크릿 모드?)';
     else if (stats.error === 'CORRUPT') msg += ' · <b>저장 데이터 손상</b> — 백업으로 복원하세요';
     box.innerHTML = msg;
+  }
+
+  function recordFilterLabel() {
+    return recordFilter === 'male' ? '남성' : recordFilter === 'female' ? '여성' : '';
+  }
+
+  function renderRecordCount(shown, total) {
+    var box = $('#v39RecordCount');
+    if (!box) return;
+    var q = recordQuery.trim();
+    var fl = recordFilterLabel();
+    var msg;
+    if (!total) msg = '저장된 기록이 없습니다.';
+    else if (q && fl) msg = '검색어 ‘' + esc(q) + '’ · ' + fl + ' 결과 <b>' + shown + '</b>건 <small>/ 전체 ' + total + '건</small>';
+    else if (q) msg = '검색어 ‘' + esc(q) + '’ 결과 <b>' + shown + '</b>건 <small>/ 전체 ' + total + '건</small>';
+    else if (fl) msg = fl + ' 기록 <b>' + shown + '</b>건 <small>/ 전체 ' + total + '건</small>';
+    else msg = '전체 기록 <b>' + total + '</b>건';
+    box.innerHTML = msg;
+  }
+
+  function syncRecordSearchUI() {
+    var input = $('#recordSearch');
+    var clear = $('#recordSearchClear');
+    if (input && !recordComposing && input.value !== recordQuery) input.value = recordQuery;
+    if (clear) clear.hidden = !(input && input.value);
+  }
+
+  function syncRecordFilterChips() {
+    $$('.v39-filter-chip').forEach(function (b) {
+      var on = b.getAttribute('data-rec-filter') === recordFilter;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.classList.toggle('is-on', on);
+    });
   }
 
   function renderRecordSelects(arr) {
@@ -4942,17 +4989,48 @@
     b.value = ids.indexOf(prevB) >= 0 && prevB !== a.value ? prevB : (ids.length > 1 ? ids[1] : ids[0]);
   }
 
+  function recordEmptyHTML(total) {
+    if (!total) {
+      return '<div class="rec-empty">' +
+        '아직 저장된 분석이 없습니다.<br>사주를 계산한 뒤 결과 화면의 <b>이 분석 저장</b>을 누르거나, 설정에서 자동 저장을 켜세요.' +
+        '</div>';
+    }
+    var q = recordQuery.trim();
+    var fl = recordFilterLabel();
+    var title, sub, acts = [];
+    if (q && fl) {
+      title = '검색어 ‘' + esc(q) + '’과 ' + fl + ' 필터에 맞는 기록이 없습니다.';
+      sub = '다른 검색어를 쓰거나 검색어를 지우고, 필터를 ‘전체’로 바꿔 보세요.';
+      acts.push('<button class="btn primary small v39-empty-btn" type="button" data-empty-act="clear-query">검색어 지우기</button>');
+      acts.push('<button class="btn ghost small v39-empty-btn" type="button" data-empty-act="clear-filter">전체 보기</button>');
+    } else if (q) {
+      title = '검색어 ‘' + esc(q) + '’과 맞는 기록이 없습니다.';
+      sub = '이름·생년월일·메모·한 줄평에 있는 말로 다시 찾아보세요.';
+      acts.push('<button class="btn primary small v39-empty-btn" type="button" data-empty-act="clear-query">검색어 지우기</button>');
+    } else {
+      title = fl + ' 필터에 맞는 기록이 없습니다.';
+      sub = '필터를 ‘전체’로 바꾸면 저장된 기록 ' + total + '건을 모두 볼 수 있어요.';
+      acts.push('<button class="btn primary small v39-empty-btn" type="button" data-empty-act="clear-filter">전체 보기</button>');
+    }
+    return '<div class="rec-empty v39-empty">' +
+      '<p class="v39-empty-title">' + title + '</p>' +
+      '<p class="v39-empty-sub">' + sub + '</p>' +
+      '<div class="v39-empty-actions">' + acts.join('') + '</div>' +
+      '</div>';
+  }
+
   function renderRecords() {
     if (!ST) { toast('기록 모듈을 불러오지 못했습니다.'); return; }
     var all = allRecords();
     var total = ST.list().length;
     renderRecordStats(total, all.length);
+    renderRecordCount(all.length, total);
+    syncRecordSearchUI();
+    syncRecordFilterChips();
     var list = $('#recordList');
     if (!list) return;
     if (!all.length) {
-      list.innerHTML = '<div class="rec-empty">' +
-        (total ? '검색어와 맞는 기록이 없습니다.' : '아직 저장된 분석이 없습니다.<br>사주를 계산한 뒤 결과 화면의 <b>이 분석 저장</b>을 누르거나, 설정에서 자동 저장을 켜세요.') +
-        '</div>';
+      list.innerHTML = recordEmptyHTML(total);
     } else {
       list.innerHTML = '<div class="rec-list">' + all.map(recordItemHTML).join('') + '</div>';
     }
@@ -5001,6 +5079,19 @@
     var list = $('#recordList');
     if (!list) return;
     list.addEventListener('click', function (ev) {
+      var eact = ev.target.closest ? ev.target.closest('[data-empty-act]') : null;
+      if (eact) {
+        var eactName = eact.getAttribute('data-empty-act');
+        if (eactName === 'clear-query') {
+          recordQuery = '';
+          var si = $('#recordSearch');
+          if (si) { si.value = ''; si.focus(); }
+        } else if (eactName === 'clear-filter') {
+          recordFilter = 'all';
+        }
+        renderRecords();
+        return;
+      }
       var btn = ev.target.closest ? ev.target.closest('[data-act]') : null;
       if (!btn) return;
       var item = btn.closest('.rec-item');
@@ -5008,8 +5099,10 @@
       var id = item.getAttribute('data-id');
       var rec = ST.get(id);
       var act = btn.getAttribute('data-act');
+      if (!rec) return;
       if (act === 'view') { openRecord(rec); return; }
       if (act === 'rename') {
+        var mp0 = item.querySelector('.v39-memo-edit'); if (mp0) mp0.hidden = true;
         item.querySelector('.rec-rename').hidden = false;
         var inp = item.querySelector('.rec-rename input');
         if (inp) { inp.focus(); inp.select(); }
@@ -5026,7 +5119,34 @@
         toast('이름을 ' + (name ? '"' + name + '"(으)로' : '비움') + ' 바꿨습니다.');
         return;
       }
-      if (act === 'delete') { item.querySelector('.rec-confirm').hidden = false; return; }
+      if (act === 'memo') {
+        var rn0 = item.querySelector('.rec-rename'); if (rn0) rn0.hidden = true;
+        var mp = item.querySelector('.v39-memo-edit');
+        if (mp) {
+          mp.hidden = false;
+          var mi = mp.querySelector('input');
+          if (mi) { mi.focus(); mi.select(); }
+        }
+        return;
+      }
+      if (act === 'memo-cancel') { var mpc = item.querySelector('.v39-memo-edit'); if (mpc) mpc.hidden = true; return; }
+      if (act === 'memo-save') {
+        var mpSave = item.querySelector('.v39-memo-edit');
+        var minp = mpSave ? mpSave.querySelector('input') : null;
+        var memo = minp ? minp.value.trim() : '';
+        if (memo.length > 80) memo = memo.slice(0, 80);
+        var mres = ST.update(id, { memo: memo });
+        if (!mres.ok) { recordError('메모를 저장하지 못했습니다.'); return; }
+        renderRecords();
+        toast(memo ? '메모를 저장했습니다.' : '메모를 지웠습니다.');
+        return;
+      }
+      if (act === 'delete') {
+        var mp1 = item.querySelector('.v39-memo-edit'); if (mp1) mp1.hidden = true;
+        var rn1 = item.querySelector('.rec-rename'); if (rn1) rn1.hidden = true;
+        item.querySelector('.rec-confirm').hidden = false;
+        return;
+      }
       if (act === 'delete-cancel') { item.querySelector('.rec-confirm').hidden = true; return; }
       if (act === 'delete-yes') {
         var del = ST.remove(id);
@@ -5384,9 +5504,43 @@
   }
 
   /* ---------- 시작 ---------- */
+  function clearRecordSearch() {
+    recordQuery = '';
+    var si = $('#recordSearch');
+    if (si) si.value = '';
+    renderRecords();
+    if (si) si.focus();
+  }
+
   function bindRecordsView() {
     var search = $('#recordSearch');
-    if (search) search.addEventListener('input', function () { recordQuery = search.value; renderRecords(); });
+    if (search) {
+      search.addEventListener('compositionstart', function () { recordComposing = true; });
+      search.addEventListener('compositionend', function () {
+        recordComposing = false;
+        recordQuery = search.value;
+        renderRecords();
+      });
+      search.addEventListener('input', function (ev) {
+        /* 한글 IME 조합 중에는 목록을 다시 그리지 않고, 조합이 끝난 뒤에 거른다.
+           입력칸 자체는 다시 만들지 않으므로 조합·포커스가 유지된다. */
+        if (recordComposing || (ev && ev.isComposing)) { syncRecordSearchUI(); return; }
+        recordQuery = search.value;
+        renderRecords();
+      });
+      search.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && search.value) { ev.preventDefault(); clearRecordSearch(); }
+      });
+    }
+    var clearBtn = $('#recordSearchClear');
+    if (clearBtn) clearBtn.addEventListener('click', clearRecordSearch);
+    $$('.v39-filter-chip').forEach(function (chip) {
+      chip.addEventListener('click', function () {
+        var f = chip.getAttribute('data-rec-filter');
+        recordFilter = (f === 'male' || f === 'female') ? f : 'all';
+        renderRecords();
+      });
+    });
     var sortBtn = $('#recordSort');
     if (sortBtn) sortBtn.addEventListener('click', function () {
       recordSortMode = recordSortMode === 'recent' ? 'name' : recordSortMode === 'name' ? 'birth' : 'recent';
@@ -5396,6 +5550,23 @@
     if (saveCur) saveCur.addEventListener('click', function () { saveCurrentResult(false); renderRecords(); });
     var cmp = $('#compareBtn');
     if (cmp) cmp.addEventListener('click', renderCompare);
+    var qc = $('#quickCompatBtn');
+    if (qc) qc.addEventListener('click', function () {
+      var errBox = $('#compareError');
+      function showErr(m) {
+        if (errBox) { errBox.innerHTML = '<ul><li>' + esc(m) + '</li></ul>'; errBox.classList.add('show'); }
+        else toast(m);
+      }
+      if (errBox) { errBox.innerHTML = ''; errBox.classList.remove('show'); }
+      var a = ST ? ST.get($('#compareA').value) : null;
+      var b = ST ? ST.get($('#compareB').value) : null;
+      if (!a || !b) { showErr('궁합을 볼 기록 2개를 선택해 주세요.'); return; }
+      if (a.id === b.id) { showErr('서로 다른 기록 2개를 선택해 주세요.'); return; }
+      if (!V39 || !V39.quickCompat) { showErr('궁합 연결 모듈을 불러오지 못했습니다.'); return; }
+      var res = V39.quickCompat(a, b);
+      if (!res || !res.ok) { showErr((res && res.error) || '궁합 화면으로 넘기지 못했습니다.'); return; }
+      toast(recordDisplayName(a) + ' ↔ ' + recordDisplayName(b) + ' 궁합을 불러왔습니다.');
+    });
     bindRecordList();
     var panel = $('#recordDataPanel');
     if (panel) {

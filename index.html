@@ -42,6 +42,7 @@
 <link rel="stylesheet" href="css/v36.css">
 <link rel="stylesheet" href="css/v37.css">
 <link rel="stylesheet" href="css/v38.css">
+<link rel="stylesheet" href="css/v39.css">
 </head>
 <body>
 
@@ -644,23 +645,36 @@
       </div>
       <p class="notice" style="margin-top:0">기록은 <b>이 기기의 브라우저 저장소(localStorage)</b>에만 저장됩니다. 서버 저장·전송이 없고, 백업 파일은 사용자가 직접 내려받습니다.</p>
       <div class="rec-toolbar">
-        <input type="search" id="recordSearch" placeholder="이름·별명·생년월일로 검색" aria-label="분석 기록 검색" autocomplete="off">
+        <div class="v39-rec-search">
+          <input type="search" id="recordSearch" placeholder="이름·생년월일·메모로 검색" aria-label="분석 기록 검색" autocomplete="off" enterkeyhint="search">
+          <button class="v39-search-clear" id="recordSearchClear" type="button" aria-label="검색어 지우기" hidden>✕</button>
+        </div>
         <button class="btn small" id="recordSaveCurrent" type="button">현재 결과 저장</button>
         <button class="btn ghost small" id="recordSort" type="button" aria-label="정렬 바꾸기">최신순</button>
       </div>
+      <div class="v39-filter-row" role="group" aria-label="기록 거르기">
+        <span class="v39-filter-label">보기</span>
+        <button class="v39-filter-chip is-on" type="button" data-rec-filter="all" aria-pressed="true">전체</button>
+        <button class="v39-filter-chip" type="button" data-rec-filter="male" aria-pressed="false">남성</button>
+        <button class="v39-filter-chip" type="button" data-rec-filter="female" aria-pressed="false">여성</button>
+      </div>
       <div class="rec-stats" id="recordStats" aria-live="polite"></div>
+      <p class="v39-rec-count" id="v39RecordCount" aria-live="polite"></p>
       <div class="inline-error" id="recordError" role="alert"></div>
       <div id="recordList"></div>
     </div>
 
     <div class="card">
       <div class="card-title"><h2>분석 결과 비교</h2><span class="hint">저장된 기록 2개</span></div>
-      <div class="rec-compare-pick">
+      <div class="rec-compare-pick v39-compare-pick">
         <div class="field"><label for="compareA">기록 A</label><select id="compareA"></select></div>
         <div class="field"><label for="compareB">기록 B</label><select id="compareB"></select></div>
-        <button class="btn primary" id="compareBtn" type="button">나란히 비교</button>
+        <div class="v39-compare-btns">
+          <button class="btn primary" id="compareBtn" type="button">나란히 비교</button>
+          <button class="btn ghost" id="quickCompatBtn" type="button">궁합 보기</button>
+        </div>
       </div>
-      <p class="notice">원국·오행 세력·신강/신약·격국·용신을 같은 기준으로 나란히 놓습니다. 우열이나 점수를 매기지 않습니다.</p>
+      <p class="notice">원국·오행 세력·신강/신약·격국·용신을 같은 기준으로 나란히 놓습니다. 우열이나 점수를 매기지 않습니다. 「궁합 보기」는 고른 두 기록으로 기존 궁합 화면을 채워 100점 환산·관계 유형·12달 달력까지 바로 계산합니다.</p>
       <div class="inline-error" id="compareError" role="alert"></div>
     </div>
     <div id="recordCompareBody"></div>
@@ -801,8 +815,8 @@
 </main>
 
 <footer class="app-footer">
-  <p><strong>NOAH SAJU v3.8</strong> · NOAH SYSTEM · 계산 엔진 NOAH PRECISION SAJU v1.0 · 구조 분석 NOAH STRUCTURE ANALYSIS v2.0</p>
-  <p>인생 흐름 NOAH TIMELINE v1.0 · 블라인드 NOAH BLIND AUDIT v1.0 · 궁합 NOAH COMPATIBILITY v1.1 · 신년운세 NOAH NEW YEAR v1.0 · 질문 답변 v1.2 · 택일·일간 페이지 v1.3 · 주제별 리포트 v1.4 · 한마디·스레드·숏폼 v1.5 · 배치·가독성 v1.6 · 궁합 카드·홈 정리 v1.7 · 가독성 4종 통합 v1.8 · 한 장씩 넘겨 보기 v1.9 · 원국·비교·대운 강조 v2.0 · 원국 아코디언·궁합 요약 v2.1 · 내 사주 한눈에·프로필 전환 v2.2 · 12띠 24문장·사주 맞춤 해석 v2.3 · 답변 품질·근거 중심 문장 v2.4 · 반복 안내 정리·문장 다듬기 v2.5 · 3층 연결·생활 장면 v2.6 · 40항목·궁합 장면 v2.7 · 12달 실천 장면·전수 교정 v2.8 · 궁합 12달 관계 달력·돈그릇 v2.9 · 관계 유형 맞춤·돈그릇 조합·3년 흐름 v3.0 · 관계 유형 8종 확장·말하기 카드 v3.1 · 말랑 라이트 전면 개편·쉬운 설명 v3.2 · 14장 이 장 한눈에·용어 풀이 확장 v3.3 · 신년·궁합 이야기형 풀이 v3.4 · 주제별 리포트 21종 쉬운 풀이 v3.5 · PWA 홈 화면 설치·오프라인 v3.6 · 오늘·택일 쉬운 풀이 v3.7 · 블라인드·용어 사전 다듬기 v3.8</p>
+  <p><strong>NOAH SAJU v3.9</strong> · NOAH SYSTEM · 계산 엔진 NOAH PRECISION SAJU v1.0 · 구조 분석 NOAH STRUCTURE ANALYSIS v2.0</p>
+  <p>인생 흐름 NOAH TIMELINE v1.0 · 블라인드 NOAH BLIND AUDIT v1.0 · 궁합 NOAH COMPATIBILITY v1.1 · 신년운세 NOAH NEW YEAR v1.0 · 질문 답변 v1.2 · 택일·일간 페이지 v1.3 · 주제별 리포트 v1.4 · 한마디·스레드·숏폼 v1.5 · 배치·가독성 v1.6 · 궁합 카드·홈 정리 v1.7 · 가독성 4종 통합 v1.8 · 한 장씩 넘겨 보기 v1.9 · 원국·비교·대운 강조 v2.0 · 원국 아코디언·궁합 요약 v2.1 · 내 사주 한눈에·프로필 전환 v2.2 · 12띠 24문장·사주 맞춤 해석 v2.3 · 답변 품질·근거 중심 문장 v2.4 · 반복 안내 정리·문장 다듬기 v2.5 · 3층 연결·생활 장면 v2.6 · 40항목·궁합 장면 v2.7 · 12달 실천 장면·전수 교정 v2.8 · 궁합 12달 관계 달력·돈그릇 v2.9 · 관계 유형 맞춤·돈그릇 조합·3년 흐름 v3.0 · 관계 유형 8종 확장·말하기 카드 v3.1 · 말랑 라이트 전면 개편·쉬운 설명 v3.2 · 14장 이 장 한눈에·용어 풀이 확장 v3.3 · 신년·궁합 이야기형 풀이 v3.4 · 주제별 리포트 21종 쉬운 풀이 v3.5 · PWA 홈 화면 설치·오프라인 v3.6 · 오늘·택일 쉬운 풀이 v3.7 · 블라인드·용어 사전 다듬기 v3.8 · 기록 검색·빠른 궁합 v3.9</p>
   <p>사주명리학은 과학적으로 검증된 성격 진단이나 미래 예측 수단이 아닙니다. 이 앱의 결과는 전통 명리학의 계산 규칙에 따른 참고 자료입니다.</p>
   <p>계산은 브라우저에서만 이루어지며, 입력한 출생 정보는 서버로 전송되지 않습니다. 저장한 분석 기록은 이 기기의 브라우저에만 남고, 서버에는 아무것도 보관하지 않습니다.</p>
 </footer>
@@ -870,6 +884,7 @@
 <script src="js/saju-v36.js"></script>
 <script src="js/saju-v37.js"></script>
 <script src="js/saju-v38.js"></script>
+<script src="js/saju-v39.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

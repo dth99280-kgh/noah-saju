@@ -1,0 +1,294 @@
+/* ============================================================
+   NOAH SAJU v3.9 — 기록 검색 · 필터 · 메모 · 빠른 궁합
+   ------------------------------------------------------------------
+   1) 기록 검색 입력(.v39-rec-search): 44px 높이 · ✕ 지우기 버튼(44×44) · IME 유지
+   2) 보기 필터 칩(.v39-filter-row · .v39-filter-chip) 전체/남성/여성
+   3) 결과 개수 줄(.v39-rec-count) · 빈 상태(.v39-empty) 안내와 지우기 버튼
+   4) 기록 메모(.v39-rec-memo · .v39-memo-edit)
+   5) 비교 카드의 두 버튼(.v39-compare-btns) — 「나란히 비교」 · 「궁합 보기」
+   6) css/v38.css 뒤에 로드한다.
+   ============================================================ */
+
+/* ---------- 1. 검색 입력 ---------- */
+html[data-theme] .v39-rec-search {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 0;
+  display: block;
+}
+html[data-theme] .v39-rec-search input[type="search"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 48px 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+html[data-theme] .v39-rec-search input[type="search"]::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+html[data-theme] .v39-rec-search input[type="search"]:focus {
+  outline: none;
+  border-color: var(--gold);
+  box-shadow: 0 0 0 2px var(--line-strong);
+}
+html[data-theme] .v39-rec-search input[type="search"]::-webkit-search-cancel-button,
+html[data-theme] .v39-rec-search input[type="search"]::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+html[data-theme] .v39-search-clear {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v39-search-clear[hidden] {
+  display: none;
+}
+html[data-theme] .v39-search-clear:hover {
+  color: var(--text);
+  background: var(--surface-3, rgba(120, 90, 75, 0.08));
+}
+html[data-theme] .v39-search-clear:focus-visible {
+  outline: 2px solid var(--lav-strong);
+  outline-offset: -4px;
+}
+
+/* ---------- 2. 보기 필터 ---------- */
+html[data-theme] .v39-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+html[data-theme] .v39-filter-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-right: 2px;
+}
+html[data-theme] .v39-filter-chip {
+  min-height: 40px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v39-filter-chip.is-on,
+html[data-theme] .v39-filter-chip[aria-pressed="true"] {
+  border-color: var(--lav-line);
+  background: var(--lav-s);
+  color: var(--lav-ink);
+}
+html[data-theme] .v39-filter-chip:focus-visible {
+  outline: 2px solid var(--lav-strong);
+  outline-offset: 1px;
+}
+
+/* ---------- 3. 결과 개수 · 빈 상태 ---------- */
+html[data-theme] .v39-rec-count {
+  margin: 6px 0 0;
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--text-dim);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .v39-rec-count b {
+  color: var(--gold);
+  font-weight: 800;
+}
+html[data-theme] .v39-rec-count small {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+html[data-theme] .v39-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 24px 16px;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .v39-empty-title {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.55;
+  color: var(--text);
+}
+html[data-theme] .v39-empty-sub {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+html[data-theme] .v39-empty-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+html[data-theme] .v39-empty-btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 99px;
+  font-weight: 800;
+}
+
+/* ---------- 4. 기록 메모 ---------- */
+html[data-theme] .v39-rec-memo {
+  margin: 8px 0 0;
+  padding: 7px 10px;
+  border-left: 3px solid var(--lav-line);
+  border-radius: 0 8px 8px 0;
+  background: var(--lav-s);
+  color: var(--lav-ink);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .v39-rec-memo span {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  border: 1px solid var(--lav-line);
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.4;
+}
+html[data-theme] .v39-memo-edit {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+html[data-theme] .v39-memo-edit[hidden] {
+  display: none;
+}
+html[data-theme] .v39-memo-edit input {
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--lav-line);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.86rem;
+  box-sizing: border-box;
+}
+html[data-theme] .v39-memo-edit input:focus {
+  outline: none;
+  border-color: var(--lav-strong);
+  box-shadow: 0 0 0 2px var(--lav-line);
+}
+html[data-theme] .v39-memo-edit .btn {
+  min-height: 44px;
+}
+
+/* ---------- 5. 비교 카드의 두 버튼 ---------- */
+html[data-theme] .v39-compare-pick {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+}
+html[data-theme] .v39-compare-btns {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 112px;
+  align-self: end;
+}
+html[data-theme] .v39-compare-btns .btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+html[data-theme] .rec-actions .btn {
+  min-height: 40px;
+}
+
+/* ---------- 6. 좁은 화면 ---------- */
+@media (max-width: 620px) {
+  /* 기록 카드 버튼 4개(다시 보기·이름 수정·메모 수정·삭제)를 2×2로 가지런히 */
+  html[data-theme] .rec-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+  html[data-theme] .rec-actions .btn {
+    width: 100%;
+    min-width: 0;
+  }
+}
+@media (max-width: 520px) {
+  html[data-theme] .v39-compare-pick {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme] .v39-compare-btns {
+    flex-direction: row;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  html[data-theme] .v39-compare-btns .btn {
+    flex: 1 1 120px;
+  }
+}
+@media (max-width: 359px) {
+  html[data-theme] .v39-rec-search input[type="search"] {
+    font-size: 0.84rem;
+    padding: 10px 44px 10px 10px;
+  }
+  html[data-theme] .v39-search-clear {
+    width: 44px;
+    height: 44px;
+  }
+  html[data-theme] .v39-filter-chip {
+    padding: 7px 11px;
+    font-size: 0.76rem;
+  }
+  html[data-theme] .v39-rec-count {
+    font-size: 0.78rem;
+  }
+  html[data-theme] .v39-compare-btns .btn {
+    flex: 1 1 100%;
+  }
+}
