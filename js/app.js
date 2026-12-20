@@ -35,6 +35,7 @@
   var V34 = global.NOAH.SajuV34;
   var V35 = global.NOAH.SajuV35;
   var V37 = global.NOAH.SajuV37;
+  var V38 = global.NOAH.SajuV38;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -3202,6 +3203,7 @@
     }
     blindSteps();
     renderBlindReady();
+    if (V38 && V38.refreshBlind) { try { V38.refreshBlind(); } catch (e) { } }
   }
 
   function renderBlindReady() {
@@ -3322,10 +3324,12 @@
     html += '<div class="hero-actions" style="margin-top:12px"><button class="btn ghost small" id="blindReset" type="button">처음부터 다시</button></div>';
     html += '</div>';
     box.innerHTML = html;
+    if (V38 && V38.decorate) { try { V38.decorate(box); } catch (e) { } }
     var reset = $('#blindReset');
     if (reset) reset.addEventListener('click', function () {
       blindSession.reset();
       blindPure = null; blindActual = null; blindComparison = null;
+      if (V38 && V38.clearBlindFacts) { try { V38.clearBlindFacts(); } catch (e) { } }
       $('#blindBody').innerHTML = '';
       $('#blindSealedA').innerHTML = '';
       $('#blindCompare').innerHTML = '';
@@ -3378,6 +3382,7 @@
       blindComparison = null;
       var body = $('#blindBody');
       body.innerHTML = (blindPure ? '' : '') + blindActualHTML(blindActual);
+      if (V38 && V38.decorate) { try { V38.decorate(body); } catch (e) { } }
       $('#badgeB').textContent = 'B 봉인 완료';
       $('#badgeB').className = 'badge done';
       if ($('#blindSubmitB')) $('#blindSubmitB').textContent = 'B 다시 분석하기';
@@ -3403,6 +3408,7 @@
       return;
     }
     setInlineError('#blindAError', []);
+    if (V38 && V38.setBlindFacts) { try { V38.setBlindFacts(result, analysis); } catch (e) { } }
     blindComparison = null;
     $('#blindAFormWrap').hidden = true;
     $('#blindAHave').hidden = true;
@@ -3412,6 +3418,7 @@
       '<span class="chip">' + (blindPure.facts.threePillar ? '삼주' : '사주') + '</span></div>' +
       '<p class="notice" style="margin-bottom:0">A 결과는 동결(freeze)되어 이후 단계에서 수정할 수 없습니다. B를 답하기 전에 A를 읽으면 답변이 끌릴 수 있어 아래에 접어 두었습니다.</p>' +
       '<details class="basis"><summary>A 결과 펼쳐 보기 (B 답변 후 권장)</summary><div class="basis-body">' + blindPureHTML(blindPure) + '</div></details>';
+    if (V38 && V38.decorate) { try { V38.decorate($('#blindSealedA')); } catch (e) { } }
     $('#badgeA').textContent = 'A 봉인 완료';
     $('#badgeA').className = 'badge done';
     blindSteps();

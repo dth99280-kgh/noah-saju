@@ -201,7 +201,7 @@
     /* 1문단 — 오늘 일진(간지·십성)과 내 일간의 관계, 내 원국과의 관계 */
     var p1 = [];
     p1.push('오늘 ' + T('일진') + '은 ' + f.dayKo + '일이에요.');
-    p1.push(f.whoPos + ' ' + T('일간') + ' ' + f.dayMaster + '(' + f.dayEl + ')에게 오늘 천간 ' +
+    p1.push(f.whoPos + ' ' + T('일간') + ' ' + f.dayMaster + '(' + f.dayEl + ')에게 천간 ' +
       f.stemKo + partEun(f.stemKo) + ' ' + T(f.stemGod) + ', 지지 ' + f.branchKo + partEun(f.branchKo) + ' ' +
       T(f.branchGod) + ro(f.branchGod) + ' 들어와요.');
     var g1 = godEasy(f.stemGod), g2 = godEasy(f.branchGod);
@@ -212,7 +212,8 @@
     }
     var bits = relSummaryBits({ items: f.relItems });
     if (bits.length) {
-      p1.push('내 원국과는 ' + bits.map(function (b) { return b.html; }).join(', ') + partGa(bits[bits.length - 1].type) + ' 엮여요.');
+      /* '천간합 2개'처럼 개수로 끝나는 말 뒤에는 받침과 무관하게 '가'를 붙인다(개이 ✗ → 개가 ○). */
+      p1.push('내 원국과는 ' + bits.map(function (b) { return b.html; }).join(', ') + '가 엮여요.');
       p1.push(todayRelCaution(f));
     } else {
       p1.push(f.dayKo + '일은 내 원국과 부딪히거나 얽히는 관계가 거의 없는 담백한 날이에요.');
@@ -252,10 +253,10 @@
 
     if (f.favorEl && EL_ADJ[f.favorEl]) {
       var tail;
-      if (f.verdict === '어긋남') tail = '새로 벌이기보다 몸을 풀고 정리하는 쪽에 써 보세요.';
-      else if (f.verdict === '혼재' || f.verdict === '견제' || f.verdict === '중립') tail = '작은 확인 하나를 곁들이면 흔들림을 줄일 수 있어요.';
-      else tail = '일 하나를 곁들이면 하루가 한결 부드러워요.';
-      p3.push(f.dayKo + '일의 행운 포인트는 ' + elKo(f.favorEl) + '(' + f.favorEl + ') 기운이에요 — ' + EL_ADJ[f.favorEl] + ' ' + tail);
+      if (f.verdict === '어긋남') tail = '새로 벌이기보다 ' + EL_ADJ[f.favorEl] + ' 작은 일 하나로 몸을 풀어 보세요.';
+      else if (f.verdict === '혼재' || f.verdict === '견제' || f.verdict === '중립') tail = EL_ADJ[f.favorEl] + ' 쪽 일에 작은 확인 하나를 곁들이면 흔들림을 줄일 수 있어요.';
+      else tail = EL_ADJ[f.favorEl] + ' 일 하나를 곁들이면 하루가 한결 부드러워요.';
+      p3.push(f.dayKo + '일의 행운 포인트는 ' + elKo(f.favorEl) + '(' + f.favorEl + ') 기운이에요 — ' + tail);
     } else if (f.eokbu) {
       p3.push(f.dayKo + '일의 행운 포인트는 평소 ' + T('용신') + '인 ' + elKo(f.eokbu) + '(' + f.eokbu + ') 기운이에요 — 오늘 일진에 힘을 보태는 기운이 뚜렷하지 않으니 ' + elKo(f.eokbu) + ' 기운을 곁들이면 좋아요.');
     } else if (f.strongGroup && termKeyOf(f.strongGroup)) {
@@ -349,7 +350,7 @@
     var s = [];
 
     /* 1문장 — 그날 일진과 내 일간의 관계 */
-    var p1 = f.month + '월 ' + f.day + '일' + wk + '은 ' + T('일진') + '이 ' + f.ganzhi + '일이고, ';
+    var p1 = f.month + '월 ' + f.day + '일' + wk + '의 ' + T('일진') + '은 ' + f.ganzhi + '일이고, ';
     if (dayMaster) {
       p1 += '내 ' + T('일간') + ' ' + dayMaster + '(' + dayEl + ')에게 천간 ' + f.stemKo + partEun(f.stemKo) + ' ' +
         T(f.stemGod) + '(' + godEasy(f.stemGod) + '), 지지 ' + f.branchKo + partEun(f.branchKo) + ' ' +
@@ -364,14 +365,18 @@
     var bits = taekilRelBits(f.counts);
     var p2;
     if (bits.length) {
-      p2 = '내 원국과는 ' + bits.map(function (b) { return b.html; }).join(', ') + partGa(bits[bits.length - 1].type) + ' 엮이고, ';
+      p2 = '내 원국과는 ' + bits.map(function (b) { return b.html; }).join(', ') + '가 엮이고, ';
     } else {
       p2 = '내 원국과 특별히 얽히는 합·충 관계는 없고, ';
     }
     var fitClause;
     var elPair = f.stemEl + '/' + f.branchEl;
-    if (f.fitKind === 'favor') fitClause = '오행 ' + elPair + partGa(f.branchEl) + ' 내게 맞는 기운이라';
-    else if (f.fitKind === 'against') fitClause = '오행 ' + elPair + partGa(f.branchEl) + ' 내게 버거운 기운이라';
+    /* 천간과 지지의 오행이 같으면 '오행 화/화가'처럼 두 번 쓰지 않고 '오행 중 화가'로 한 번만 쓴다. */
+    var elPhrase = (f.stemEl === f.branchEl)
+      ? '오행 중 ' + f.branchEl + partGa(f.branchEl)
+      : '오행 ' + elPair + partGa(f.branchEl);
+    if (f.fitKind === 'favor') fitClause = elPhrase + ' 내게 맞는 기운이라';
+    else if (f.fitKind === 'against') fitClause = elPhrase + ' 내게 버거운 기운이라';
     else if (f.stemGod === f.branchGod) fitClause = T(f.stemGod) + ' 기운이 들어온 날이라';
     else fitClause = T(f.stemGod) + '과 ' + T(f.branchGod) + ' 기운이 들어온 날이라';
     if (f.good) p2 += fitClause + ' — 이 주제(' + esc(label) + ')에 순한 날로 골랐어요.';
@@ -388,8 +393,8 @@
     if (c['천간극']) { negPlain.push('천간극 ' + c['천간극'] + '개'); negHtml.push('천간극 ' + c['천간극'] + '개'); tips.push('윗사람이나 규칙과 부딪히기 쉬우니 표현을 부드럽게 하세요'); }
     var p3;
     if (negPlain.length) {
-      var lastType = negPlain[negPlain.length - 1].split(' ')[0];
-      p3 = '다만 ' + negHtml.join(', ') + partGa(lastType) + ' 있어 ' + tips.slice(0, 2).join(' — ') + '.';
+      /* '충 1개'처럼 개수로 끝나므로 '개'에 맞는 '가'를 붙인다(개이 ✗ → 개가 ○). */
+      p3 = '다만 ' + negHtml.join(', ') + partGa(negPlain[negPlain.length - 1]) + ' 있어 ' + tips.slice(0, 2).join(' — ') + '.';
     } else if (f.good) {
       p3 = '부딪히는 충·형·파는 없어 비교적 편안한 날이에요 — ' + (TAEKIL_TIP[topic.key] || '조건을 한 줄 적어 두고 들어가세요') + '.';
     } else {

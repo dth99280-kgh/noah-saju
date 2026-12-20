@@ -1,0 +1,147 @@
+/* ============================================================
+   NOAH SAJU v3.8 — 블라인드 쉬운 안내 · 용어 사전 읽기 편하게
+   ------------------------------------------------------------------
+   1) 블라인드 검증 맨 위 「쉬운 말로 먼저」 안내 카드(#v38BlindGuide)
+      — v3.3 .v33-intro-head / .v33-intro-kicker, v3.7 .v37-tools·.v37-easy-toggle·.v37-tool-btn 재사용
+   2) 블라인드 결과 글의 용어 풀이 알약·쉬운 말만 보기 표시 — v3.2/v3.3 규칙(.v32-term, .v32-hide-easy) 그대로
+   3) 용어 사전(v3.2 시트): 최근 본 용어 칩 · 분류별 개수 · 결과 개수 · 빈 결과의 「검색어와 분류 지우기」
+   4) css/v37.css 뒤에 로드한다.
+   ============================================================ */
+
+/* ---------- 1. 블라인드 「쉬운 말로 먼저」 ---------- */
+html[data-theme] .v38-blind-guide {
+  padding: 14px 16px 15px;
+  border-left: 4px solid var(--mint);
+}
+html[data-theme] .v38-blind-guide .v33-intro-head {
+  margin-bottom: 4px;
+}
+html[data-theme] .v38-blind-guide .v33-intro-kicker {
+  color: var(--mint-ink);
+}
+html[data-theme] .v38-blind-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  line-height: 1.55;
+  color: var(--text);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .v38-blind-sub {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.65;
+  color: var(--text-dim);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .v38-blind-tools {
+  margin-top: 10px;
+}
+
+/* ---------- 2. 용어 사전(v3.2 시트) 작은 개선 ---------- */
+html[data-theme] .v32-dict-recent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 2px 0 8px;
+}
+html[data-theme] .v32-dict-recent[hidden] {
+  display: none;
+}
+html[data-theme] .v32-dict-recent-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: var(--text-dim);
+  margin-right: 2px;
+}
+html[data-theme] .v32-dict-recent-chip {
+  min-height: 34px;
+  padding: 4px 11px;
+  border-radius: 99px;
+  border: 1px solid var(--lav-line);
+  background: var(--lav-s);
+  color: var(--lav-ink);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v32-dict-recent-chip:hover,
+html[data-theme] .v32-dict-recent-chip:focus-visible {
+  border-color: var(--lav);
+  outline: none;
+}
+html[data-theme] .v32-dict-cat-n {
+  margin-left: 2px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  opacity: 0.72;
+}
+html[data-theme] .v32-dict-count {
+  margin: 0 0 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+html[data-theme] .v32-dict-list .v32-dict-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  line-height: 1.6;
+  word-break: keep-all;
+}
+html[data-theme] .v32-dict-clear {
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid var(--peach-line);
+  background: var(--peach-s);
+  color: var(--peach-ink);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v32-dict-clear:focus-visible {
+  outline: 2px solid var(--lav-strong);
+  outline-offset: 1px;
+}
+
+/* ---------- 3. 좁은 화면 ---------- */
+/* 블라인드 6축 카드(dim-grid)는 기본 minmax(250px, 1fr)이라 좁은 화면에서 넘친다 — 한 열로 내린다. */
+@media (max-width: 380px) {
+  html[data-theme] .dim-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  html[data-theme] .dim-card {
+    min-width: 0;
+  }
+  html[data-theme] .dim-value,
+  html[data-theme] .dim-meta,
+  html[data-theme] .dim-card .dim-row {
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 359px) {
+  html[data-theme] .v38-blind-guide {
+    padding: 12px 13px 13px;
+  }
+  html[data-theme] .v38-blind-title {
+    font-size: 0.95rem;
+  }
+  html[data-theme] .v38-blind-sub {
+    font-size: 0.8rem;
+  }
+  html[data-theme] .v32-dict-recent-chip {
+    font-size: 0.72rem;
+    padding: 4px 9px;
+  }
+}

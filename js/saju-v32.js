@@ -21,6 +21,8 @@
   var NH = global.NOAH || (global.NOAH = {});
   var VERSION = '3.2.0';
   var EASY_KEY = 'noah-saju-v32-easy-only';
+  var RECENT_KEY = 'noah-saju-v32-recent-terms';
+  var RECENT_MAX = 6;
 
   function $(s, r) { return (r || document).querySelector(s); }
   function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
@@ -708,6 +710,35 @@
       (ctx ? '<div class="v32-term-block mine"><b>' + esc(label || '이 사주에서는') + '</b><p>' + esc(ctx) + '</p></div>' : '');
   }
 
+  /* 요즘 본 용어 — 사전을 다시 열었을 때 바로 다시 찾을 수 있게 최대 6개를 이 기기에만 기억한다. */
+  function readRecent() {
+    try {
+      var raw = global.localStorage.getItem(RECENT_KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter(function (k) { return typeof k === 'string' && !!term(k); }).slice(0, RECENT_MAX) : [];
+    } catch (e) { return []; }
+  }
+  function pushRecent(key) {
+    if (!key || !term(key)) return;
+    var arr = readRecent().filter(function (k) { return k !== key; });
+    arr.unshift(key);
+    try { global.localStorage.setItem(RECENT_KEY, JSON.stringify(arr.slice(0, RECENT_MAX))); } catch (e) { }
+    renderDictRecent();
+  }
+  function renderDictRecent() {
+    if (!dictSheet) return;
+    var box = $('#v32DictRecent', dictSheet);
+    if (!box) return;
+    var arr = readRecent();
+    if (!arr.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<span class="v32-dict-recent-label">최근 본 용어</span>' +
+      arr.map(function (k) {
+        var t = term(k);
+        return '<button type="button" class="v32-dict-recent-chip" data-term="' + esc(k) + '">' + esc(t.ko) + '</button>';
+      }).join('');
+  }
+
   function openTerm(key, facts, label) {
     var t = term(key);
     if (!t) return false;
@@ -716,6 +747,7 @@
     $('#v32TermBody', termSheet).innerHTML = termBodyHTML(t, facts, label);
     termSheet.hidden = false;
     try { $('#v32TermClose', termSheet).focus({ preventScroll: true }); } catch (e) { }
+    pushRecent(key);
     return true;
   }
   function closeTerm() { if (termSheet) termSheet.hidden = true; }
@@ -731,8 +763,10 @@
       '<div class="v32-sheet-grip" aria-hidden="true"></div>' +
       '<div class="v32-sheet-head"><h2 id="v32DictTitle">쉬운 용어 사전</h2><button type="button" class="v32-sheet-close" id="v32DictClose" aria-label="닫기">✕</button></div>' +
       '<p class="notice" style="margin-top:0">사주에 나오는 말 ' + TERMS.length + '개를 한 줄 뜻과 생활 비유로 풀었어요. 검색하거나 분류를 눌러 찾아보세요.</p>' +
+      '<div class="v32-dict-recent" id="v32DictRecent" aria-label="최근 본 용어" hidden></div>' +
       '<input type="search" id="v32DictSearch" class="v32-dict-search" placeholder="용어 검색 (예: 대운, 인성, 용신)" aria-label="용어 검색" autocomplete="off">' +
       '<div class="v32-dict-cats" id="v32DictCats" role="group" aria-label="용어 분류"></div>' +
+      '<p class="v32-dict-count" id="v32DictCount" aria-live="polite"></p>' +
       '<ul class="v32-dict-list" id="v32DictList"></ul>' +
       '</div>';
     document.body.appendChild(d);
@@ -740,14 +774,30 @@
     $('#v32DictClose', d).addEventListener('click', closeDict);
     $('.v32-sheet-bg', d).addEventListener('click', closeDict);
     $('#v32DictSearch', d).addEventListener('input', function (e) { dictState.q = e.target.value || ''; renderDictList(); });
+    $('#v32DictRecent', d).addEventListener('click', function (ev) {
+      var chip = ev.target && ev.target.closest ? ev.target.closest('.v32-dict-recent-chip') : null;
+      if (chip) openTerm(chip.getAttribute('data-term'));
+    });
+    $('#v32DictList', d).addEventListener('click', function (ev) {
+      var clear = ev.target && ev.target.closest ? ev.target.closest('[data-dict-clear]') : null;
+      if (!clear) return;
+      dictState.cat = '전체'; dictState.q = '';
+      var sq = $('#v32DictSearch', dictSheet);
+      if (sq) sq.value = '';
+      renderDictCats(); renderDictList();
+    });
     renderDictCats();
+    renderDictRecent();
     return d;
   }
   function renderDictCats() {
     if (!dictSheet) return;
     var box = $('#v32DictCats', dictSheet);
+    var counts = {};
+    TERMS.forEach(function (t) { counts[t.cat] = (counts[t.cat] || 0) + 1; });
     box.innerHTML = CATS.map(function (c) {
-      return '<button type="button" class="v32-dict-cat' + (dictState.cat === c ? ' active' : '') + '" data-cat="' + esc(c) + '" aria-pressed="' + (dictState.cat === c ? 'true' : 'false') + '">' + esc(c) + '</button>';
+      var n = c === '전체' ? TERMS.length : (counts[c] || 0);
+      return '<button type="button" class="v32-dict-cat' + (dictState.cat === c ? ' active' : '') + '" data-cat="' + esc(c) + '" aria-pressed="' + (dictState.cat === c ? 'true' : 'false') + '" aria-label="' + esc(c) + ' ' + n + '개">' + esc(c) + ' <span class="v32-dict-cat-n">' + n + '</span></button>';
     }).join('');
     $$('.v32-dict-cat', box).forEach(function (b) {
       b.addEventListener('click', function () { dictState.cat = b.getAttribute('data-cat'); renderDictCats(); renderDictList(); });
@@ -762,8 +812,21 @@
       return (t.ko + ' ' + t.hanja + ' ' + t.one + ' ' + t.life).toLowerCase().indexOf(q) >= 0;
     });
     var box = $('#v32DictList', dictSheet);
+    var cnt = $('#v32DictCount', dictSheet);
+    if (cnt) {
+      var catLabel = dictState.cat === '전체' ? '' : dictState.cat;
+      if (!list.length) cnt.textContent = q ? '‘' + (dictState.q || '').trim() + '’ 검색 결과 없음' : '찾은 용어 0개';
+      else {
+        var head = q
+          ? '‘' + (dictState.q || '').trim() + '’ 검색 결과 ' + list.length + '개' + (catLabel ? ' · ' + catLabel + ' 분류에서' : '')
+          : (catLabel ? catLabel + ' ' + list.length + '개' : '전체 ' + list.length + '개');
+        if (q || catLabel) head += ' · 전체 ' + TERMS.length + '개';
+        cnt.textContent = head;
+      }
+    }
     if (!list.length) {
-      box.innerHTML = '<li class="v32-dict-empty">찾는 용어가 없어요. 다른 말로 검색해 보세요.</li>';
+      box.innerHTML = '<li class="v32-dict-empty"><span>‘' + esc((dictState.q || '').trim()) + '’에 맞는 용어가 없어요. 다른 말로 검색하거나 분류를 바꿔 보세요.</span>' +
+        '<button type="button" class="v32-dict-clear" data-dict-clear="1">검색어와 분류 지우기</button></li>';
       return;
     }
     box.innerHTML = list.map(function (t) {
@@ -777,6 +840,7 @@
     ensureDictSheet();
     if (cat) dictState.cat = cat;
     renderDictCats();
+    renderDictRecent();
     renderDictList();
     dictSheet.hidden = false;
     try { $('#v32DictClose', dictSheet).focus({ preventScroll: true }); } catch (e) { }
@@ -835,6 +899,7 @@
     applyEasy();
     try { if (NH.SajuV35 && NH.SajuV35.syncEasyToggle) NH.SajuV35.syncEasyToggle(document); } catch (e) { }
     try { if (NH.SajuV37 && NH.SajuV37.syncEasyToggle) NH.SajuV37.syncEasyToggle(document); } catch (e) { }
+    try { if (NH.SajuV38 && NH.SajuV38.syncEasyToggle) NH.SajuV38.syncEasyToggle(document); } catch (e) { }
     return easyOnly;
   }
   function isEasyOnly() { return easyOnly; }
@@ -961,6 +1026,7 @@
     try { if (NH.SajuV34 && NH.SajuV34.onViewChange) NH.SajuV34.onViewChange(view); } catch (e) { }
     try { if (NH.SajuV35 && NH.SajuV35.onViewChange) NH.SajuV35.onViewChange(view); } catch (e) { }
     try { if (NH.SajuV37 && NH.SajuV37.onViewChange) NH.SajuV37.onViewChange(view); } catch (e) { }
+    try { if (NH.SajuV38 && NH.SajuV38.onViewChange) NH.SajuV38.onViewChange(view); } catch (e) { }
     if (view === 'home') { ensureGuide(); var b = document.getElementById('v32GuideBack'); if (b && NH.App && NH.App.getLastResult) b.hidden = false; }
   }
 
