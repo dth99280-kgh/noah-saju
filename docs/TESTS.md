@@ -1787,7 +1787,16 @@ GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github
 - **판정·점수 불변**: 부합도·점수·용신은 v2.4와 같습니다.
 - **실기기 미검증**: 390×844·320×568 Chromium 뷰포트 에뮬레이션만 확인했습니다.
 
-## 30-5. 라이브 검증 (v2.5) — 배포 후 갱신 예정
+## 30-5. 라이브 검증 (v2.5, 커밋 `9d6009b`)
+
+GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/`
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` HTTP · `js/saju-v25.js` HTTP | **200 / 200**, 푸터 `NOAH SAJU v2.5`·`반복 안내 정리·문장 다듬기 v2.5`·v2.4 내역 유지 |
+| `live_v25_check.py` | **50/50 통과** — 모듈 2.5.0·v2.4 2.4.0·v2.3 2.3.0, 타임라인 전원공통 **9.9%**, 신년운세 **0.0%**, fit.note 0(170개), 고지문 사람당 1회, headline·evidence 170개, 신년 4포인트 근거 20개, 오늘의 한 줄 5명 3～4문장, 궁합 반대 가능성 9/9, 어색한 표현 15종 0, 결과 고지문 1회(토글 밖), 타임라인 한 줄 결론·근거 표시, 신년 4포인트 근거 표시, 390/320 넘침 0, 콘솔 0, 4xx/5xx 0 |
+| 회귀 라이브 | `live_v24_check` **36/36**, `live_v23_check` **24/24**, `live_v22_check` **37/37**, `live_v21_check` **34/34**, `live_v20_check` **37/37**, `live_v19_check` **34/34**, `live_v18_check` **29/29**, `live_check` **44/44** |
+| 라이브 스크린샷 | `downloads/art/noah-saju-v25-live-timeline.png`, `noah-saju-v25-live-result.png`, `noah-saju-v25-live-newyear.png` (390) |
 
 ## 30-6. 실행 환경 메모
 
