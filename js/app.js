@@ -30,6 +30,7 @@
   var V29 = global.NOAH.SajuV29;
   var V30 = global.NOAH.SajuV30;
   var V31 = global.NOAH.SajuV31;
+  var V32 = global.NOAH.SajuV32;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -43,7 +44,7 @@
 
   var STORE_KEY = 'noah.saju.settings.v2';
   var LEGACY_KEY = 'noah.saju.settings.v1';
-  var settings = { theme: 'dark', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
+  var settings = { theme: 'light', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
   var lastResult = null;
   var lastAnalysis = null;
   var lastInterp = null;
@@ -161,7 +162,7 @@
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', settings.theme);
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', settings.theme === 'light' ? '#f4f1e9' : '#080b12');
+    if (meta) meta.setAttribute('content', settings.theme === 'light' ? '#FFFBF7' : '#1B1626');
     $('#themeIcon').textContent = settings.theme === 'light' ? '☀' : '☾';
     $('#themeLabel').textContent = settings.theme === 'light' ? '다크' : '라이트';
     $$('input[name="themeChoice"]').forEach(function (r) { r.checked = r.value === settings.theme; });
@@ -184,6 +185,7 @@
     if (target === 'result' && V14) V14.unlock.apply(node);
     syncNav(target);
     currentView = target;
+    if (V32) V32.onViewChange(target);
     var back = $('#backToResult');
     if (back) back.hidden = !lastResult;
     if (global.location.hash !== '#' + target) {
@@ -647,6 +649,8 @@
       var node = document.getElementById(ch.target);
       if (!node || !node.parentNode) return;
       var prevHead = node.previousElementSibling;
+      /* v3.2 「내 사주 이야기」 묶음은 1장 머리와 본문 사이에 끼어 있으므로 건너뛰고 장 머리를 찾는다 */
+      if (prevHead && prevHead.id === 'v32Wrap') prevHead = prevHead.previousElementSibling;
       if (prevHead && prevHead.classList && prevHead.classList.contains('ch-head')) {
         prevHead.setAttribute('data-chapter', String(ch.no));
         var noEl = prevHead.querySelector('.ch-no'), nameEl = prevHead.querySelector('.ch-name');
@@ -2175,6 +2179,8 @@
     if (V21) V21.enhance(view);
     /* v2.2: 내 사주 한눈에 공유 카드 패널 · 프로필 빠른 전환 칩 (v2.1 뒤) */
     if (V22) V22.enhance(view);
+    /* v3.2: 한눈에 보기 히어로 + 내 사주 이야기 + 용어 풀이 · 쉬운 말만 보기 (v2.2 뒤) */
+    if (V32) V32.enhance(view, r, a, interp, lastTimeline);
     bindToneToggle();
     updateToneUI();
     if (V12) bindQuestion(r, a, interp);
@@ -5162,7 +5168,7 @@
           global.localStorage.removeItem(LEGACY_KEY);
         } catch (e) { }
         if (AIBridge) AIBridge.clearConfig();
-        settings = { theme: 'dark', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
+        settings = { theme: 'light', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
         applyTheme(); syncSettingsUI(); applyDefaultsToForm(); renderHomeCharacter();
         confirmInput.value = '';
         clearBtn.disabled = true;
@@ -5310,7 +5316,7 @@
     $('#clearSettings').addEventListener('click', function () {
       try { global.localStorage.removeItem(STORE_KEY); global.localStorage.removeItem(LEGACY_KEY); } catch (e) { }
       if (AIBridge) AIBridge.clearConfig();
-      settings = { theme: 'dark', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
+      settings = { theme: 'light', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
       applyTheme(); syncSettingsUI(); applyDefaultsToForm(); renderHomeCharacter();
       if (lastResult) renderResult(lastResult, { keepView: true });
       if ($('#view-records')) renderRecords();
