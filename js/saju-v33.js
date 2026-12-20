@@ -776,7 +776,7 @@
         return;
       }
       var term = tgt.closest('.v32-term');
-      if (term && !term.closest('#v32Wrap')) {
+      if (term && !term.closest('#v32Wrap') && !term.closest('.v34-story')) {
         ev.preventDefault();
         var key = term.getAttribute('data-term');
         if (key && V32 && V32.openTerm) V32.openTerm(key);

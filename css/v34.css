@@ -1,0 +1,81 @@
+/* ============================================================
+   NOAH SAJU v3.4 — 신년운세·궁합 이야기형 풀이
+   ------------------------------------------------------------------
+   1) 신년운세 맨 위 「2027 내 이야기」 · 궁합 맨 위(관계 유형 칩 카드 아래) 「우리 사이 이야기」
+      — v3.2 「내 사주 이야기」(.v32-story / .v32-p / .v32-tools) 스타일을 그대로 이어 쓴다.
+   2) 이야기 머리 색만 다르다: 신년 = 살구빛(.v34-ny), 궁합 = 라벤더빛(.v34-compat)
+   3) 용어 탭 44px · 쉬운 말만 보기 · 읽어 주기 버튼 규칙은 v3.2/v3.3 것을 그대로 쓴다.
+   css/v33.css 뒤에 로드한다.
+   ============================================================ */
+
+html[data-theme] .v34-story {
+  margin: 0 0 14px;
+  position: relative;
+  overflow: hidden;
+}
+html[data-theme] .v34-story.v34-ny {
+  border-color: var(--peach-line);
+  background: linear-gradient(180deg, var(--peach-s) 0%, var(--surface) 168px);
+}
+html[data-theme] .v34-story.v34-compat {
+  border-color: var(--lav-line);
+  background: linear-gradient(180deg, var(--lav-s) 0%, var(--surface) 168px);
+}
+html[data-theme] .v34-story .v32-story-head h2 {
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+}
+html[data-theme] .v34-story .v32-story-meta {
+  padding: 3px 10px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--line);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+html[data-theme="dark"] .v34-story .v32-story-meta {
+  background: rgba(255, 255, 255, 0.07);
+}
+html[data-theme] .v34-story .v32-story-lead {
+  margin: 8px 0 2px;
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+}
+html[data-theme] .v34-story .v32-p {
+  margin: 14px 0 0;
+}
+html[data-theme] .v34-story .v32-p b {
+  font-weight: 800;
+}
+
+/* 「이 이야기는 무엇으로 나왔나요?」 — 쉬운 말만 보기에서도 남긴다(.v32-story-why 규칙) */
+html[data-theme] .v34-story .v34-why {
+  margin-top: 16px;
+}
+html[data-theme] .v34-story .v32-tools {
+  margin-top: 14px;
+}
+html[data-theme] .v34-story .v34-speak {
+  min-width: 88px;
+  justify-content: center;
+}
+
+/* 좁은 화면(320) — 안쪽 여백만 줄여 넘침을 막는다 */
+@media (max-width: 359px) {
+  html[data-theme] .v34-story {
+    padding: 16px 13px 13px;
+    border-radius: 22px;
+  }
+  html[data-theme] .v34-story .v32-story-head h2 { font-size: 1.16rem; }
+  html[data-theme] .v34-story .v32-p {
+    padding-left: 10px;
+    font-size: 1rem;
+    line-height: 1.76;
+  }
+  html[data-theme] .v34-story .v32-story-meta { padding: 2px 8px; font-size: 0.7rem; }
+}
+@media print {
+  html[data-theme] .v34-story { break-inside: avoid; }
+}

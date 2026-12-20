@@ -699,21 +699,21 @@
     return d;
   }
 
-  function termBodyHTML(t) {
-    var ctx = termContext(t.key, curFacts);
+  function termBodyHTML(t, facts, label) {
+    var ctx = termContext(t.key, facts || curFacts);
     return '<div><span class="v32-term-cat">' + esc(t.cat) + '</span>' +
       '<span class="v32-term-hanja">' + esc(t.hanja) + '</span></div>' +
       '<p class="v32-term-one">' + esc(t.one) + '</p>' +
       '<div class="v32-term-block life"><b>생활 비유로 말하면</b><p>' + esc(t.life) + '</p></div>' +
-      (ctx ? '<div class="v32-term-block mine"><b>이 사주에서는</b><p>' + esc(ctx) + '</p></div>' : '');
+      (ctx ? '<div class="v32-term-block mine"><b>' + esc(label || '이 사주에서는') + '</b><p>' + esc(ctx) + '</p></div>' : '');
   }
 
-  function openTerm(key) {
+  function openTerm(key, facts, label) {
     var t = term(key);
     if (!t) return false;
     ensureTermSheet();
     $('#v32TermTitle', termSheet).textContent = t.ko + ' (' + t.hanja + ')';
-    $('#v32TermBody', termSheet).innerHTML = termBodyHTML(t);
+    $('#v32TermBody', termSheet).innerHTML = termBodyHTML(t, facts, label);
     termSheet.hidden = false;
     try { $('#v32TermClose', termSheet).focus({ preventScroll: true }); } catch (e) { }
     return true;
@@ -956,6 +956,7 @@
     else if (view !== 'home') { /* keep */ }
     if (!isResult) stopSpeak();
     try { if (NH.SajuV33 && NH.SajuV33.onViewChange) NH.SajuV33.onViewChange(view); } catch (e) { }
+    try { if (NH.SajuV34 && NH.SajuV34.onViewChange) NH.SajuV34.onViewChange(view); } catch (e) { }
     if (view === 'home') { ensureGuide(); var b = document.getElementById('v32GuideBack'); if (b && NH.App && NH.App.getLastResult) b.hidden = false; }
   }
 

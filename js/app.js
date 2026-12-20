@@ -32,6 +32,7 @@
   var V31 = global.NOAH.SajuV31;
   var V32 = global.NOAH.SajuV32;
   var V33 = global.NOAH.SajuV33;
+  var V34 = global.NOAH.SajuV34;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -3034,6 +3035,8 @@
 
     body.innerHTML = html;
     bindNewYearCalendar(data);
+    /* v3.4 — 신년운세 맨 위에 「2027 내 이야기」 이야기형 풀이 주입(기존 본문·점수·문장은 그대로) */
+    if (V34 && V34.enhanceNewYear) { try { V34.enhanceNewYear(body, result, analysis, data); } catch (e) { } }
 
     var cardBtn = $('#nyCardBtn');
     if (cardBtn) cardBtn.addEventListener('click', function () { buildNewYearCard(persona); });
@@ -3954,6 +3957,8 @@
     var tk = null;
     try { tk = E.talkCards ? E.talkCards(lastCompat, next) : null; } catch (e) { tk = null; }
     if (tk && tk.ok) { lastCompatTalk = tk; refreshCompatTalk(); }
+    /* v3.4 — 궁합 이야기 「우리 사이 이야기」의 관계 문단을 선택한 유형에 맞게 다시 그린다(path) */
+    if (V34 && V34.onCompatType) { try { V34.onCompatType(next); } catch (e) { } }
     if (typeof global.scrollY === 'number' && global.scrollY !== y0) global.scrollTo(0, y0);
   }
 
@@ -4013,6 +4018,8 @@
     bindCompatCard();
     bindCompatCalendar();
     if (V12) bindCompatInvite();
+    /* v3.4 — 궁합 맨 위(관계 유형 칩 카드 바로 아래)에 「우리 사이 이야기」 주입 */
+    if (V34 && V34.enhanceCompat) { try { V34.enhanceCompat(body, res); } catch (e) { } }
   }
 
   function bindCompatInvite() {
