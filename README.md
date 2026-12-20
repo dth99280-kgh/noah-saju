@@ -155,7 +155,7 @@ noah-saju/
 │   ├── v32.css              v3.2 「말랑 라이트 + 다채로운 컬러」 토큰·전 화면 스킨·내 사주 이야기·용어 풀이·쉬운 말만 보기·읽어 주기
 │   ├── v33.css              v3.3: 14장 「이 장 한눈에」 6색 파스텔 카드 · 용어 탭 44px 터치 영역
 │   ├── v34.css              v3.4: 신년운세·궁합 이야기형 풀이(「2027 내 이야기」·「우리 사이 이야기」) 스킨
-│   └── v35.css              v3.5: 주제별 리포트 21종 「이 리포트 한눈에」·리포트 안 쉬운 말만 보기 토글·도구 줄
+│   ├── v35.css              v3.5: 주제별 리포트 21종 「이 리포트 한눈에」·리포트 안 쉬운 말만 보기 토글·도구 줄
 │   └── v36.css              v3.6: 설정 「홈 화면에 추가」 안내 스타일
 ├── assets/characters/       아씨·도령 포즈 8종 WebP (base·analyze·advice·roast)
 ├── assets/icons/            v3.6 PWA 아이콘 — icon-192.png·icon-512.png·icon-maskable-512.png·apple-touch-icon.png (기존 아씨 기본 아트를 PIL로 잘라 변환)
@@ -319,7 +319,8 @@ python3 tests/e2e_test.py            # 브라우저 E2E 564건(모바일·PC)
 테스트에만 쓰는 Python 패키지: `korean_lunar_calendar`, `playwright`, `skyfield`, `numpy`.
 웹앱 자체는 아무 패키지도 필요 없습니다.
 
-**최종 결과 (2026-12-21, v3.5): v3.5 70건 · v3.4 80건 · v3.3 64건 · v3.2 94건 · v3.1 156건 · v3.0 139건 · v2.9 114건 · v2.8 81건 · v2.7 125건 · v2.6 103건 · v2.5 101건 · v2.4 65건 · v2.3 57건 · v2.2 81건 · v2.1 81건 · v2.0 77건 · v1.9 80건 · v1.8 77건 · v1.7 65건 · v1.6 84건 · v1.5 37건 · v1.4 46건 · v1.3 61건 · v1.2 86건 · v1.1 82건 · 신년운세 105건 · PHASE 4·5 132건 · PHASE 6 155건 · PHASE 3 88건 · E2E 564건 · 음양력 110,291건 · 절기 PASS · 사주 2,450건 · 구조 분석 33건 전부 통과(34/34묶음).**
+**최종 결과 (2026-12-21, v3.6): v3.6 74건 · v3.5 70건 · v3.4 80건 · v3.3 64건 · v3.2 94건 · v3.1 156건 · v3.0 139건 · v2.9 114건 · v2.8 81건 · v2.7 125건 · v2.6 103건 · v2.5 101건 · v2.4 65건 · v2.3 57건 · v2.2 81건 · v2.1 81건 · v2.0 77건 · v1.9 80건 · v1.8 77건 · v1.7 65건 · v1.6 84건 · v1.5 37건 · v1.4 46건 · v1.3 61건 · v1.2 86건 · v1.1 82건 · 신년운세 105건 · PHASE 4·5 132건 · PHASE 6 155건 · PHASE 3 88건 · E2E 564건 · 음양력 110,291건 · 절기 PASS · 사주 2,450건 · 구조 분석 33건 전부 통과(35/35묶음).**
+라이브(v3.6, 커밋 `2178d14` 배포 후 `docs/TESTS.md` 41-6장): `live_v36_check.py` **34/34** — HTTP 200(`sw.js`·`manifest.webmanifest`·`css/v36.css`·`js/saju-v36.js`·아이콘 4종 포함) · manifest 필드 · VERSION 3.6.0(3.5.0~3.2.0 유지) · 푸터 NOAH SAJU v3.6 + v3.6 내역 · 설정 「홈 화면에 추가」 안내 · SW 활성(activated)·컨트롤러 · 캐시 `noah-saju-v3.6.0-1`에 앱 셸 핵심 12종(95개) · 오프라인 재로드·start_url fallback·오프라인 사주 계산(기헌) · 320 넘침 0 · 콘솔 0 · 4xx/5xx 0 · 라이브 스크린샷 3장(`downloads/art/noah-saju-v36-live-settings.png`·`-offline.png`·`-offline-result.png`).
 라이브(v3.5, 커밋 `0894ddc`·`8b70d06` 배포 후 `docs/TESTS.md` 40-6장): `live_v35_check.py` **38/38** — HTTP 200(`css/v35.css`·`js/saju-v35.js` 포함) · VERSION 3.5.0(3.4.0·3.3.0·3.2.0 유지) · 푸터 NOAH SAJU v3.5 + v3.5 내역 · 용어 사전 82개 · 주제별 리포트 첫머리 「이 리포트 한눈에」 3문장(제목 블록 바로 아래) · 문단 용어 탭 → 시트(기헌 님 사주에서는) · 새 용어 알약(배우자성·원국) · 리포트 안 쉬운 말만 보기(문단 한자 0·% 0·근거 접힘) · 21종 순회 렌더 · 320 넘침 0 · 콘솔 0 · 4xx/5xx 0 · 라이브 스크린샷 4장(`downloads/art/noah-saju-v35-live-intro.png`·`-term.png`·`-easy.png`·`-money.png`).
 라이브(v3.4, 커밋 `1faca77` 배포 후 `docs/TESTS.md` 39-5장): `live_v34_check.py` **26/26** — HTTP 200(`css/v34.css`·`js/saju-v34.js` 포함) · VERSION 3.4.0(3.3.0·3.2.0 유지) · 푸터 NOAH SAJU v3.4 + v3.4 내역 · 신년 맨 위 「2027 내 이야기」 6문단 · 용어 탭 → 시트(기헌 님 문맥) · 궁합 칩 카드 바로 아래 「우리 사이 이야기」 6문단 · 유형 8종 전환 8/8 · 쉬운 말만 보기 유지 · 320 넘침 0 · 콘솔 0 · 4xx/5xx 0 · 라이브 스크린샷 4장(`downloads/art/noah-saju-v34-live-ny.png`·`-compat.png`·`-type.png`·`-easy.png`).
 라이브(v3.3, 커밋 `82c2e4a` 배포 후 `docs/TESTS.md` 38-5장): `live_v33_check.py` **28/28** — HTTP 200(`css/v33.css`·`js/saju-v33.js` 포함) · VERSION 3.3.0 · 용어 79개 · 푸터 NOAH SAJU v3.3 + v3.3 내역 · 14장 「이 장 한눈에」 3문장 · 14장 용어 알약 100개+ · 14장(계산 근거) 새 용어 '왕상휴수사' 탭 → 바텀시트 3단 · 용어 사전 79개 · 쉬운 말만 보기 14장 누수 0 · 용어 탭 44px/겹침 0 · 320 넘침 0 · 콘솔 오류 0 · 4xx/5xx 0 · 라이브 스크린샷 4장(`downloads/art/noah-saju-v33-live-intro.png`·`-term.png`·`-easy.png`·`-ny12.png`).

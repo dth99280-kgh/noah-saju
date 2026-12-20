@@ -2553,3 +2553,66 @@ GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saj
 ## 40-7. 실행 환경 메모
 
 `verify_v35.py`(70건)는 한 번에 통과. 기존 33묶음은 셸 1회 제한(300초) 때문에 묶음별로 나눠 돌려 **34/34 전부 통과**를 확인했습니다. 환경 일시 오류(Playwright `Target crashed`·`Page.goto` 타임아웃)로 `verify_v14`·`verify_v15`·`verify_v19`가 첫 시도에 끊겨 같은 파일을 다시 돌려 통과했습니다(코드 실패 아님). 같은 컨테이너에서 다른 앱 작업이 병렬로 도는 시간대에는 리소스 경합으로 브라우저 기동이 간헐적으로 실패할 수 있어, 테스트 스크립트는 재시도를 권합니다. 새 테스트는 `verify_v35.py`(70건) · `live_v35_check.py`(38건, 라이브).
+
+---
+
+# 41. v3.6 — PWA: 홈 화면 설치 · 오프라인 (2026-12-21)
+
+## 41-1. 무엇을 검증했나
+
+| 묶음 | 내용 |
+|---|---|
+| `verify_v36.py` (신규) | **74건** — A 정적·버전·자원(v36.css가 v35.css 뒤, saju-v36.js가 v35.js 뒤·app.js 앞, manifest link·theme-color #FFFBF7·apple-touch-icon 180·icon 192·apple-mobile-web-app, 푸터 `NOAH SAJU v3.6` + v3.6 내역 + v3.5 내역 유지, 카드 푸터 v3.6, SajuV36 VERSION 3.6.0·CACHE_NAME 일치·SW_PATH, https/localhost/127.0.0.1 가드·catch 조용히 무시, v36.css `.v36-pwa-guide`, 설정 `#pwaInstallGuide` 문구, v14·v35 무수정) · B manifest(name NOAH SAJU·short_name 노아사주·start_url/scope `./`·display standalone·id `./`·background/theme #FFFBF7·lang ko·icons 192 any·512 any·512 maskable — 실물 PNG 크기/250KB 이하, apple-touch-icon 180×180, 아이콘 4개 합계 396KB) · C sw.js(CACHE_NAME `noah-saju-v3.6.0-1`·VERSION 3.6.0, PRECACHE 95개 전부 실물 존재·중복 0·index.html 참조 css/js/data 전부 포함·핵심 15종·캐릭터 8·아이콘 4·일간 페이지 10, 합계 3,380KB ≈ 3.3MB < 4MB, activate는 `noah-saju-*` 접두사만 삭제, cache.addAll·skipWaiting·clients.claim, GET만·같은 출처만, `/tests/`·sw.js 캐시 제외, navigate 네트워크 우선→캐시→index.html fallback, 정적 cache-first+런타임 캐시) · D file://(isSupportedContext false→SW 등록 안 함, SajuV36 3.6.0·V35~V32 유지, 설정 안내 문구, 390 넘침 0, 콘솔 0) · E 로컬 HTTP 127.0.0.1(자원 6종 200, 첫 방문 전 옛 캐시 `noah-saju-v3.5.0-1`·다른 앱 캐시 `noah-daily-cache` 생성 → 로드 후 SW activated·scope 루트·컨트롤러 획득, 캐시 `noah-saju-v3.6.0-1` 생성, 옛 noah-saju-* 캐시 삭제, 다른 앱 캐시 보존, 캐시에 앱 셸 핵심 12종·PRECACHE 95개 전부(누락 0), `/tests/` 요청 캐시 0, 4xx/5xx 0, 설정 안내 표시, 390 넘침 0) · F 오프라인(context.set_offline → 재로드 성공·홈 활성, VERSION 3.6.0·캐시 유지, start_url `/` 이동→index.html fallback, 오프라인에서 기헌(1992-04-05 12:00 남) 계산→결과 렌더(8문단 이야기·일간 신(금)·편재격·힘 57점), 오프라인 설정 안내, 오프라인 콘솔 0, 온라인 복귀 재로드) · G 320×568(설정·홈 넘침 0·안내 내부 넘침 0·문구 온전) · 대표 스크린샷 2장 · 콘솔 0 |
+| 회귀 34묶음(기존) | `verify_lunar` 110,291건 · `verify_solar_terms` PASS · `verify_manseryeok` 2,450건 · `verify_analysis` 33건 · `verify_interpretation` 88건 · `verify_phase45` 132건 · `verify_newyear` 105건 · `e2e_test` 564건 · `verify_phase6` 155건 · `verify_v11` 82 · `v12` 86 · `v13` 61 · `v14` 46 · `v15` 37 · `v16` 84 · `v17` 65 · `v18` 77 · `v19` 80 · `v20` 77 · `v21` 81 · `v22` 81 · `v23` 57 · `v24` 65 · `v25` 101 · `v26` 103 · `v27` 125 · `v28` 81 · `v29` 114 · `v30` 139 · `v31` 156 · `v32` 94 · `v33` 64 · `v34` 80 · `v35` 70 — **전부 통과(35/35묶음)** |
+| `live_v36_check.py` (신규) | 41-6장 참고 |
+
+## 41-2. PWA 자산 실측
+
+| 항목 | 값 |
+|---|---|
+| `manifest.webmanifest` | name `NOAH SAJU` · short_name `노아사주` · id/start_url/scope `./` · display `standalone` · background/theme `#FFFBF7` · lang `ko` |
+| 아이콘 (기존 `assets/characters/assi-base.webp` 600×900를 PIL 크롭·256색 PNG) | `icon-192.png` 192×192 32KB · `icon-512.png` 512×512 170KB · `icon-maskable-512.png` 512×512 173KB · `apple-touch-icon.png` 180×180 29KB — **합계 396KB** (새 AI 이미지 생성 0) |
+| 서비스 워커 캐시 | `noah-saju-v3.6.0-1` (버전 포함) |
+| PRECACHE | **95개 파일 · 3,380KB (≈3.3MB)** — index.html·manifest·CSS 27·JS 43·`data/lunar-table.js`·캐릭터 8·아이콘 4·일간 페이지 10 |
+| 캐시 전략 | 같은 출처 GET만 · navigate 네트워크 우선→요청 캐시→index.html fallback · 정적 자원 cache-first+런타임 캐시 · `/tests/`·`sw.js` 제외 |
+| 캐시 정리 | activate에서 `noah-saju-*` 접두사의 옛 캐시만 삭제(같은 github.io 출처의 다른 앱 캐시 보존) · `skipWaiting` + `clients.claim` |
+| SW 등록 | `js/saju-v36.js` — https·localhost·127.0.0.1만, 실패·file://는 조용히 무시 |
+| 설정 안내 | `#pwaInstallGuide` — 「Android Chrome 메뉴(⋮) → '홈 화면에 추가' → 앱처럼 열리고 오프라인에서도 열려요.」 |
+
+## 41-3. 오프라인 동작 (실측 · 로컬 HTTP 127.0.0.1 + 라이브)
+
+- 첫 로드에서 SW **activated** + 컨트롤러 획득, 캐시 `noah-saju-v3.6.0-1`에 **95개(PRECACHE 누락 0)**.
+- 첫 방문 전에 만든 옛 캐시 `noah-saju-v3.5.0-1`은 activate가 삭제, 같은 출처의 다른 앱 캐시 `noah-daily-cache`는 보존.
+- `context.set_offline(True)` → 재로드 성공(홈 활성·제목 NOAH SAJU) · start_url `/` 이동 시 `index.html` fallback · 오프라인에서 기헌 계산 → 결과 렌더(8문단 이야기 · 일간 신(금)·편재격·힘 57점) · 콘솔 오류 0 · 온라인 복귀 재로드 정상.
+- 390×844·320×568 넘침 0, 4xx/5xx 0.
+
+## 41-4. 한계·유의
+
+- **실기기 미검증**: 390×844·320×568 Chromium 뷰포트 에뮬레이션과 로컬 HTTP·라이브 Playwright 오프라인 테스트까지. 안드로이드 Chrome 실기기의 「홈 화면에 추가」·standalone 실행·비행기 모드 확인은 사용자 몫.
+- **앱 안 설치 버튼 없음**: Chrome 메뉴 안내만 있고 `beforeinstallprompt` 설치 배너/버튼은 만들지 않음. iOS Safari(공유 → 홈 화면에 추가)는 안내 문구·apple-touch-icon만 준비, 실기기 미검증.
+- **오프라인은 첫 방문 이후**: 앱 셸 3.3MB를 한 번 받은 뒤부터 동작. 사이트 데이터 삭제·시크릿 모드에서는 다시 받아야 함.
+- **업데이트는 캐시 이름으로**: 새 배포 때 `sw.js`와 `js/saju-v36.js`의 `CACHE_NAME`을 함께 올려야 정적 자원이 갱신됨(HTML은 navigate 네트워크 우선). 이번 배포는 새 이름 `noah-saju-v3.6.0-1`로 시작.
+- **오프라인 범위**: 규칙 기반 계산·해석·화면은 오프라인 동작. 선택적 AI 연결과 외부 링크는 오프라인 불가. 분석 기록은 기존대로 `localStorage`에만 있음.
+- **기존 테스트 정합**: 이전 버전 검증(verify_v17~v35)의 푸터·카드 버전 문자열에 v3.6을 함께 허용하게만 수정. `verify_v35`의 푸터·카드 버전 단언도 v3.6 허용. `run_all.sh` 35묶음으로 확장.
+
+## 41-5. 대표 스크린샷
+
+| 구분 | 파일 |
+|---|---|
+| 로컬 390 | `downloads/art/noah-saju-v36-390-settings.png`(설정 「홈 화면에 추가」 안내) · `noah-saju-v36-390-offline.png`(오프라인 계산 결과) |
+| 로컬 320 | `tests/screenshots/v36-settings-320.png` · `v36-settings-390.png` · `v36-offline-home-390.png` · `v36-offline-390.png` |
+| 라이브 | `downloads/art/noah-saju-v36-live-settings.png` · `noah-saju-v36-live-offline.png`(오프라인 재로드 홈) · `noah-saju-v36-live-offline-result.png`(오프라인 계산 결과) |
+
+## 41-6. 라이브 검증 (v3.6, 커밋 `2178d14`)
+
+GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인.
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` · `sw.js` · `manifest.webmanifest` · `css/v36.css` · `js/saju-v36.js` · 아이콘 4종 HTTP | **200 / 200 / 200 / 200 / 200 / 200 · 200 · 200 · 200** |
+| `live_v36_check.py` | **34/34 통과** — manifest 필드(name·short_name 노아사주·start_url/scope `./`·standalone·#FFFBF7·ko·icons 192/512/maskable), sw.js CACHE_NAME `noah-saju-v3.6.0-1`·VERSION 3.6.0, VERSION 3.6.0(3.5.0~3.2.0 유지), 푸터 `NOAH SAJU v3.6`+v3.6 내역(v3.5 내역 유지), head manifest·apple-touch-icon·theme-color, 설정 「홈 화면에 추가 (앱처럼 쓰기)」 문구, SW activated·scope·컨트롤러, 캐시 `noah-saju-v3.6.0-1`에 앱 셸 핵심 12종·**95개**(/tests/ 0), 오프라인 재로드 홈 활성, 오프라인 VERSION 3.6.0·캐시 유지, 오프라인 start_url(BASE) 이동 성공, 오프라인 사주 계산(기헌·신(금)·편재격·57점), 오프라인 콘솔 0, 온라인 복귀 재로드, 320 설정·내부 넘침 0, 콘솔 오류 0, 4xx/5xx 0 |
+| 라이브 스크린샷 3장 | `downloads/art/noah-saju-v36-live-settings.png`(설정 안내), `noah-saju-v36-live-offline.png`(오프라인 재로드 홈), `noah-saju-v36-live-offline-result.png`(오프라인 계산 결과) |
+
+## 41-7. 실행 환경 메모
+
+`verify_v36.py`(74건)는 로컬 HTTP 서버(127.0.0.1:8766)와 Playwright Chromium으로 실행합니다(서비스 워커는 https/localhost/127.0.0.1에서만 등록되므로 file:// 검증과 분리). 기존 34묶음은 셸 1회 제한(300초) 때문에 묶음별로 나눠 돌려 **35/35 전부 통과**를 확인했습니다. `live_v36_check.py`는 GitHub Pages 반영(푸시 후 약 45초) 뒤 34/34 통과. 같은 컨테이너에서 다른 앱 작업이 병렬로 도는 시간대에는 브라우저 기동이 간헐적으로 실패할 수 있어(첫 실행에서 file:// goto 타임아웃 1회 → 재실행 통과) 테스트 스크립트는 재시도를 권합니다.
