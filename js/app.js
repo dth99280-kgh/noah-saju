@@ -33,6 +33,7 @@
   var V32 = global.NOAH.SajuV32;
   var V33 = global.NOAH.SajuV33;
   var V34 = global.NOAH.SajuV34;
+  var V35 = global.NOAH.SajuV35;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -4472,10 +4473,12 @@
       '<button class="btn ghost small" type="button" id="topicPrintBtn">PDF·인쇄</button>' +
       '</div>';
     html += '<p class="v14-note">' + esc(rep.note) + '</p>';
-    html += '<p class="v14-note">' + esc(rep.basis) + '</p>';
+    html += '<p class="v14-note v14-basis">' + esc(rep.basis) + '</p>';
     html += '</div>';
     body.innerHTML = html;
     V14.unlock.apply(body);
+    /* v3.5 — 주제별 리포트 첫머리 「이 리포트 한눈에」 · 문단 용어 알약 · 쉬운 말만 보기 보완 */
+    if (V35 && V35.enhanceTopics) { try { V35.enhanceTopics(body, rep, topicsResult, topicsAnalysis, topicsInterp, topicsTimeline); } catch (e) { } }
     var copy = $('#topicCopyBtn');
     if (copy) copy.addEventListener('click', function () {
       var name = (topicsResult.input.name || '').trim();
@@ -4504,6 +4507,7 @@
     });
     var other = $('#topicsOtherBtn');
     if (other) other.addEventListener('click', function () {
+      if (V35 && V35.stopSpeak) { try { V35.stopSpeak(); } catch (e) { } }
       setTopicsChart(null, null);
       syncTopicsHave();
       var body = $('#topicsBody');

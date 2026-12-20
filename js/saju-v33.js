@@ -526,7 +526,7 @@
   }
 
   /* ---------- 14장 본문 용어 풀이 알약 ---------- */
-  var DECOR_SKIP = 'button, a, input, select, textarea, option, summary, label, script, style, code, .v32-term, .v33-intro, .ch-head, .pillar-board, .chip-row, .ohaeng-legend, .v32-wrap, .v32-story, .v32-story-why, .roast-portrait, .v32-hero, .v32-flow, .v32-cards, .v32-order, .v32-tools, .v32-hide-easy, .v20-sel-tag';
+  var DECOR_SKIP = 'button, a, input, select, textarea, option, summary, label, script, style, code, .v32-term, .v33-intro, .ch-head, .pillar-board, .chip-row, .ohaeng-legend, .v32-wrap, .v32-story, .v32-story-why, .roast-portrait, .v32-hero, .v32-flow, .v32-cards, .v32-order, .v32-tools, .v32-hide-easy, .v20-sel-tag, .v35-skip';
   var COMPOUND_TERM = { '조후용신': '용신', '억부용신': '용신', '통관용신': '용신' };
   var PART_RE = '(?:부터|까지|처럼|보다|이나|라도|이란|이라는|이다|이에요|입니다|이고|이며|이면|이라서|이지만|이므로|이라고|이라도|이어서|인지|인가요|인데요|인데|이면서|으로|을|를|이|가|은|는|에|의|도|로|와|과|만|요|쯤|씩|쪽|편|격|제|성|화|문|표|별|간|상|내|측|생|차)';
   var termRe = null, termKeyMap = null;
@@ -776,7 +776,7 @@
         return;
       }
       var term = tgt.closest('.v32-term');
-      if (term && !term.closest('#v32Wrap') && !term.closest('.v34-story')) {
+      if (term && !term.closest('#v32Wrap') && !term.closest('.v34-story') && !term.closest('.v14-report')) {
         ev.preventDefault();
         var key = term.getAttribute('data-term');
         if (key && V32 && V32.openTerm) V32.openTerm(key);

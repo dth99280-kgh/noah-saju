@@ -1,0 +1,121 @@
+/* ============================================================
+   NOAH SAJU v3.5 — 주제별 리포트 21종 쉬운 풀이 확장
+   ------------------------------------------------------------------
+   1) 리포트 첫머리 「이 리포트 한눈에」 — v3.3 .v33-intro / 6색 파스텔 톤을 그대로 이어 쓴다.
+   2) 도구 줄(.v35-tools): 쉬운 말만 보기 토글 · 쉬운 용어 사전 · 읽어 주기(지원 기기만)
+   3) 토글 스위치는 v3.2 .v32-sw 를 재사용하고, 켜짐 표시(.v35-easy-toggle[aria-pressed="true"])만 더한다.
+   4) 용어 탭 44px · 쉬운 말만 보기 숨김(.v32-hide-easy) 규칙은 v3.2/v3.3 것을 그대로 쓴다.
+   css/v34.css 뒤에 로드한다.
+   ============================================================ */
+
+html[data-theme] .v35-intro {
+  margin-bottom: 14px;
+}
+html[data-theme] .v35-intro .v33-intro-head {
+  margin-bottom: 6px;
+}
+html[data-theme] .v35-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+html[data-theme] .v35-easy-toggle {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v35-easy-toggle .v32-sw {
+  width: 36px;
+  height: 22px;
+}
+html[data-theme] .v35-easy-toggle .v32-sw::after {
+  width: 16px;
+  height: 16px;
+}
+html[data-theme] .v35-easy-toggle[aria-pressed="true"] {
+  border-color: var(--peach-line);
+  background: var(--peach-s);
+}
+html[data-theme] .v35-easy-toggle[aria-pressed="true"] .v32-sw {
+  background: var(--peach-strong);
+}
+html[data-theme] .v35-easy-toggle[aria-pressed="true"] .v32-sw::after {
+  transform: translateX(14px);
+}
+html[data-theme] .v35-tool-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v35-tool-btn:hover {
+  border-color: var(--peach-line);
+  color: var(--text);
+}
+html[data-theme] .v35-tool-btn:focus-visible,
+html[data-theme] .v35-easy-toggle:focus-visible {
+  outline: 2px solid var(--lav-strong);
+  outline-offset: 1px;
+}
+html[data-theme] .v35-speak[aria-pressed="true"] {
+  background: var(--lav-s);
+  border-color: var(--lav-line);
+  color: var(--lav-ink);
+}
+
+/* 쉬운 말만 보기에서도 「이 리포트 한눈에」는 그대로 남는다(.v33-intro 규칙과 같음).
+   리포트 문단 안의 한자·%·점수·근거 태그는 body.v32-easy-only .v32-hide-easy 로 접힌다. */
+html[data-theme] body.v32-easy-only .v14-para p {
+  font-size: 0.98rem;
+  line-height: 1.82;
+}
+
+@media (max-width: 359px) {
+  html[data-theme] .v35-intro .v33-intro-head {
+    margin-bottom: 4px;
+  }
+  html[data-theme] .v35-tools {
+    gap: 6px;
+    margin-top: 10px;
+  }
+  html[data-theme] .v35-easy-toggle {
+    padding: 5px 7px 5px 11px;
+    font-size: 0.76rem;
+  }
+  html[data-theme] .v35-tool-btn {
+    padding: 0 11px;
+    font-size: 0.74rem;
+  }
+}
+
+@media print {
+  html[data-theme] .v35-tools { display: none !important; }
+  html[data-theme] .v35-intro { break-inside: avoid; }
+}
