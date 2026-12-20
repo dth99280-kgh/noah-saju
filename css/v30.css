@@ -1,0 +1,415 @@
+/* ============================================================
+   NOAH SAJU v3.0 — 궁합 관계 유형 맞춤 · 우리 돈그릇 조합 · 앞으로 3년 흐름
+   기존 v29.css(관계 달력·내 돈그릇)의 금박 톤과 터치 기준을 그대로 잇는다.
+   ============================================================ */
+
+/* ---------- 관계 유형 칩 + 우리 관계 한 줄 ---------- */
+
+/* 제목이 힌트에 밀려 줄바꿈되지 않게 — 좁으면 힌트를 아래 줄로 내린다 */
+.rt-card .card-title,
+.rc-card .card-title,
+.mp2-card .card-title,
+.yf-card .card-title { flex-wrap: wrap; row-gap: 3px; }
+.rt-card .card-title h2,
+.rc-card .card-title h2,
+.mp2-card .card-title h2,
+.yf-card .card-title h2 { flex: 0 0 auto; }
+.rt-card {
+  border-color: rgba(217, 182, 101, 0.34);
+  background:
+    radial-gradient(460px 160px at 100% 0%, rgba(217, 182, 101, 0.12), transparent 66%),
+    var(--surface);
+}
+
+.rt-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 12px;
+}
+
+.rt-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 9px 17px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+.rt-chip:active { transform: scale(0.97); }
+.rt-chip:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+.rt-chip.is-on {
+  border-color: var(--gold);
+  background: rgba(217, 182, 101, 0.18);
+  color: var(--gold-soft);
+  box-shadow: 0 0 0 2px rgba(217, 182, 101, 0.2);
+}
+
+.rt-headline-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(217, 182, 101, 0.32);
+  background: rgba(217, 182, 101, 0.07);
+}
+
+.rt-k {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.rt-k b {
+  margin-left: 4px;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: var(--gold-soft);
+}
+
+.rt-headline {
+  margin: 6px 0 0;
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.66;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.rt-basis { margin-top: 4px; }
+.rt-basis > summary { min-height: 44px; display: flex; align-items: center; }
+.rt-basis p { margin: 6px 0 0; font-size: 0.78rem; line-height: 1.62; color: var(--text-dim); word-break: keep-all; }
+
+.rt-note {
+  margin: 9px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+/* ---------- v2.9 관계 달력에 더한 유형 표시 ---------- */
+.rc-d-type {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 182, 101, 0.42);
+  background: rgba(217, 182, 101, 0.08);
+  color: var(--gold-soft);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.rc-basis .rc-basis-main { margin: 6px 0 0; }
+.rc-basis .rc-type-basis {
+  margin: 4px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: var(--muted);
+  word-break: keep-all;
+}
+
+.rc-type-rule {
+  margin: 6px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.6;
+  color: var(--text-dim);
+  word-break: keep-all;
+}
+
+/* ---------- 우리 돈그릇 (두 사람 나란히 + 함께 쓸 때) ---------- */
+.mp2-card {
+  border-color: rgba(217, 182, 101, 0.32);
+  background:
+    radial-gradient(460px 170px at 100% 0%, rgba(217, 182, 101, 0.1), transparent 66%),
+    var(--surface);
+}
+
+.mp2-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 2px 0 12px;
+  align-items: stretch;
+}
+
+.mp2-person {
+  min-width: 0;
+  padding: 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.mp2-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 7px;
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.mp2-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border-radius: 50%;
+  border: 1px solid rgba(217, 182, 101, 0.5);
+  background: rgba(217, 182, 101, 0.12);
+  color: var(--gold-soft);
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mp2-size-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.mp2-word { font-size: 1.02rem; font-weight: 800; color: var(--text); letter-spacing: 0.01em; }
+.mp2-ratio { font-size: 0.76rem; font-weight: 700; color: var(--gold-soft); }
+.mp2-counts { display: block; margin-top: 1px; font-size: 0.7rem; color: var(--muted); }
+
+.mp2-bar {
+  display: block;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-3, rgba(255, 255, 255, 0.08));
+  overflow: hidden;
+  margin: 6px 0 8px;
+}
+
+.mp2-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(217, 182, 101, 0.7), rgba(217, 182, 101, 0.95));
+}
+
+.mp2-row { margin: 0 0 7px; }
+.mp2-rk {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+.mp2-row p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.58;
+  color: var(--text);
+  word-break: keep-all;
+}
+.mp2-row .mp-chip {
+  margin-top: 5px;
+  padding: 2px 7px;
+  font-size: 0.68rem;
+}
+
+.mp2-more { margin-top: 6px; }
+.mp2-more > summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  cursor: pointer;
+}
+.mp2-more p {
+  margin: 4px 0 0;
+  font-size: 0.74rem;
+  line-height: 1.56;
+  color: var(--text-dim);
+  word-break: keep-all;
+}
+.mp2-more .mp2-more-note { color: var(--muted); }
+
+.mp2-together {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid rgba(217, 182, 101, 0.32);
+  background: rgba(217, 182, 101, 0.07);
+}
+
+.mp2-t-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+
+.mp2-k {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+}
+
+.mp2-type {
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 182, 101, 0.42);
+  background: rgba(217, 182, 101, 0.08);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--gold-soft);
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.mp2-lead {
+  margin: 7px 0 10px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.64;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.mp2-scenes { display: flex; flex-direction: column; gap: 7px; }
+
+.mp2-scene {
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.mp2-sk {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.mp2-scene p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.62;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.mp2-basis { margin-top: 10px; }
+.mp2-basis > summary { min-height: 44px; display: flex; align-items: center; }
+.mp2-basis ul { margin: 6px 0 0; padding-left: 18px; font-size: 0.78rem; line-height: 1.6; color: var(--text-dim); }
+.mp2-basis p { margin: 6px 0 0; font-size: 0.76rem; line-height: 1.6; color: var(--muted); }
+.mp2-note { margin: 6px 0 0; font-size: 0.74rem; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+
+/* ---------- 앞으로 3년 흐름 ---------- */
+.yf-card {
+  border-color: rgba(217, 182, 101, 0.32);
+  background:
+    radial-gradient(460px 170px at 0% 0%, rgba(217, 182, 101, 0.09), transparent 64%),
+    var(--surface);
+}
+
+.yf-list { display: flex; flex-direction: column; gap: 8px; }
+
+.yf-row {
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.yf-row[data-tone="good"] {
+  border-color: rgba(88, 184, 148, 0.42);
+  background: linear-gradient(170deg, rgba(88, 184, 148, 0.13), rgba(88, 184, 148, 0.02));
+}
+.yf-row[data-tone="mid"] {
+  border-color: rgba(217, 182, 101, 0.34);
+  background: linear-gradient(170deg, rgba(217, 182, 101, 0.11), rgba(217, 182, 101, 0.02));
+}
+.yf-row[data-tone="care"] {
+  border-color: rgba(206, 96, 84, 0.42);
+  background: linear-gradient(170deg, rgba(206, 96, 84, 0.12), rgba(206, 96, 84, 0.02));
+}
+
+.yf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+}
+
+.yf-year { font-size: 0.98rem; font-weight: 800; color: var(--gold-soft); letter-spacing: 0.01em; }
+.yf-gz { font-size: 0.74rem; color: var(--muted); }
+
+.yf-tone {
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+.yf-tone.good { color: #58b894; }
+.yf-tone.mid { color: var(--gold); }
+.yf-tone.care { color: #e08777; }
+
+.yf-line {
+  margin: 0 0 4px;
+  font-size: 0.88rem;
+  line-height: 1.66;
+  color: var(--text);
+  word-break: keep-all;
+}
+
+.yf-basis > summary { min-height: 44px; display: flex; align-items: center; }
+.yf-basis p { margin: 6px 0 0; font-size: 0.76rem; line-height: 1.62; color: var(--text-dim); word-break: keep-all; }
+
+.yf-rule { margin: 10px 0 0; font-size: 0.74rem; line-height: 1.6; }
+.yf-note { margin: 6px 0 0; font-size: 0.74rem; line-height: 1.6; color: var(--muted); word-break: keep-all; }
+
+/* ---------- 작은 화면 (320~359) ---------- */
+@media (max-width: 359px) {
+  .rt-chip { padding: 8px 13px; font-size: 0.86rem; }
+  .rt-headline { font-size: 0.92rem; }
+  .mp2-grid { grid-template-columns: 1fr; }
+  .mp2-person { padding: 9px 10px; }
+  .mp2-row p { font-size: 0.8rem; }
+  .mp2-scene p { font-size: 0.8rem; }
+  .yf-row { padding: 10px; }
+  .yf-line { font-size: 0.84rem; }
+  .rc-d-type { font-size: 0.64rem; padding: 1px 7px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rt-chip { transition: none; }
+  .rt-chip:active { transform: none; }
+}
+
+@media print {
+  .rt-card, .mp2-card, .yf-card { break-inside: avoid; }
+  .rt-basis > summary, .mp2-basis > summary, .yf-basis > summary, .mp2-more > summary { display: none; }
+  .rt-basis, .mp2-basis, .yf-basis, .mp2-more { display: block; }
+  .rt-chip { display: inline-block; min-height: 0; padding: 2px 8px; }
+}
