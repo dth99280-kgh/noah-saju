@@ -31,6 +31,7 @@
   var V30 = global.NOAH.SajuV30;
   var V31 = global.NOAH.SajuV31;
   var V32 = global.NOAH.SajuV32;
+  var V33 = global.NOAH.SajuV33;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -2180,7 +2181,10 @@
     /* v2.2: 내 사주 한눈에 공유 카드 패널 · 프로필 빠른 전환 칩 (v2.1 뒤) */
     if (V22) V22.enhance(view);
     /* v3.2: 한눈에 보기 히어로 + 내 사주 이야기 + 용어 풀이 · 쉬운 말만 보기 (v2.2 뒤) */
-    if (V32) V32.enhance(view, r, a, interp, lastTimeline);
+    var v32Story = null;
+    if (V32) v32Story = V32.enhance(view, r, a, interp, lastTimeline);
+    /* v3.3: 14장 「이 장 한눈에」 + 14장 본문 용어 풀이 알약 + 쉬운 말만 보기 보완 (v3.2 뒤) */
+    if (V33) V33.enhance(view, r, a, interp, lastTimeline, v32Story);
     bindToneToggle();
     updateToneUI();
     if (V12) bindQuestion(r, a, interp);

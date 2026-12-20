@@ -1,0 +1,137 @@
+/* ============================================================
+   NOAH SAJU v3.3 — 14장 쉬운 풀이 확장
+   ------------------------------------------------------------------
+   1) 14장 각 장 첫머리 「이 장 한눈에」 — 6색 파스텔 카드(장마다 색이 돌아가요)
+   2) 용어 탭 44px 터치 영역 — 기존 점선 밑줄 + ::after 「풀이」 알약은 그대로
+   3) 쉬운 말만 보기 토큰 숨김(.v33-hide-token)은 v32의 .v32-hide-easy를 그대로 씀
+   css/v32.css 뒤에 로드한다.
+   ============================================================ */
+
+/* ---------- 1. 이 장 한눈에 ---------- */
+html[data-theme] .v33-intro {
+  position: relative;
+  margin: 0 0 14px;
+  padding: 11px 14px 13px 17px;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .v33-intro::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--peach);
+}
+html[data-theme] .v33-intro.v33-tone-1 { background: var(--peach-s); border-color: var(--peach-line); }
+html[data-theme] .v33-intro.v33-tone-2 { background: var(--lav-s); border-color: var(--lav-line); }
+html[data-theme] .v33-intro.v33-tone-3 { background: var(--mint-s); border-color: var(--mint-line); }
+html[data-theme] .v33-intro.v33-tone-4 { background: var(--sky-s); border-color: var(--sky-line); }
+html[data-theme] .v33-intro.v33-tone-5 { background: var(--butter-s); border-color: var(--butter-line); }
+html[data-theme] .v33-intro.v33-tone-6 { background: var(--rose-s); border-color: var(--rose-line); }
+html[data-theme] .v33-tone-1::before { background: var(--peach); }
+html[data-theme] .v33-tone-2::before { background: var(--lav); }
+html[data-theme] .v33-tone-3::before { background: var(--mint); }
+html[data-theme] .v33-tone-4::before { background: var(--sky); }
+html[data-theme] .v33-tone-5::before { background: var(--butter); }
+html[data-theme] .v33-tone-6::before { background: var(--rose); }
+
+html[data-theme] .v33-intro-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+  min-height: 24px;
+}
+html[data-theme] .v33-intro-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--peach-ink);
+  white-space: nowrap;
+}
+html[data-theme] .v33-tone-1 .v33-intro-kicker { color: var(--peach-ink); }
+html[data-theme] .v33-tone-2 .v33-intro-kicker { color: var(--lav-ink); }
+html[data-theme] .v33-tone-3 .v33-intro-kicker { color: var(--mint-ink); }
+html[data-theme] .v33-tone-4 .v33-intro-kicker { color: var(--sky-ink); }
+html[data-theme] .v33-tone-5 .v33-intro-kicker { color: var(--butter-ink); }
+html[data-theme] .v33-tone-6 .v33-intro-kicker { color: var(--rose-ink); }
+html[data-theme] .v33-intro-kicker i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+html[data-theme] .v33-intro-text {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.78;
+  color: var(--text);
+  text-align: left;
+}
+html[data-theme] .v33-speak {
+  margin-left: auto;
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+}
+html[data-theme] .v33-speak:hover { border-color: var(--peach-line); color: var(--text); }
+html[data-theme] .v33-speak[aria-pressed="true"] {
+  background: var(--lav-s);
+  border-color: var(--lav-line);
+  color: var(--lav-ink);
+}
+
+/* 장으로 넘어가는 흐름 — 한 장씩 보기에서 목차 장 머리와 도입 문구 사이를 이어 준다 */
+html[data-theme] body[data-pg="paged"] .v33-intro { margin-top: 2px; }
+
+/* ---------- 2. 용어 탭 44px 터치 영역 ---------- */
+/* 기존 글자는 그대로 두고(::after 「풀이」 알약 재사용) 누를 수 있는 상자만 44px로 넓힌다.
+   inline-block이라 줄 상자가 44px로 커져 이웃 줄·이웃 알약과 겹치지 않는다. */
+html[data-theme] button.v32-term {
+  display: inline-block;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 8px 2px;
+  margin: 0;
+  line-height: 1.45;
+  vertical-align: middle;
+  text-align: left;
+  border-radius: 6px;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] button.v32-term::after {
+  vertical-align: 0.16em;
+  margin-left: 3px;
+}
+html[data-theme] button.v32-term:focus-visible {
+  outline: 2px solid var(--lav-strong);
+  outline-offset: 1px;
+}
+
+/* ---------- 3. 좁은 화면 ---------- */
+@media (max-width: 359px) {
+  html[data-theme] .v33-intro { padding: 10px 11px 12px 15px; }
+  html[data-theme] .v33-intro-text { font-size: 0.95rem; line-height: 1.72; }
+  html[data-theme] .v33-speak { padding: 0 11px; font-size: 0.74rem; }
+  html[data-theme] button.v32-term { padding: 8px 1px; }
+}

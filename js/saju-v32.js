@@ -184,8 +184,23 @@
   var TERM_MAP = {};
   TERMS.forEach(function (t) { TERM_MAP[t.key] = t; TERM_MAP[t.ko] = t; });
   var CATS = ['전체', '십성', '오행', '운', '관계', '구조'];
+  var EXTRA_CTX = {};
 
   function term(key) { return TERM_MAP[key] || null; }
+
+  /* v3.3: 사전 확장 — 새 용어를 사전에 더하고, 그 용어의 「이 사주에서는」 풀이를 붙인다. */
+  function addTerms(list) {
+    var added = 0;
+    (list || []).forEach(function (t) {
+      if (!t || !t.key || TERM_MAP[t.key]) return;
+      TERMS.push(t);
+      TERM_MAP[t.key] = t;
+      if (t.ko) TERM_MAP[t.ko] = t;
+      if (typeof t.ctx === 'function') EXTRA_CTX[t.key] = t.ctx;
+      added++;
+    });
+    return added;
+  }
 
   /* ---------- 글쓰기 도우미 ---------- */
   var M_OPEN = '\u0001', M_CLOSE = '\u0002';
@@ -452,6 +467,9 @@
     if (!f) return '';
     var t = term(key);
     if (!t) return '';
+    if (EXTRA_CTX[key]) {
+      try { var xc = EXTRA_CTX[key](f); if (xc) return xc; } catch (e) { }
+    }
     var topic = subjOf(f);
     if (t.cat === '십성') {
       if (GOD_GROUP[key]) {
@@ -781,7 +799,9 @@
     if (speaking) { stopSpeak(); return false; }
     var st = lastStory;
     if (!st) return false;
-    var text = st.paragraphs.map(function (p) { return p.text; }).join(' ');
+    var pre = '';
+    try { if (NH.SajuV33 && NH.SajuV33.introTextForView) pre = NH.SajuV33.introTextForView(); } catch (e) { pre = ''; }
+    var text = (pre ? pre + ' ' : '') + st.paragraphs.map(function (p) { return p.text; }).join(' ');
     try {
       global.speechSynthesis.cancel();
       var u = new global.SpeechSynthesisUtterance(text);
@@ -935,6 +955,7 @@
     if (isResult) updateWho(NH.App && NH.App.getLastResult ? NH.App.getLastResult() : null);
     else if (view !== 'home') { /* keep */ }
     if (!isResult) stopSpeak();
+    try { if (NH.SajuV33 && NH.SajuV33.onViewChange) NH.SajuV33.onViewChange(view); } catch (e) { }
     if (view === 'home') { ensureGuide(); var b = document.getElementById('v32GuideBack'); if (b && NH.App && NH.App.getLastResult) b.hidden = false; }
   }
 
@@ -961,7 +982,10 @@
     VERSION: VERSION,
     TERMS: TERMS,
     CATS: CATS,
+    addTerms: addTerms,
     term: term,
+    refreshEasy: applyEasy,
+    markExpert: markExpert,
     factsOf: factsOf,
     story: story,
     termContext: termContext,
