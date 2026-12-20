@@ -2399,3 +2399,18 @@ GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saj
 - **한 글자 용어 자동 감싸기 제외**: 목·화·토·금·수·합·충·형·파·해는 일반 단어와 겹쳐 자동 감싸기에서 뺐음(사전에는 존재).
 - **쉬운 말만 보기**: 「내 사주 이야기」와 「이 장 한눈에」 문장 속 % 수치는 쉬운 설명의 재료라 그대로 보임. 한자·근거 태그·근거 details·표의 %는 숨김.
 - **기존 테스트 정합**: 이전 버전 검증의 푸터·카드 버전 문자열에 v3.3 허용(verify_v17~v32), `verify_v32.py`의 용어 37 단언을 37개 이상·분류 이상·사전 검색 6개 이하로 완화(기능·엔진 단언 불변).
+
+## 38-5. 라이브 검증 (v3.3, 커밋 `82c2e4a`)
+
+GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인.
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` · `css/v33.css` · `js/saju-v33.js` · `css/v32.css` · `js/saju-v32.js` HTTP | **200 / 200 / 200 / 200 / 200** |
+| `live_v33_check.py` | **28/28 통과** — VERSION 3.3.0·SajuV32 3.2.0 유지, 용어 79개, 푸터 `NOAH SAJU v3.3`+v3.3 내역, 14장 「이 장 한눈에」 3문장·6색 파스텔·계산값 반영, 14장 용어 알약 100개+, 14장 새 용어 '왕상휴수사' 탭 → 시트 3단, 용어 사전 79개, 쉬운 말만 보기(14장 본문 한자·%·details·근거 태그 누수 0), 읽어 주기 버튼 가드(지원 기기 14개), 14장 용어 탭 44px+·겹침 0, 2027 신년운세 12달 유지, 320 결과 14장·홈 넘침 0, 콘솔 오류 0, 4xx/5xx 0 |
+| 라이브 스크린샷 4장 | `downloads/art/noah-saju-v33-live-intro.png`(4장 「이 장 한눈에」), `noah-saju-v33-live-term.png`(14장 계산 근거 → '왕상휴수사' 풀이 시트), `noah-saju-v33-live-easy.png`(쉬운 말만 보기), `noah-saju-v33-live-ny12.png`(2027 신년운세 12달) |
+| 로컬 스크린샷 | `downloads/art/noah-saju-v33-390-intro.png`·`-term.png`·`-easy.png`·`-daeun.png`·`-320-ch4.png` / `tests/screenshots/v33-*.png` |
+
+## 38-6. 실행 환경 메모
+
+`verify_v33.py`(64건)는 한 번에 통과했고, 기존 31묶음은 셸 1회 제한(300초) 때문에 나눠 돌렸습니다. 환경 일시 오류(브라우저 `Target crashed`·`can't start new thread`·Playwright 연결 종료)로 `verify_v13`·`verify_v28`·`verify_v32`가 첫 시도에 끊겨 **같은 파일을 다시 돌려 통과**했습니다(코드 실패 아님). `verify_v23`은 1건 실패가 있었고, 숨김 토큰을 `<span>` 대신 `<data>`로 감싸 기존 테스트가 보는 `span` 구조를 보존해 고쳤습니다. 새 테스트는 `verify_v33.py`(64건) · `live_v33_check.py`(28건).
