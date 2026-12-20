@@ -256,7 +256,7 @@
         c.we + ' 기운(' + c.wePct + ')이 얇아 그 반대 결을 가진 사람에게 마음이 끌려요 — 배우자성 ' + T(c.starName) + ' ' + c.starPct + '%도 함께 봐요.';
     },
     'reunion': function (c) {
-      return '재회의 문은 일지 ' + c.dayPillar + '와 배우자성 ' + T(c.starName) + ' ' + c.starPct + '%가 잡고 있어요 — 일지 ' + c.dayBranch + ' 기운은 ' + c.branchTrait + ro(c.branchTrait) + ' 드러나고, 2027 ' + T('세운') + '은 천간 ' + c.stemGod + '·지지 ' + j(c.branchGod, '이', '가') + ' 들어와 ' + c.verdictPlain + '예요.';
+      return '재회의 문은 일지 ' + c.dayPillar + '와 배우자성 ' + T(c.starName) + ' ' + c.starPct + '%가 잡고 있어요 — 일지 ' + c.dayBranch + ' 기운은 ' + c.branchTrait + '이라서, 2027 ' + T('세운') + '은 천간 ' + c.stemGod + '·지지 ' + j(c.branchGod, '이', '가') + ' 들어와 ' + c.verdictPlain + '예요.';
     },
     'crush': function (c) {
       return '감정은 ' + c.se + ' 기운(' + c.sePct + ')을 따라 ' + (EL_ADJ[c.se] || '자기 결을 살리는') + ' 쪽으로 굳고, 말을 꺼내는 힘은 ' + c.we + ' 기운(' + c.wePct + ')이 얇아 결심이 늦게 서요 — 2027 ' + T('세운') + '은 ' + c.verdictPlain + '이고, 배우자성 ' + T(c.starName) + ' ' + c.starPct + '%가 마음의 문턱이에요.';
@@ -301,7 +301,7 @@
       return '관계는 비겁 ' + c.gPct('비겁') + '와 식상 ' + c.gPct('식상') + ro(c.gPct('식상')) + ' 봐요 — ' + trait + ' — ' + c.WT + ' 가장 센 ' + T(c.sg) + ' ' + c.sgPct + ' 기운이 사람을 고르는 기준에도 묻어나요.';
     },
   'friend': function (c) {
-      return '사람은 일지 ' + c.dayBranch + '(' + (elKo(c.dayBranchEl) || '한 가지') + ')와 비겁 ' + c.gPct('비겁') + ro(c.gPct('비겁')) + ' 이어져요 — 가까워질수록 ' + c.branchTrait + '이 드러나고, 2027 ' + T('세운') + ' ' + c.stemGod + '·' + j(c.branchGod, '이', '가') + ' ' + c.verdictPlain + '예요.';
+      return '사람은 일지 ' + c.dayBranch + '(' + (elKo(c.dayBranchEl) || '한 가지') + ')와 비겁 ' + c.gPct('비겁') + ro(c.gPct('비겁')) + ' 이어져요 — 가까워질수록 ' + c.branchTrait + '이 두드러지고, 2027 ' + T('세운') + ' ' + c.stemGod + '·' + j(c.branchGod, '이', '가') + ' ' + c.verdictPlain + '예요.';
     },
   'boss': function (c) {
       var trait = Number(c.g['관성'] || 0) >= 20
