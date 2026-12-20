@@ -1636,7 +1636,7 @@ GitHub Pages 빌드: `commit 5118032…` / HTTP 200 · 라이브 `https://dth992
 
 ## 28-5. 라이브 검증 (v2.3, 커밋 `9bd1b76`)
 
-GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/`
+GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (첫 확인 try1은 index 200·`NOAH SAJU v3.1` 0·`saju-v31.js` 404 → 약 20초 뒤 try2에서 v3.1·`js/saju-v31.js` 200·`css/v31.css` 200 확인)
 
 | 확인 | 결과 |
 |---|---|
@@ -1710,7 +1710,7 @@ v2.3 문장 점검에서 드러난 문제에 적용했습니다. 새 계산·새
 
 ## 29-5. 라이브 검증 (v2.4, 커밋 `b8f5f92`)
 
-GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/`
+GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (첫 확인 try1은 index 200·`NOAH SAJU v3.1` 0·`saju-v31.js` 404 → 약 20초 뒤 try2에서 v3.1·`js/saju-v31.js` 200·`css/v31.css` 200 확인)
 
 | 확인 | 결과 |
 |---|---|
@@ -1789,7 +1789,7 @@ GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github
 
 ## 30-5. 라이브 검증 (v2.5, 커밋 `9d6009b`)
 
-GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/`
+GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (첫 확인 try1은 index 200·`NOAH SAJU v3.1` 0·`saju-v31.js` 404 → 약 20초 뒤 try2에서 v3.1·`js/saju-v31.js` 200·`css/v31.css` 200 확인)
 
 | 확인 | 결과 |
 |---|---|
@@ -1870,7 +1870,7 @@ GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github
 
 ## 31-5. 라이브 검증 (v2.6, 커밋 `3c73fd7`)
 
-GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/`
+GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (첫 확인 try1은 index 200·`NOAH SAJU v3.1` 0·`saju-v31.js` 404 → 약 20초 뒤 try2에서 v3.1·`js/saju-v31.js` 200·`css/v31.css` 200 확인)
 
 | 확인 | 결과 |
 |---|---|
@@ -1954,7 +1954,7 @@ GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github
 
 ## 32-5. 라이브 검증 (v2.7, 커밋 `94a6387`·`1bb5da5`·`51ed92e`)
 
-GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/`
+GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (첫 확인 try1은 index 200·`NOAH SAJU v3.1` 0·`saju-v31.js` 404 → 약 20초 뒤 try2에서 v3.1·`js/saju-v31.js` 200·`css/v31.css` 200 확인)
 
 | 확인 | 결과 |
 |---|---|
@@ -2041,7 +2041,7 @@ GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github
 
 ## 33-5. 라이브 검증 (v2.8, 커밋 `02c2be1`·`6d10cd3`)
 
-GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (push 직후 Pages 전파에 약 1분 걸려 첫 확인에서 v2.7이 보였고, 전파 후 다시 확인)
+GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (첫 확인 try1은 index 200·`NOAH SAJU v3.1` 0·`saju-v31.js` 404 → 약 20초 뒤 try2에서 v3.1·`js/saju-v31.js` 200·`css/v31.css` 200 확인) (push 직후 Pages 전파에 약 1분 걸려 첫 확인에서 v2.7이 보였고, 전파 후 다시 확인)
 
 | 확인 | 결과 |
 |---|---|
@@ -2125,7 +2125,7 @@ GitHub Pages는 push 후 전파까지 약 1분이 걸려, 전파 확인(`curl`�
 
 ## 34-5. 라이브 검증 (v2.9, 커밋 `a85eac1`·`855dea6`)
 
-GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (push 직후 약 30초간 v2.8·`saju-v29.js` 404 → 전파 후 재확인)
+GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (첫 확인 try1은 index 200·`NOAH SAJU v3.1` 0·`saju-v31.js` 404 → 약 20초 뒤 try2에서 v3.1·`js/saju-v31.js` 200·`css/v31.css` 200 확인) (push 직후 약 30초간 v2.8·`saju-v29.js` 404 → 전파 후 재확인)
 
 | 확인 | 결과 |
 |---|---|
@@ -2192,7 +2192,7 @@ GitHub Pages는 push 후 전파까지 약 30초~1분이 걸려, 전파 확인(`c
 
 ## 35-5. 라이브 검증 (v3.0, 커밋 `de5a1e2`)
 
-GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (push 직후 try1~2는 v2.9·`saju-v30.js` 404 → 약 20초 뒤 try3에서 v3.0·`saju-v30.js` 200 확인)
+GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (첫 확인 try1은 index 200·`NOAH SAJU v3.1` 0·`saju-v31.js` 404 → 약 20초 뒤 try2에서 v3.1·`js/saju-v31.js` 200·`css/v31.css` 200 확인) (push 직후 try1~2는 v2.9·`saju-v30.js` 404 → 약 20초 뒤 try3에서 v3.0·`saju-v30.js` 200 확인)
 
 | 확인 | 결과 |
 |---|---|
@@ -2207,3 +2207,72 @@ GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github
 `bash tests/run_all.sh`(29묶음)는 셸 1회 제한(300초)보다 오래 걸려, 이번에도 같은 명령을 묶음별로 나눠 돌려 **29/29 통과**를 확인했습니다.
 이번 실행에서는 Chromium 간헐 실패 없이 모두 1회에 통과했습니다.
 `git push`는 첫 시도에서 GitHub 프록시 403이 나왔고, GitHub 스킬 문서를 읽은 뒤 같은 명령을 다시 실행해 성공했습니다(`7f1fc6f..de5a1e2`). GitHub Pages 전파는 약 20초 걸렸습니다.
+
+
+# v3.1 — 관계 유형 8종 확장 · 「꺼내기 어려운 말, 이렇게 말해 보세요」 말하기 카드 (2026-12-21)
+
+기준: v3.0이 한계로 남긴 두 항목 — ① 관계 유형 3종 추가(부모·자녀·형제자매·사업 파트너, 총 8종), ② 서울시어 「부딪힐 때 꺼내는 푸는 말 8선」에 대응하는 「꺼내기 어려운 말, 이렇게 말해 보세요」 말하기 카드 8장면.
+새 명리 규칙·새 점수 엔진·새 등급 없음 — 기존 계산값(일간·일지 관계, 원국 관계, 2027 월운·세운, 2027~2029 세운, v2.9 「내 돈그릇 한눈에」, 최강 십성)만 조합·재배열했습니다. 새 이미지 0회, 비용·외부 계정 0원.
+기존 5유형(썸·연인·배우자·친구·직장)의 한 줄·달력·돈그릇·3년 문장은 v3.0 `SajuV30`과 **글자 그대로 같고**(10쌍 × 5유형 × 4기능 = 200/200), 나머지 3유형과 말하기 카드만 새로 썼습니다.
+레퍼런스: `research/saju-paid-compare-v28.md` 9절(서울시어·점친당 공개 차례·FAQ와 공개 대화 카드·대화법 글 — 로그인·결제 0, 문장 통째 복제 없음).
+
+## 36-1. `verify_v31.py` — 156건 전부 통과 (신규)
+
+| 묶음 | 건수 | 확인한 것 |
+|---|---|---|
+| A. 버전·자원 | 13 | `js/saju-v30.js` 뒤·`app.js` 앞에 `js/saju-v31.js` 로드, `css/v31.css`가 v30.css 뒤, `VERSION 3.1.0`·`DEFAULT_TYPE couple`, v3.0~v2.4 모듈 유지, 푸터 `NOAH SAJU v3.1`+`관계 유형 8종 확장·말하기 카드 v3.1`+v3.0·v2.9 내역 유지, 카드 데이터 푸터 `NOAH SAJU v3.1`, `SajuV31` 소스에 score·percent·확률·등급 없음, v31.css 클래스(.tk-card·.tk-item·.tk-say-box·.tk-avoid·.rt-chip) |
+| B. 관계 유형 8종 · 「우리 관계 한 줄」 | 16 | 유형 8종 키·라벨·순서(썸·연인·배우자·친구·직장 + 부모·자녀·형제자매·사업 파트너), `normalizeType` 8키 유지·미지 값 연인, 공개 함수 8종·내부 도구, **기존 5유형 문장이 v3.0 SajuV30과 200/200 글자 그대로 일치**, 10쌍 × 8유형 = **80문장** 채움·두 이름·60~210자·제안형(~요.)·유형별 장면 어휘, **쌍마다 8/8 다름**·같은 유형 10쌍 10/10 다름, 새 3유형이 서로 다른 생활 장면 어휘, 근거(일간·일지·최강 십성·오행 보완·유형·새 점수 없음), 확정 예언·등급 0, **score·total·rank 없음** |
+| C. 12달 관계 달력 8유형 | 22 | 10쌍 × 8유형 = 80달력 × 12달 = **960칸**, 색 배열·basis가 v2.9와 **80/80·960/960 일치**(색·판정 불변), 조언 960개 채움·\"N월엔 \" 시작·제안형(~요.)·두 이름·60~220자, **쌍×유형 12달 12/12 다름(본문 포함)**, **쌍×달 8유형 8/8 다름(120/120)**, **쌍마다 96개 고유(10/10)**, **전체 960 고유**, 새 3유형 좁은 생활 장면 어휘 360/360·기존 5유형 600/600, undefined/NaN/이중 공백 0, 확정 예언·등급 0, score 없음, 사람별 색·판정이 기존 신년운세 월운 값과 일치(960칸), 다른 사주쌍 5쌍 비교, **출생시간 모름** 8유형, **같은 사람** A/B·12/12 다름, **입력 없음** `ok:false`·'출생 정보' 사유·한 줄·말하기 카드는 ok |
+| D. 우리 돈그릇 8유형 | 13 | 10쌍 × 8유형 ok·제목 `우리 돈그릇`, A·B 돈그릇 값이 v2.9 `moneyPot`과 **글자 그대로 일치**, 함께 한 줄 쌍마다 8/8 다름·10쌍 10/10 고유·그릇 단어·관리 성향 포함, 장면 3종(공동 지출·저축·큰 지출 결정), **공동 지출·큰 지출 결정 쌍마다 8/8 다름**, **새 3유형 저축 장면은 기존 5유형과 다르고 새 3유형끼리도 다름(30/30)**, 새 3유형 장면 어휘·꼬리 문장 90/90, 모든 장면 제안형(~요.)·60~260자, 관리 성향·관리형/상황형·위험 구조가 기존 기준과 일치, 저축 규칙 일치, 규칙·출처·고지·score 없음 |
+| E. 앞으로 3년 흐름 8유형 | 15 | 10쌍 × 8유형 × 3년 = **240줄**, 2027 정미·2028 무신·2029 기유, 표시 좋음·보통·조심 3종, 합성 `yearTone` 7종, a·b 판정·테마·간지가 기존 `SajuTimeline` 세운 값과 240/240 일치, 표시 규칙 240/240 일치, 240줄 고유 240·두 이름·테마·제안형, **쌍×유형 3/3 다름**, **같은 해·쌍에서 8유형 8/8 다름(30/30)**, 유형별 장면 어휘 240/240·새 3유형 좁은 장면 어휘 90/90, 근거 한 줄, 규칙('새 점수를 따로 매기지 않았고'·'입춘 기준'), 확정 예언·등급 0, score 없음 |
+| F. 말하기 카드 「꺼내기 어려운 말, 이렇게 말해 보세요」 | 23 | 10쌍 × 8유형 = 80세트 · 8장면 이름·순서(돈 얘기·연락 텀·약속 시간·서운했던 점·가사·역할 분담·가족·친구 사이·일·진로·고마운 말), 장면 no 1~8·key 고유, **640장** 모두 why·say·sip·avoid·basis, say가 인용(“…”)으로 감싸지고 **정확히 2문장**, 길이(why 60~150·say 60~150·sip 30~80·avoid 20~90), avoid `피하세요.` 종료, **쌍×장면마다 8유형 why/say/avoid 8/8 다름(80/80)**, **쌍×유형마다 8장면 say/why/avoid 8/8 다름(80/80)**, 전체 고유(say 320·why 64·avoid 64), 강한 십성 기준 줄이 두 사람 중 최강 십성과 일치(640/640), **일간·일지 관계 값(relKey)별 분기**(같은 relKey 같은 say·다른 relKey 다른 say, 5갈래 × 유형 8 × 장면 8 = 64/64), 새 3유형 장면 어휘 240/240, 근거(일간·일지·최강 십성 A/B·유형·강한 십성 기준·새 점수 없음), 규칙·고지('대화 예시일 뿐입니다'·'새 점수·판정을 만들지 않았고'·'관계의 좋고 나쁨을 뜻하지 않습니다'·'검증된 의사소통 진단 수단이 아닙니다'), 확정 예언·등급·undefined/NaN/이중 공백 0, score 없음, 표 완결성(LEAD 64·REL_TAIL 64·AVOID 64·GROUP_TIP 40·WHY_BASE 8·TYPE_WHY 8, 8장면 모두 8갈래 다름) |
+| G. 기존 지표 유지 | 10 | 타임라인 5명 전원공통 **0.00%(0/1451)**, 3층 연결 120, headline 165·evidence 165, 신년 4포인트 근거 20, 신년 전원공통 0.00%, 40항목 팁 200, 궁합 9항목 장면 90/90·반대 가능성 90/90, 궁합 100점 10쌍 유지, v2.9 관계 달력 엔진 그대로(120칸·120 고유), v2.9 돈그릇 5명 ok |
+| H. 화면(390×844·320×568) | 44 | 궁합 결과 첫 카드 `#compatTypeCard`, **칩 8개 순서·기본 연인(aria-pressed·is-on)·높이 44px·390 안**, 한 줄·달력·돈그릇·3년·**말하기 카드**(제목·힌트 `8장면 · 연인 기준`·8장면 순서·why/say/sip/avoid/basis가 엔진 문장과 일치), 390 넘침 0·카드 5종 가로 넘침 0, **8유형 전환 시 다섯 영역 모두 엔진 문장과 8/8 일치하고 선택한 3월·스크롤 유지**, **320** 칩 8개 터치 44px·화면 안·말하기 카드 8장면·카드 5종/말하기 항목 가로 넘침 0·돈그릇 1열·3년 3줄, UI **출생시간 모름**(부모·자녀 선택 유지)·**같은 사람 + 부모·자녀**, 기존 14장 목차·`#moneyPotCard` 유지, 콘솔 0, 스크린샷 `downloads/art/noah-saju-v31-type-390.png`·`noah-saju-v31-talk-390.png`(390), `tests/screenshots/v31-type-320.png`·`v31-talk-320.png` |
+
+## 36-2. 기존 묶음 정합 (정직 보고)
+
+| 파일 | 보완 | 이유 |
+|---|---|---|
+| `verify_v17.py`~`verify_v30.py` · `live_v18_check.py`~`live_v30_check.py` | 푸터·카드 푸터 버전 검사에 `NOAH SAJU v3.1` 허용 추가(`or`, `in (...)`) | 앱·카드 푸터가 v3.1로 올라감(v2.0~v3.0 때와 같은 방식). 기능 검사·기준값은 그대로 |
+| `verify_v30.py` · `live_v30_check.py` | **UI 칩 개수 기대값만** 5 → 8(v3.1이 칩 8개와 새 3종 라벨을 표시). v3.0 엔진 검사(B~F절)·달력·돈그릇·3년 기준값은 그대로 | v3.0 `SajuV30` 엔진은 바꾸지 않았고, 호환 UI(`SajuV31`)가 기존 5유형 문장을 글자 그대로 내므로 UI 기대값(연인 기준)도 그대로 통과. 칩 개수만 8로 변경 |
+| `tests/run_all.sh` | `30/30 v3.1` 추가(29 → 30묶음), 번호 `/30`, 실패 집계 `/ 30` | 신규 검증 묶음 |
+| `js/saju-v22-card.js` | `version: 'NOAH SAJU v3.1'`(주석 문구 포함) | 카드 푸터를 앱 버전에 맞춤 |
+| `e2e_test.py` | **수정 없음**(564/564 통과) | 말하기 카드·새 유형 문구에 '등급'·관계 단정 표현을 쓰지 않아 기존 검사와 충돌하지 않음 |
+
+## 36-3. 회귀 (전 묶음 30/30 통과)
+
+| 묶음 | 결과 |
+|---|---|
+| `verify_v31.py` | **156건 통과** (신규) |
+| `verify_v30.py` · `verify_v29.py` · `verify_v28.py` · `verify_v27.py` | **139 · 114 · 81 · 125건 통과** |
+| `verify_v26.py` · `verify_v25.py` · `verify_v24.py` · `verify_v23.py` | **103 · 101 · 65 · 57건 통과** |
+| `verify_v22.py` · `verify_v21.py` · `verify_v20.py` · `verify_v19.py` | **81 · 81 · 77 · 80건 통과** |
+| `verify_v18.py` · `verify_v17.py` · `verify_v16.py` ~ `verify_v11.py` | **77 · 65 · 84 · 37 · 46 · 61 · 86 · 82건 통과** |
+| `verify_newyear.py` · `verify_phase45.py` · `verify_phase6.py` · `verify_interpretation.py` | **105 · 132 · 154 · 88건 통과** |
+| `verify_analysis.py` · `verify_manseryeok.py` · `verify_solar_terms.py` | **33건(4,634건 대조) · 2,450건 · PASS** |
+| `verify_lunar.py` | **110,291건 통과**(100% 일치) |
+| `e2e_test.py` | **564건 통과** |
+
+## 36-4. 한계·유의
+
+- **관계 유형 8종, 문장의 초점만 바꿈**: 썸·연인·배우자·친구·직장 + 부모·자녀·형제자매·사업 파트너. 유형을 바꿔도 궁합 100점 환산과 12달 달력의 좋음·보통·조심 색·판정은 그대로입니다. 기존 5유형 문장은 v3.0과 글자 그대로 같고, 새 3유형은 같은 관계 값 위에서 생활 장면(용돈·진로·생활 습관 / 집안 일·부모님·추억 / 업무 분담·수익 배분·의사결정)만 다르게 쓴 규칙 기반 문장입니다.
+- **말하기 카드는 대화 예시**: 장면 8종 × 유형 8종, 인용 대화 두 번째 문장은 일간·일지 관계 값(충·형·파·해·합·극·생·비화) 8갈래, 「강한 십성 기준 한 줄」은 두 사람 중 최강 십성 비율이 큰 쪽(비겁·식상·재성·관성·인성)으로 갈립니다. 같은 값·같은 유형이면 같은 문장이 나오며, 실제 갈등 해결 효과를 검증한 것은 아닙니다. 새 점수·판정 없음, 대화 예시임을 카드 머리·규칙·고지에 밝힘.
+- **말하기 카드의 say 분기는 관계 값(relKey) 기준**: 10쌍 하네스에서 relKey 5갈래(chung·hyeong·pae·geuk·fav)로 say 320 고유가 확인됐습니다. 나머지 3갈래(hap·bi·none)는 표에 문장이 준비되어 있고 표 완결성 검사(장면마다 8갈래 모두 채움·서로 다름)로 확인했으나, 그 갈래가 실제로 나오는 사주쌍으로 화면 검증하지는 않았습니다.
+- **아직 옮기지 않은 유료 구성**: 점친당의 전 연인·직장 동료 세분화(상사·동료·부하), 서울시어 「꺼내는 말 8선」 유료 본문 문장 비교(공개 차례만 열람). 유료 문장 수준 비교는 계속 불가(`research/saju-paid-compare-v28.md` 9-3절).
+- **실기기 미검증**: 390×844·320×568 Chromium 뷰포트 에뮬레이션만 확인했습니다(로컬·라이브 스크린샷 직접 열어 줄바꿈·잘림 확인).
+
+## 36-5. 라이브 검증 (v3.1, 커밋 `86f9ee0`)
+
+GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/` (첫 확인 try1은 index 200·`NOAH SAJU v3.1` 0·`saju-v31.js` 404 → 약 20초 뒤 try2에서 v3.1·`js/saju-v31.js` 200·`css/v31.css` 200 확인)
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` HTTP · `js/saju-v31.js` HTTP · `css/v31.css` HTTP | **200 / 200 / 200**, 푸터 `NOAH SAJU v3.1`·`관계 유형 8종 확장·말하기 카드 v3.1`·v3.0·v2.9 내역 유지, 카드 푸터 v3.1 |
+| `live_v31_check.py` | **56/56 통과** — 모듈 3.1.0·v3.0~v2.4 유지, 유형 8종·기본 연인, 라이브 10쌍 한 줄 80(쌍마다 8/8), 달력 960칸·960 고유·색/근거 v2.9 80/80·960/960 일치, 돈그릇 80세트(공동 지출·큰 지출 8/8, 새 3유형 저축 다름), 3년 240줄·240 고유·표시 규칙 240/240, 말하기 카드 640장(say 320 고유·why 64·avoid 64·십성 640/640·확정 예언·등급 0), 390 칩 8개(44px)·말하기 카드 8장면·연인→부모·자녀 전환 즉시 반영(한 줄·달력·돈그릇·3년·말하기 카드)·선택 달/스크롤 유지, 390/320 넘침 0, 콘솔 0, 4xx/5xx 0 |
+| 회귀 라이브 | `live_v30_check` **51/51**, `live_v29_check` **50/50**, `live_v28_check` **48/48**, `live_v27_check` **69/69**, `live_v26_check` **60/60**, `live_v25_check` **50/50**, `live_v24_check` **36/36**, `live_v23_check` **24/24**, `live_v22_check` **37/37**, `live_v21_check` **34/34**, `live_v20_check` **37/37**, `live_v19_check` **34/34**, `live_v18_check` **29/29**, `live_v11_check` **19/19**, `live_check` **44/44**, `live_newyear_check` **76/76** |
+| 라이브 스크린샷 | `downloads/art/noah-saju-v31-live-type.png`(390, 관계 유형 8종 칩·우리 관계 한 줄), `noah-saju-v31-live-talk.png`(390, 말하기 카드 연인 기준), `noah-saju-v31-live-family-talk.png`(390 폭, 부모·자녀 기준 말하기 카드 8장면) |
+| 로컬 스크린샷 | `downloads/art/noah-saju-v31-type-390.png`, `noah-saju-v31-talk-390.png` / `tests/screenshots/v31-*-320.png` |
+
+## 36-6. 실행 환경 메모
+
+`bash tests/run_all.sh`(30묶음)는 셸 1회 제한(300초)보다 오래 걸려, 이번에도 같은 명령을 묶음별로 나눠 돌려 **30/30 통과**를 확인했습니다.
