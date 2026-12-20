@@ -1868,7 +1868,16 @@ GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github
 - **판정·점수 불변**: 부합도·점수·용신은 v2.5와 같습니다.
 - **실기기 미검증**: 390×844·320×568 Chromium 뷰포트 에뮬레이션만 확인했습니다.
 
-## 31-5. 라이브 검증 (v2.6) — 배포 후 갱신 예정
+## 31-5. 라이브 검증 (v2.6, 커밋 `3c73fd7`)
+
+GitHub Pages: `main` push 후 HTTP 200 · 라이브 `https://dth99280-kgh.github.io/noah-saju/`
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` HTTP · `js/saju-v26.js` HTTP | **200 / 200**, 푸터 `NOAH SAJU v2.6`·`3층 연결·생활 장면 v2.6`·v2.5·v2.4 내역 유지 |
+| `live_v26_check.py` | **60/60 통과** — 모듈 2.6.0·v2.5 2.5.0·v2.4 2.4.0·v2.3 2.3.0, 타임라인 전원공통 **0.9%**(기준선 v2.5 9.9%), 시기 분위기 **0.0%**, 신년운세 **0.0%**, 3층 연결 120개(세운 55·월운 60·오늘 5) 모두 1~2문장, 오늘의 한 줄 5명 시간대·장면·3~4문장, 할 일 182/185·피할 일 245/296·점검 408/415에 장면, 핵심 15항목 「오늘 해볼 것」 75/75 장면, fit.line 최대 반복≤5·20종+, headline·evidence 165+, 어색한 표현 15종 0, 확정 예언 0, 세운·월운·오늘 카드·오늘의 운세 화면 3층 연결 표시, 결과 「오늘 해볼 것」 장면 표시, 390/320 넘침 0, 콘솔 0, 4xx/5xx 0 |
+| 회귀 라이브 | `live_v25_check` **50/50**, `live_v24_check` **36/36**, `live_v23_check` **24/24**, `live_v22_check` **37/37**, `live_v21_check` **34/34**, `live_v20_check` **37/37**, `live_v19_check` **34/34**, `live_v18_check` **29/29**, `live_check` **44/44** |
+| 라이브 스크린샷 | `downloads/art/noah-saju-v26-live-timeline.png`, `noah-saju-v26-live-today.png`, `noah-saju-v26-live-result.png` (390) |
 
 ## 31-6. 실행 환경 메모
 
