@@ -270,7 +270,7 @@ python3 tests/e2e_test.py            # 브라우저 E2E 564건(모바일·PC)
 웹앱 자체는 아무 패키지도 필요 없습니다.
 
 **최종 결과 (2026-12-20, v2.7): v2.7 125건 · v2.6 103건 · v2.5 101건 · v2.4 65건 · v2.3 57건 · v2.2 81건 · v2.1 81건 · v2.0 77건 · v1.9 80건 · v1.8 77건 · v1.7 65건 · v1.6 84건 · v1.5 37건 · v1.4 46건 · v1.3 61건 · v1.2 86건 · v1.1 82건 · 신년운세 105건 · PHASE 4·5 132건 · PHASE 6 154건 · PHASE 3 88건 · E2E 564건 · 음양력 110,291건 · 절기 PASS · 사주 2,450건 · 구조 분석 33건 전부 통과.**
-라이브(v2.7, 커밋 `94a6387`·`1bb5da5`): `live_v27_check.py` **69/69**, `live_v26_check.py` 60/60, `live_v25_check.py` 50/50, `live_v24_check.py` 36/36, `live_v23_check.py` 24/24, `live_v22_check.py` 37/37, `live_v21_check.py` 34/34, `live_v20_check.py` 37/37, `live_v19_check.py` 34/34, `live_v18_check.py` 29/29, `live_check.py` 44/44 — HTTP 200(`js/saju-v27.js` 포함) · 콘솔 오류 0 · 4xx/5xx 0.
+라이브(v2.7, 커밋 `94a6387`·`1bb5da5`·`51ed92e`): `live_v27_check.py` **69/69**, `live_v26_check.py` 60/60, `live_v25_check.py` 50/50, `live_v24_check.py` 36/36, `live_v23_check.py` 24/24, `live_v22_check.py` 37/37, `live_v21_check.py` 34/34, `live_v20_check.py` 37/37, `live_v19_check.py` 34/34, `live_v18_check.py` 29/29, `live_check.py` 44/44 — HTTP 200(`js/saju-v27.js` 포함) · 콘솔 오류 0 · 4xx/5xx 0.
 v2.0·이전 라이브 값은 `docs/TESTS.md` 25-5장에 있습니다.
 v1.9부터 결과의 기본 보기가 「한 장씩 보기」라, 전체 펼침을 전제로 쓰인 기존 검증은 `tests/pg_compat.py`의 `to_full()`로 **「전체 펼치기」를 한 번 누른 뒤** 검사합니다(바꾼 곳은 `docs/TESTS.md` 24-2).
 전체(123,497건 기준)는 2026-12-03 · 12-13에 돌린 값이고, 이번 개편에서는 영향 범위(수정 JS·궁합·공유 텍스트·UI)만 다시 돌렸습니다.
