@@ -1,0 +1,29 @@
+/* ============================================================
+   NOAH SAJU v3.6 — PWA: 홈 화면 설치 · 오프라인
+   ------------------------------------------------------------------
+   1) 설정 「홈 화면에 추가」 안내(.v36-pwa-guide) — 말랑 라이트 토큰(--surface-2·--line·--text) 재사용.
+   2) 320px 화면에서도 한 줄 안내가 넘치지 않게 줄바꿈을 자연스럽게 둔다.
+   css/v35.css 뒤에 로드한다.
+   ============================================================ */
+
+html[data-theme] .v36-pwa-guide {
+  margin-top: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm, 14px);
+  background: var(--surface-2);
+  color: var(--text-dim);
+  line-height: 1.7;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .v36-pwa-guide b {
+  color: var(--text);
+}
+
+@media (max-width: 359px) {
+  html[data-theme] .v36-pwa-guide {
+    padding: 10px 12px;
+    font-size: 0.86rem;
+  }
+}
