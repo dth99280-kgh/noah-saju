@@ -367,7 +367,7 @@
     } else {
       bank = [
         GROUP_TEXT[g1] + jWa(GROUP_TEXT[g1]) + ' ' + GROUP_TEXT[g2] + jI(GROUP_TEXT[g2]) + ' 맞서는 흐름 — 우선순위를 정해야 함',
-        GROUP_TEXT[g1] + '와 ' + GROUP_TEXT[g2] + '가 서로 맞서는 흐름 — 하나를 먼저 정해야 함',
+        GROUP_TEXT[g1] + jWa(GROUP_TEXT[g1]) + ' ' + GROUP_TEXT[g2] + jI(GROUP_TEXT[g2]) + ' 서로 맞서는 흐름 — 하나를 먼저 정해야 함',
         GROUP_TEXT[g1] + ' 쪽과 ' + GROUP_TEXT[g2] + ' 쪽이 팽팽히 맞서는 흐름 — 순서를 정하면 풀림'
       ];
     }

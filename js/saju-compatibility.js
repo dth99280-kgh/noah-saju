@@ -44,6 +44,8 @@
   /* 오행 이름 뒤 조사: 화·토·수는 받침이 없다 */
   function jI(el) { return (el === '화' || el === '토' || el === '수') ? '가' : '이'; }
   function jEul(el) { return (el === '화' || el === '토' || el === '수') ? '를' : '을'; }
+  /* 받침 기준 '이/가' — 임의의 명사구(조언 문장 등) 뒤에 붙일 때 (v2.8) */
+  function bI(w) { var t = String(w || ''); var c = t.charCodeAt(t.length - 1); var jong = (c >= 0xac00 && c <= 0xd7a3) ? ((c - 0xac00) % 28) : 0; return jong ? '이' : '가'; }
   function pad2(n) { return (n < 10 ? '0' : '') + n; }
 
   /* ---------- 입력 검증 ---------- */
@@ -339,7 +341,7 @@
       title: '의사소통 방식',
       basis: 'A 최강 십성 ' + ga + ' ' + p1(a.comparison.topGroupRatio) + ' · B 최강 십성 ' + gb + ' ' + p1(b.comparison.topGroupRatio),
       text: text,
-      advice: '중요한 이야기는 (1) 사실 (2) 내 감정 (3) 부탁할 것 순서로 나누어 말해 보세요. A에게는 ' + sa.need + ', B에게는 ' + sb.need + '이 필요합니다.',
+      advice: '중요한 이야기는 (1) 사실 (2) 내 감정 (3) 부탁할 것 순서로 나누어 말해 보세요. A에게는 ' + sa.need + ', B에게는 ' + sb.need + bI(sb.need) + ' 필요합니다.',
       counter: '십성 하나로 말투를 단정할 수는 없습니다. 실제 대화 기록을 몇 번 나눠 보면 더 정확합니다.',
       strength: ga === gb ? '보통' : '높음'
     };

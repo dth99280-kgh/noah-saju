@@ -126,10 +126,14 @@
   }
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function zn(n) { return (n >= 10 ? '' : '0') + n; }
-  /* 오행 이름 뒤 조사 (화·수는 받침이 없다) */
-  function jI(el) { return (el === '화' || el === '수') ? '가' : '이'; }
-  function jEul(el) { return (el === '화' || el === '수') ? '를' : '을'; }
-  function jEun(el) { return (el === '화' || el === '수') ? '는' : '은'; }
+  /* 오행 이름 뒤 조사 (화·토·수는 받침이 없다) */
+  function jI(el) { return (el === '화' || el === '토' || el === '수') ? '가' : '이'; }
+  function jEul(el) { return (el === '화' || el === '토' || el === '수') ? '를' : '을'; }
+  function jEun(el) { return (el === '화' || el === '토' || el === '수') ? '는' : '은'; }
+  /* 받침 기준 조사 — 지지·격국 이름 같은 명사 뒤 (v2.8) */
+  function bJong(w) { var t = String(w == null ? '' : w); var c = t.charCodeAt(t.length - 1); return (c >= 0xac00 && c <= 0xd7a3) ? ((c - 0xac00) % 28) : 0; }
+  function bI(w) { return bJong(w) ? '이' : '가'; }
+  function bEul(w) { return bJong(w) ? '을' : '를'; }
 
   function tenGodOf(dayStem, otherStem) { return MR.tenGod(dayStem, otherStem); }
 
@@ -310,7 +314,7 @@
         var reasons = [];
         if (adjacent) reasons.push(posPair(pillars[i].idx, pillars[j].idx) + '로 인접');
         else reasons.push(posPair(pillars[i].idx, pillars[j].idx) + '로 떨어져 있음(원거리 합)');
-        reasons.push('월령 ' + season.season + ': ' + def.to + '이 ' + st);
+        reasons.push('월령 ' + season.season + ': ' + def.to + jI(def.to) + ' ' + st);
         if (blockerStrong) reasons.push('화신을 극하는 ' + blocker + ' 세력 ' + round(baseRatio[blocker], 1) + '% > ' + def.to + ' ' + round(baseRatio[def.to], 1) + '%');
         if (!hasHwa && !monthSupports) reasons.push(def.to + ' 세력이 약해 化神으로 설 자리가 없음');
 
@@ -376,8 +380,8 @@
         strength: f.complete ? (monthSupports ? '높음' : '보통') : (monthSupports ? '보통' : '낮음'),
         reasons: [
           (f.complete ? '삼지가 모두 갖추어짐' : '왕지(旺支)를 포함한 두 지지로 반합'),
-          '월령 ' + season.season + ': ' + g.to + '이 ' + st,
-          monthSupports ? '월령이 ' + g.to + '을 도와 局이 성립' : '월령이 ' + g.to + '을 돕지 못해 局의 힘이 약함'
+          '월령 ' + season.season + ': ' + g.to + jI(g.to) + ' ' + st,
+          monthSupports ? '월령이 ' + g.to + jEul(g.to) + ' 도와 局이 성립' : '월령이 ' + g.to + jEul(g.to) + ' 돕지 못해 局의 힘이 약함'
         ]
       };
       if (isBan) samhap.push(item); else samhap.push(item);
@@ -412,7 +416,7 @@
         complete: true, extras: [],
         jahwa: monthSupports ? '성립' : '불성립',
         strength: monthSupports ? '높음' : '보통',
-        reasons: ['같은 계절의 세 지지가 모여 방(方)을 이룸', '월령 ' + season.season + ': ' + g.to + '이 ' + st]
+        reasons: ['같은 계절의 세 지지가 모여 방(方)을 이룸', '월령 ' + season.season + ': ' + g.to + jI(g.to) + ' ' + st]
       });
     });
 
@@ -431,7 +435,7 @@
         complete: true, extras: [],
         jahwa: monthSupports ? '성립' : '합반',
         strength: monthSupports ? '보통' : '낮음',
-        reasons: ['육합 성립', '월령 ' + season.season + ': ' + y.to + '이 ' + st]
+        reasons: ['육합 성립', '월령 ' + season.season + ': ' + y.to + jI(y.to) + ' ' + st]
       });
     });
 
@@ -833,12 +837,12 @@
     /* 1) 건록·양인: 월지가 일간의 임관·제왕 */
     if (stage.index === 3) {
       result.name = '건록격'; result.hanja = GYEOK_HANJA['건록격'];
-      result.basis = '월지 ' + monthP.branchKo + '가 일간 ' + STEMS[dayStem].ko + '의 녹(임관지)';
+      result.basis = '월지 ' + monthP.branchKo + bI(monthP.branchKo) + ' 일간 ' + STEMS[dayStem].ko + '의 녹(임관지)';
       result.strength = '높음';
       result.detail.push('일간이 월지에서 건록을 얻어 자립하는 구조');
     } else if (stage.index === 4) {
       result.name = '양인격'; result.hanja = GYEOK_HANJA['양인격'];
-      result.basis = '월지 ' + monthP.branchKo + '가 일간 ' + STEMS[dayStem].ko + '의 제왕지(양인)';
+      result.basis = '월지 ' + monthP.branchKo + bI(monthP.branchKo) + ' 일간 ' + STEMS[dayStem].ko + '의 제왕지(양인)';
       result.strength = '높음';
       result.detail.push('기세가 강한 양인을 관성·식상으로 제어하는 것이 관건');
     } else {
@@ -928,7 +932,7 @@
     ctx.relations.chung.concat(ctx.relations.hyeong, ctx.relations.pa).forEach(function (c) {
       c.positions.forEach(function (pi) {
         if (ctx.pillars[pi] && ctx.pillars[pi].pos === '월') {
-          var txt = '월지 ' + ctx.monthPillar.branchKo + '가 ' + c.type + '의 영향을 받아 격의 뿌리가 흔들림';
+          var txt = '월지 ' + ctx.monthPillar.branchKo + bI(ctx.monthPillar.branchKo) + ' ' + c.type + '의 영향을 받아 격의 뿌리가 흔들림';
           if (result.breaks.indexOf(txt) < 0) result.breaks.push(txt);
         }
       });

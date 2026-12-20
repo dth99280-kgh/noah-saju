@@ -40,6 +40,11 @@
     var jong = (c - 0xac00) % 28;
     return (jong === 0 || jong === 8) ? '로' : '으로';
   }
+  function jEul(w) {
+    var c = String(w || '').charCodeAt(String(w || '').length - 1);
+    if (c < 0xac00 || c > 0xd7a3) return '을';
+    return ((c - 0xac00) % 28) ? '을' : '를';
+  }
 
   /* ---------- 낱말 사전 ---------- */
   var STEM = {
@@ -600,8 +605,9 @@
         };
       },
       '자기모순 가능성': function (f) {
+        var modShort = strengthShort(f.modernLabel);
         var line = !f.agree
-          ? '옛 계산으로는 힘이 ' + strengthShort(f.strengthLabel) + ', 요즘 계산으로는 ' + strengthShort(f.modernLabel) + jRo(f.modernLabel) + ' 갈려요. 그래서 컨디션에 따라 다른 사람 같아 보여요.'
+          ? '옛 계산으로는 힘이 ' + strengthShort(f.strengthLabel) + ', 요즘 계산으로는 ' + modShort + jRo(modShort) + ' 갈려요. 그래서 컨디션에 따라 다른 사람 같아 보여요.'
           : (f.overlaps && f.overlaps.length)
             ? '붙잡으려는 마음과 놓으려는 마음이 같이 와요. 그래서 결정한 뒤에 자주 흔들려요.'
             : '비슷한 크기의 두 마음이 있어서, 상황에 따라 기준이 바뀌어요.';
@@ -648,8 +654,9 @@
       },
       '이상형': function (f) {
         var spEl = f.spouseGroup === '재성' ? f.gEl.jae : f.gEl.gwan;
+        var valEasy = (EL_VALUE_EASY[spEl] || '서로의 기준을 존중하는 태도');
         var line = '끌리는 사람은 ' + (EL_PERSON_EASY[spEl] || '자기 기준이 있는 사람') + ' 쪽이에요. ' +
-          (EL_VALUE_EASY[spEl] || '서로의 기준을 존중하는 태도') + '을 관계의 기준으로 봐요.';
+          valEasy + jEul(valEasy) + ' 관계의 기준으로 봐요.';
         return { label: '어떤 사람에게 끌리는가', line: line, tip: '내가 사람을 고르는 기준 세 가지를 적어 보면 반복되는 패턴이 보여요.' };
       },
       '관계에서 중시하는 요소': function (f) {

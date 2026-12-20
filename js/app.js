@@ -2833,6 +2833,7 @@
         '<div class="ny-m-head"><span class="ny-m-num">' + m.label + '</span>' +
         '<span class="ny-m-jeol">' + esc(m.jeol) + '월 · ' + esc(m.ko) + '</span></div>' +
         '<span class="ny-m-why">' + esc(m.why) + '</span>' +
+        (m.scene ? '<span class="ny-m-scene"><b>이 달에 해볼 것</b> ' + esc(m.scene) + '</span>' : '') +
         '<details class="easy-basis ny-basis"><summary>명리 용어·근거 보기</summary><ul>' +
         '<li>' + esc(m.month + '월 ' + m.jeol + '월 ' + m.ko + '(' + m.hanja + ') — 천간 ' + m.stemGod + ' · 지지 ' + m.branchGod) + '</li>' +
         '<li>' + esc('내게 ' + m.fit.verdict + ' — ' + m.fit.parts.map(function (x) { return x.text; }).join(' / ')) + '</li>' +
@@ -2858,6 +2859,8 @@
     var html = '<div class="ny-cd-head"><span class="ny-cd-no">' + m.month + '월</span>' +
       '<span class="ny-cd-gz">' + esc(m.jeol) + '월 · ' + esc(m.ko) + ' ' + esc(m.hanja) + '</span>' +
       '<span class="ny-cd-grade ' + esc(m.grade) + '">' + esc(m.gradeWord) + '</span></div>';
+    /* v2.8 — 그 달 간지·십성·관계·계절에 맞는 「이 달에 해볼 것」 실천 한 줄 */
+    if (m.scene) html += '<div class="ny-cd-scene"><span class="ny-cd-scene-k">이 달의 실천 한 줄</span><p>' + esc(m.scene) + '</p></div>';
     html += '<p class="ny-cd-theme"><b>' + esc(m.theme.title) + '</b> ' + esc(m.theme.text) + '</p>';
     html += '<p class="ny-cd-fit">이 달의 기운 <b>' + esc(m.fit.verdict) + '</b> — ' + esc(m.fit.easyLine || m.fit.line) + '</p>';
     var doList = (g.do || []).slice(0, 3);
@@ -2868,6 +2871,7 @@
     html += '</div>';
     html += '<details class="easy-basis ny-basis"><summary>명리 용어·근거 보기</summary><ul>' +
       '<li>' + esc(m.month + '월 ' + m.jeol + '월 ' + m.ko + '(' + m.hanja + ') — 천간 ' + m.stemGod + ' · 지지 본기 ' + m.branchGod) + '</li>' +
+      (m.scene ? '<li>' + esc('실천 장면 기준: 천간 ' + m.stemGod + ' 묶음의 계절 행동 + ' + (m.relations && m.relations.hasAny ? '원국 관계(' + m.relations.summary + ') · ' : '') + '내게 ' + m.fit.verdict + ' 판정의 결') + '</li>' : '') +
       '<li>' + esc('내게 ' + m.fit.verdict + ' — ' + m.fit.parts.map(function (x) { return x.text; }).join(' / ')) + '</li>' +
       '<li>' + esc('원국 관계: ' + (m.relations.summary || '뚜렷한 합·충 없음')) + '</li>' +
       '<li>' + esc('절입 ' + m.start) + '</li>' +
@@ -2967,7 +2971,8 @@
     html += '<div class="ny-months">' +
       nyMonthListHTML(data.goodMonths, 'good', '좋은 달') +
       nyMonthListHTML(data.badMonths, 'caution', '조심할 달') + '</div>';
-    html += '<p class="notice" style="margin-top:10px">' + esc(data.basis.pickRule) + '</p></div>';
+    html += '<p class="notice" style="margin-top:10px">' + esc(data.basis.pickRule) + '</p>' +
+      (data.basis.sceneRule ? '<p class="notice ny-scene-rule" style="margin-top:6px">' + esc(data.basis.sceneRule) + '</p>' : '') + '</div>';
 
     html += '<div class="card" id="nyCalendarCard">';
     html += '<div class="card-title"><h2>12달 캘린더</h2><span class="hint">' + esc(data.year) + '년 · 달을 누르면 펼쳐져요</span></div>';
@@ -2976,6 +2981,7 @@
       data.months.map(nyCalCellHTML).join('') + '</div>';
     html += '<div class="ny-cal-detail" id="nyCalDetail" aria-live="polite"></div>';
     html += '<p class="notice ny-cal-rule">' + esc(data.basis.calRule) + '</p>';
+    if (data.basis.sceneRule) html += '<p class="notice ny-scene-rule">' + esc(data.basis.sceneRule) + '</p>';
     html += '<details class="easy-basis ny-basis"><summary>월별 명리 근거 보기</summary><ul>' +
       data.months.map(function (m) {
         return '<li>' + esc(m.month + '월 ' + m.jeol + '월 ' + m.ko + '(' + m.hanja + ') — 천간 ' + m.stemGod + ' · 지지 ' + m.branchGod + ' · 내게 ' + m.fit.verdict + (m.relations.summary ? ' · 원국 ' + m.relations.summary : '')) + '</li>';

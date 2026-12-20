@@ -36,6 +36,13 @@
   function jI(el) { return (el === '화' || el === '수') ? '가' : '이'; }
   function jEul(el) { return (el === '화' || el === '수') ? '를' : '을'; }
   function jEun(el) { return (el === '화' || el === '수') ? '는' : '은'; }
+  /* 받침 기준 조사 — 관계 이름·명사(문장 조각) 뒤에 붙일 때 (v2.8) */
+  function bJong(w) { var s = String(w == null ? '' : w); var c = s.charCodeAt(s.length - 1); return (c >= 0xac00 && c <= 0xd7a3) ? ((c - 0xac00) % 28) : 0; }
+  function bI(w) { return bJong(w) ? '이' : '가'; }
+  function bEul(w) { return bJong(w) ? '을' : '를'; }
+  function bEun(w) { return bJong(w) ? '은' : '는'; }
+  function bWa(w) { return bJong(w) ? '과' : '와'; }
+  function bRo(w) { var j = bJong(w); return (j === 0 || j === 8) ? '로' : '으로'; }
   function clamp(v, lo, hi) { return v < lo ? lo : v > hi ? hi : v; }
   function uniq(arr) {
     var seen = {}, out = [];
@@ -570,7 +577,7 @@
       ['십성 최하 ' + f.lowGroup + ' ' + p1(f.lowGroupRatio),
         f.breaks[0] || '파격 요인 두드러지지 않음',
         f.noRoot ? '일간 무근' : ''],
-      low.weak + (f.breaks.length ? ' 여기에 ' + f.breaks[0] + '가 겹칩니다.' : ''),
+      low.weak + (f.breaks.length ? ' 여기에 ' + f.breaks[0] + bI(f.breaks[0]) + ' 겹칩니다.' : ''),
       '부족한 영역은 노력으로 채우기보다 구조로 보완하는 편이 효율적입니다.',
       '최하 그룹의 비중이 ' + p1(f.lowGroupRatio) + '로 완전히 없다고 단정할 수는 없습니다.',
       '약점은 사람을 바꾸는 대신 절차로 막습니다. 체크리스트가 그 절차입니다.'));
@@ -719,7 +726,7 @@
       ['배우자성 ' + spGroup + ' ' + p1(spRatio),
         '식상 ' + p1(f.g.sik),
         '일지 ' + f.dayBranchKo + ' ' + (dayGod ? '(' + dayGod + ')' : '')],
-      '남성은 재성, 여성은 관성을 배우자성으로 봅니다. 이 사주는 배우자성인 ' + spouseGodsKo + '가 ' + spGroup + ' ' + p1(spRatio) + '로 잡혀 있습니다. ' +
+      '남성은 재성, 여성은 관성을 배우자성으로 봅니다. 이 사주는 배우자성인 ' + spouseGodsKo + bI(spouseGodsKo) + ' ' + spGroup + ' ' + p1(spRatio) + '로 잡혀 있습니다. ' +
       (spRatio >= 22 ? '관계를 향한 관심과 에너지가 큰 편으로 읽습니다.' : spRatio >= 10 ? '관계에 대한 관심은 중간 정도로 읽습니다.' : '관계보다 자기 일에 먼저 몰두하는 쪽으로 읽습니다.'),
       '감정을 표현하는 방식은 식상 ' + p1(f.g.sik) + ' 기준으로 ' + (f.g.sik >= 18 ? '말과 행동으로 빨리 드러내는 쪽' : '확신이 설 때까지 안에 두는 쪽') + '으로 나타날 수 있습니다.',
       '배우자성이 약하다는 것이 관계가 없다는 뜻은 아닙니다. 관계를 여는 속도가 느리거나 다른 방식으로 표현한다는 뜻으로 읽는 편이 안전합니다.',
@@ -731,7 +738,7 @@
         '일지 ' + HANJA[f.dayBranchEl] + '(' + f.dayBranchEl + ')',
         '용신 방향 ' + HANJA[f.eokbuEl] + '(' + f.eokbuEl + ')'],
       '전통적으로는 배우자성의 오행과 일지의 오행을 이상형의 결로 읽습니다. ' + EL_PERSON[spEl] + ' 쪽에 끌리는 것으로 봅니다.',
-      '실제로는 ' + EL_PERSON[f.dayBranchEl] + ' 유형에게 안정을 느끼고, ' + EL_VALUE[spEl] + '을 관계의 기준으로 삼을 가능성이 있습니다.',
+      '실제로는 ' + EL_PERSON[f.dayBranchEl] + ' 유형에게 안정을 느끼고, ' + EL_VALUE[spEl] + bEul(EL_VALUE[spEl]) + ' 관계의 기준으로 삼을 가능성이 있습니다.',
       '이상형은 사주에 고정된 것이 아니라 경험과 나이에 따라 바뀝니다. 대운을 반영하지 않은 해석이므로 참고로만 보세요.',
       '내가 사람을 고르는 기준을 세 가지로 적어 보면, 반복되는 선택 패턴이 보입니다.'));
 
@@ -747,7 +754,7 @@
       '내가 양보할 수 없는 한 가지와 양보할 수 있는 두 가지를 미리 정해 두세요.'));
 
     var dayHitTxt = f.dayHits.length
-      ? '일지 ' + f.dayBranchKo + '(' + f.dayBranchHanja + ')에 ' + hitsText(f.dayHits) + '가 걸립니다. 배우자궁이 흔들리는 구조로 읽습니다.'
+      ? '일지 ' + f.dayBranchKo + '(' + f.dayBranchHanja + ')에 ' + hitsText(f.dayHits) + bI(hitsText(f.dayHits)) + ' 걸립니다. 배우자궁이 흔들리는 구조로 읽습니다.'
       : '일지 ' + f.dayBranchKo + '에 충·형·파·해가 직접 걸리지 않아 배우자궁은 비교적 안정적으로 읽습니다.';
     items.push(item('배우자 관련 전통 해석',
       ['일지 ' + f.dayBranchKo + ' — ' + (dayGod || '십성 미상'), '일지 운성 ' + (f.dayStage || '-'),
@@ -760,7 +767,7 @@
 
     var conflict;
     if (f.dayHits.length) {
-      conflict = '일지 ' + hitsText(f.dayHits) + '로, 가까운 관계에서 결이 한 번씩 바뀌는 지점이 생길 수 있습니다.';
+      conflict = '일지 ' + hitsText(f.dayHits) + bRo(hitsText(f.dayHits)) + ', 가까운 관계에서 결이 한 번씩 바뀌는 지점이 생길 수 있습니다.';
     } else if (f.g.bi >= f.g.gwan + 15) {
       conflict = '비겁 ' + p1(f.g.bi) + '가 관성 ' + p1(f.g.gwan) + '보다 훨씬 두터워, 관계에서 내 기준을 앞세우기 쉽습니다.';
     } else if (f.g.gwan >= f.g.bi + 15) {
@@ -1030,13 +1037,13 @@
 
     if (strong && f.g.gwan < 14) {
       add(92 - f.g.gwan, 'brake', '브레이크가 약한 추진력',
-        ['신강 ' + f.strengthLabel + ' (' + f.tradScore + '/100)', '관성 ' + p1(f.g.gwan), '비겁 ' + p1(f.g.bi)],
+        [f.strengthLabel + ' (' + f.tradScore + '/100)', '관성 ' + p1(f.g.gwan), '비겁 ' + p1(f.g.bi)],
         '밀어붙이는 힘에 비해 멈추게 하는 힘(관성 ' + p1(f.g.gwan) + ')이 얇습니다. 그래서 시작은 빠른데 멈출 줄 몰라 손실이 커집니다.',
         '결정 전에 중단 기준을 숫자로 정하고, 그 기준을 넘으면 스스로 멈추는 연습을 하세요.');
     }
     if (weak && f.g.jae >= 25) {
       add(90, 'overload', '감당보다 큰 판을 벌이는 구조',
-        ['신약 ' + f.strengthLabel + ' (' + f.tradScore + '/100)', '재성 ' + p1(f.g.jae), '일간 ' + (f.noRoot ? '무근' : f.dayRoot + ' 통근')],
+        [f.strengthLabel + ' (' + f.tradScore + '/100)', '재성 ' + p1(f.g.jae), '일간 ' + (f.noRoot ? '무근' : f.dayRoot + ' 통근')],
         '재성이 ' + p1(f.g.jae) + '로 두터운데 일간은 ' + f.strengthLabel + '입니다. 일을 벌이는 힘과 감당하는 힘이 어긋나 있습니다.',
         '벌이는 일의 수를 줄이고, 하나를 끝낸 뒤 다음을 시작하세요.');
     }
@@ -1079,13 +1086,13 @@
     if (f.monthHits.length) {
       add(80, 'center', '중심이 한 번씩 끊기는 구조',
         ['월지 ' + f.monthKo, hitsText(f.monthHits), '격국 ' + f.gyeok],
-        '월지 ' + f.monthKo + '가 ' + hitsText(f.monthHits) + '을 받습니다. 일이 어느 정도 올라가면 중심에서 한 번 끊기는 일이 반복됩니다.',
+        '월지 ' + f.monthKo + bI(f.monthKo) + ' ' + hitsText(f.monthHits) + bEul(hitsText(f.monthHits)) + ' 받습니다. 일이 어느 정도 올라가면 중심에서 한 번 끊기는 일이 반복됩니다.',
         '중요한 일은 중간 점검 지점을 미리 세 개 정해 두고, 그때마다 방향을 확인하세요.');
     }
     if (f.dayHits.length) {
       add(76, 'close', '가까운 관계에서 결이 바뀌는 구조',
         ['일지 ' + f.dayBranchKo, hitsText(f.dayHits), '배우자성 ' + (f.spouseGroup === '재성' ? '재성 ' + p1(f.g.jae) : '관성 ' + p1(f.g.gwan))],
-        '일지 ' + f.dayBranchKo + '가 ' + hitsText(f.dayHits) + '의 영향을 받아, 가까워질수록 갈등의 결이 달라집니다. 멀 때는 좋고 가까울수록 부딪히는 패턴입니다.',
+        '일지 ' + f.dayBranchKo + bI(f.dayBranchKo) + ' ' + hitsText(f.dayHits) + '의 영향을 받아, 가까워질수록 갈등의 결이 달라집니다. 멀 때는 좋고 가까울수록 부딪히는 패턴입니다.',
         '가까운 사람에게는 결론보다 과정을 먼저 말하는 규칙을 두세요.');
     }
     if (f.noRoot) {

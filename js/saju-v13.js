@@ -20,6 +20,9 @@
   var CH = NH.Character;
   var VERSION = '1.3.0';
 
+  /* 받침 기준 '으로/로' (v2.8 문장 교정) */
+  function jRo13(w) { var t = String(w == null ? '' : w); var c = t.charCodeAt(t.length - 1); var jong = (c >= 0xac00 && c <= 0xd7a3) ? ((c - 0xac00) % 28) : 0; return (jong === 0 || jong === 8) ? '로' : '으로'; }
+
   var EL = ['목', '화', '토', '금', '수'];
   var EL_HANJA = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
   var GOD_GROUP = {
@@ -315,7 +318,7 @@
     return {
       year: 2027, stemIndex: stemIndex, meta: meta,
       seun: { ko: '정미', hanja: '丁未', stemGod: seunStemGod, branchGod: seunBranchGod, group: seunGroup },
-      summary: '2027 정미년은 ' + meta.ko + meta.el + ' 일간에게 천간 정(丁)이 ' + seunStemGod + ', 지지 미(未)의 본기가 ' + seunBranchGod + '으로 오는 해입니다.',
+      summary: '2027 정미년은 ' + meta.ko + meta.el + ' 일간에게 천간 정(丁)이 ' + seunStemGod + ', 지지 미(未)의 본기가 ' + seunBranchGod + jRo13(seunBranchGod) + ' 오는 해입니다.',
       months: months, good: good, bad: bad,
       word: wordByGroup[seunGroup] || '한 해의 흐름을 미리 적어 두고 하나씩 지워 보세요.',
       note: '일간 하나만 본 맛보기입니다. 태어난 달·일·시와 원국 구조에 따라 같은 ' + meta.ko + '일간도 다르게 풀립니다.'

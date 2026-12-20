@@ -452,3 +452,48 @@
   .ny-basis > summary { display: none; }
   .ny-basis { display: block; }
 }
+
+/* ---------- v2.8 — 12달 「이 달에 해볼 것」 실천 장면 ---------- */
+.ny-month .ny-m-scene {
+  display: block;
+  margin-top: 4px;
+  padding: 7px 9px;
+  border-left: 3px solid rgba(217, 182, 101, 0.55);
+  border-radius: 6px;
+  background: rgba(217, 182, 101, 0.07);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  color: var(--text);
+  word-break: keep-all;
+}
+.ny-month .ny-m-scene b {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  margin-bottom: 2px;
+}
+.ny-cd-scene {
+  margin: 0 0 8px;
+  padding: 9px 11px;
+  border-left: 3px solid var(--gold);
+  border-radius: 6px;
+  background: rgba(217, 182, 101, 0.1);
+}
+.ny-cd-scene-k {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: var(--gold);
+  margin-bottom: 3px;
+}
+.ny-cd-scene p {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.62;
+  color: var(--text);
+  word-break: keep-all;
+}
+.ny-scene-rule { margin: 6px 0 0; font-size: 0.74rem; }

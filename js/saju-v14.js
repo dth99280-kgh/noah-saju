@@ -27,6 +27,12 @@
   }
   function n1(v) { return Math.round((v || 0) * 10) / 10; }
   function p1(v) { return n1(v).toFixed(1) + '%'; }
+  /* 받침 기준 조사 (v2.8 문장 교정) */
+  function hasJong(w) { var t = String(w == null ? '' : w); var c = t.charCodeAt(t.length - 1); return (c >= 0xac00 && c <= 0xd7a3) ? (((c - 0xac00) % 28) !== 0) : null; }
+  function jEun(w) { var j = hasJong(w); return j == null ? '은' : (j ? '은' : '는'); }
+  function jI(w) { var j = hasJong(w); return j == null ? '이' : (j ? '이' : '가'); }
+  function jWa(w) { var j = hasJong(w); return j == null ? '와' : (j ? '과' : '와'); }
+  function jRo(w) { var t = String(w == null ? '' : w); var c = t.charCodeAt(t.length - 1); var jong = (c >= 0xac00 && c <= 0xd7a3) ? ((c - 0xac00) % 28) : 0; return (jong === 0 || jong === 8) ? '로' : '으로'; }
   function trim(s, n) { s = String(s || ''); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 
   var GROUPS = [
@@ -54,7 +60,7 @@
       title: '그 사람 마음, 지금 어디에 있나 — 재회를 봅니다',
       promise: '끊어진 인연이 다시 움직이는 조건과, 내가 반복하는 미련의 모양을 봅니다.',
       learn: ['재회가 움직이는 시기', '내가 같은 사람에게 돌아가는 이유', '다시 만나면 달라질 지점'],
-      angle: '재회는 상대 마음 하나로 정해지지 않습니다. 내 사주에서는 {spouseStar} 기운이 {spousePct}이고, 일지 {dayBranch}가 관계의 문을 잡고 있습니다.',
+      angle: '재회는 상대 마음 하나로 정해지지 않습니다. 내 사주에서는 {spouseStar} 기운이 {spousePct}이고, 일지 {dayBranchI} 관계의 문을 잡고 있습니다.',
       caution: '상대의 현재 마음은 이 앱이 알 수 없습니다. 여기서 보는 것은 내 쪽 조건과 시기뿐입니다.',
       actions: ['먼저 연락할 이유를 한 문장으로 정리하기', '다시 만날 때 바뀔 점 하나를 말로 약속하기', '답이 없을 때의 기한을 미리 정해 두기']
     },
@@ -81,7 +87,7 @@
       title: '결혼, 언제·누구와 — 배우자 자리',
       promise: '배우자 자리(일지)와 배우자성으로 결혼의 결·시기를 봅니다.',
       learn: ['배우자 자리의 성질', '결혼이 빨라지는 시기', '결혼 후 반복될 갈등'],
-      angle: '배우자 자리는 일지 {dayBranch}입니다. {dayBranchEl} 기운이 {dayBranchState} 자리에 놓여, 가까운 사이에서 {branchTrait} 쪽으로 드러납니다.',
+      angle: '배우자 자리는 일지 {dayBranch}입니다. {dayBranchEl} 기운이 {dayBranchState} 자리에 놓여, 가까운 사이에서 {branchTrait}으로 드러납니다.',
       caution: '결혼 여부·시기를 단정하지 않습니다. 이 리포트는 조건과 시기를 짚는 참고 자료입니다.',
       actions: ['결혼에서 절대 양보 못 할 조건 3개 적기', '상대와 돈·집·가족 이야기를 먼저 꺼내기', '갈등이 생겼을 때의 규칙을 정해 두기']
     },
@@ -110,7 +116,7 @@
       title: '이직, 지금이 맞을까 — 커리어의 갈림길',
       promise: '이직이 풀리는 시기, 옮겨도 반복될 문제, 준비 순서를 봅니다.',
       learn: ['이직에 유리한 달', '옮겨도 반복될 문제', '지금 회사에서 먼저 바꿀 것'],
-      angle: '이직 운은 관성·인성의 움직임으로 봅니다. 내 사주는 {jobTrait} 2027년 세운이 {seunGod}으로 와 역할이 바뀌는 신호가 있습니다.',
+      angle: '이직 운은 관성·인성의 움직임으로 봅니다. 내 사주는 {jobTrait} 2027년 세운이 {seunGodRo} 와 역할이 바뀌는 신호가 있습니다.',
       caution: '이직 여부를 대신 정하지 않습니다. 시기와 준비를 짚을 뿐입니다.',
       actions: ['옮기고 싶은 이유를 3개로 줄이기', '지금 자리에서 먼저 바꿀 수 있는 것 1개 시도하기', '이직 전 3개월치 생활비 확인하기']
     },
@@ -126,7 +132,7 @@
     {
       key: 'sidejob', group: 'work', cat: 'wealth', nyPoint: '돈', star: 'wealth',
       title: '부업·N잡, 내가 돈이 되는 기술',
-      promise: '내 사주에서 돈이 되는 기술의 결와, 부업이 본업을 갉아먹지 않는 선을 봅니다.',
+      promise: '내 사주에서 돈이 되는 기술의 결, 부업이 본업을 갉아먹지 않는 선을 봅니다.',
       learn: ['내게 맞는 부업의 결', '본업과 부딪히는 지점', '돈이 되는 달'],
       angle: '부업은 식상({outputPct})이 재성({wealthPct})으로 이어지는지로 봅니다. 내 사주는 {sideTrait}',
       caution: '구체적인 수익 보장은 없습니다. 부업은 시간을 먼저 쓰는 일입니다.',
@@ -148,7 +154,7 @@
       title: '친구·동료, 오래 가는 사람의 결',
       promise: '나와 오래 가는 사람의 성질과, 가까워질수록 부딪히는 지점을 봅니다.',
       learn: ['오래 가는 사람의 결', '가까울수록 부딪히는 이유', '관계가 넓어지는 달'],
-      angle: '내 사주에서 사람은 일지 {dayBranch}와 비겁({biPct})으로 이어집니다. 가까워질수록 {branchTrait} 쪽이 드러납니다.',
+      angle: '내 사주에서 사람은 일지 {dayBranch}·비겁({biPct})으로 이어집니다. 가까워질수록 {branchTrait}이 드러납니다.',
       caution: '사람의 됨됨이를 사주로 판정하지 않습니다. 궁합은 두 사람의 결을 비교하는 것뿐입니다.',
       actions: ['요즘 자주 보는 사람 3명의 공통점 적기', '먼저 연락해 본 사람 한 명 정하기', '약속을 지키는 작은 습관 만들기']
     },
@@ -166,7 +172,7 @@
       title: '인연의 시기 — 사람이 들어오는 때',
       promise: '새 사람이 들어오는 달과, 내가 사람을 받아들이는 문턱을 봅니다.',
       learn: ['사람이 들어오는 달', '내가 사람을 거르는 기준', '만남이 이어지는 조건'],
-      angle: '인연은 일지와 세운의 합·충으로 봅니다. 내 사주는 일지 {dayBranch}이고, 2027년은 {seunBranch}가 옵니다.',
+      angle: '인연은 일지와 세운의 합·충으로 봅니다. 내 사주는 일지 {dayBranch}이고, 2027년은 {seunBranchI} 옵니다.',
       caution: '특정 사람을 지목하지 않습니다. 시기와 조건만 봅니다.',
       actions: ['새로 만난 사람에게 두 번은 먼저 연락하기', '만남의 자리를 한 달에 한 번 만들기', '첫인상과 달랐던 사람을 한 번 더 보기']
     },
@@ -215,7 +221,7 @@
       title: '이사·택일, 움직여도 될까',
       promise: '이사에 유리한 달과, 옮기면 반복될 문제를 봅니다.',
       learn: ['이사에 좋은 달', '옮겨서 반복될 문제', '집을 고르는 기준'],
-      angle: '이사는 일지 {dayBranch}와 세운의 충·합으로 봅니다. 내 사주는 {moveTrait}',
+      angle: '이사는 {dayBranchWa} 세운의 충·합으로 봅니다. 내 사주는 {moveTrait}',
       caution: '이사 날짜를 확정하지 않습니다. 앱의 택일 화면에서 하루 단위로 확인하세요.',
       actions: ['이사 이유를 한 문장으로 적기', '집 조건에서 양보 못 할 3개 정하기', '이사 후 3개월 생활비를 남겨 두기']
     },
@@ -233,7 +239,7 @@
       title: '2027 정미년 총운 — 버티기보다 순서 정하기',
       promise: '2027년의 큰 흐름과 좋은 달·조심할 달, 한 해의 순서를 봅니다.',
       learn: ['2027년의 큰 기운', '좋은 달·조심할 달', '올해 먼저 할 일'],
-      angle: '2027 정미년은 천간 정(丁)이 {seunGod}, 지지 미(未)의 본기가 {seunBranchGod}으로 옵니다. 내 사주는 {yearTrait}',
+      angle: '2027 정미년은 천간 정(丁)이 {seunGod}, 지지 미(未)의 본기가 {seunBranchGodRo} 옵니다. 내 사주는 {yearTrait}',
       caution: '특정 사건(합격·결혼·질병·투자 수익)을 단정하지 않습니다.',
       actions: ['올해 할 일을 분기별로 3개만 남기기', '좋은 달에 미뤄 둔 일 배치하기', '조심할 달에는 새로 벌이지 않기']
     }
@@ -266,6 +272,7 @@
       gyeok: analysis.gyeokguk ? analysis.gyeokguk.name : '',
       yong: analysis.yongsin && analysis.yongsin.eokbu ? analysis.yongsin.eokbu.element : '',
       gender: result.input.gender,
+      dayStage: (function () { var st = null; (result.stages || []).forEach(function (s) { if (s.pos === '일') st = s.stage; }); return st; })(),
       hourState: result.pillars.hour ? '있음' : '시간 모름(삼주)',
       topPlain: E && E.elementEasy ? (E.elementEasy(els[0].element).noun || els[0].element) : els[0].element,
       lowPlain: E && E.elementEasy ? (E.elementEasy(els[els.length - 1].element).noun || els[els.length - 1].element) : els[els.length - 1].element
@@ -318,6 +325,8 @@
       topEl: f.top.element, topPct: p1(f.top.ratio), topPlain: f.topPlain,
       lowEl: f.low.element, lowPct: p1(f.low.ratio), lowPlain: f.lowPlain,
       dayBranch: f.dayBranch, dayBranchEl: f.dayBranchEl, branchTrait: branchTrait(f.dayBranchEl),
+      dayBranchI: f.dayBranch + jI(f.dayBranch), dayBranchWa: f.dayBranch + jWa(f.dayBranch),
+      dayBranchState: f.dayStage || '배우자',
       spouseStar: star.name || '배우자성', spousePct: star.pct + '%',
       wealthPct: f.groups['재성'] + '%', biPct: f.groups['비겁'] + '%',
       officerPct: f.groups['관성'] + '%', resourcePct: f.groups['인성'] + '%',
@@ -358,8 +367,11 @@
         : '생각이 많은 구조라, 몸을 먼저 움직여야 머리가 풀립니다.',
       yearTrait: f.gyeok + '이라 ' + (ny && ny.word ? '2027년에는 ' + ny.word.line + ' 쪽이 맞습니다.' : '한 해의 순서를 직접 정하는 편이 좋습니다.'),
       seunGod: ny && ny.seun ? ny.seun.stemGod : '세운',
+      seunGodRo: (ny && ny.seun ? ny.seun.stemGod : '세운') + jRo(ny && ny.seun ? ny.seun.stemGod : '세운'),
       seunBranch: ny && ny.seun ? ny.seun.ko : '2027년',
+      seunBranchI: (ny && ny.seun ? ny.seun.ko : '2027년') + jI(ny && ny.seun ? ny.seun.ko : '2027년'),
       seunBranchGod: ny && ny.seun ? ny.seun.branchGod : '십성',
+      seunBranchGodRo: (ny && ny.seun ? ny.seun.branchGod : '십성') + jRo(ny && ny.seun ? ny.seun.branchGod : '십성'),
       childStar: star.name === '식상' ? '식상' : star.name === '관성' ? '관성' : '식상·관성',
       childPct: (f.groups['식상'] || 0) + '% · ' + (f.groups['관성'] || 0) + '%'
     };
@@ -377,7 +389,7 @@
       key: 'structure', title: '타고난 결',
       text: '일간은 ' + f.dayHanja + ' ' + f.dayKo + '(' + f.dayEl + '·' + (result.dayMaster.yinYang || '') + ')이고, 힘은 ' +
         f.strength.label + '(' + f.strength.score + '/100)입니다. ' + f.top.element + ' 기운이 ' + p1(f.top.ratio) +
-        '로 가장 세고 ' + f.low.element + '은 ' + p1(f.low.ratio) + '로 가장 적어, ' + fill(t.angle, data),
+        '로 가장 세고 ' + f.low.element + jEun(f.low.element) + ' ' + p1(f.low.ratio) + '로 가장 적어, ' + fill(t.angle, data),
       tags: ['일간 ' + f.dayKo + '·' + f.dayEl, '오행 ' + f.top.element + ' ' + p1(f.top.ratio), f.strength.label + ' ' + f.strength.score]
     });
 

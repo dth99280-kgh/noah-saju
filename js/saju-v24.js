@@ -64,6 +64,7 @@
     var jong = (c >= 0xac00 && c <= 0xd7a3) ? ((c - 0xac00) % 28) : 0;
     return (jong === 0 || jong === 8) ? '로' : '으로';
   }
+  function jWa(w) { var j = hasJong(w); return j == null ? '와' : (j ? '과' : '와'); }
   var GOD_GROUP = { 비견: '비겁', 겁재: '비겁', 식신: '식상', 상관: '식상', 편재: '재성', 정재: '재성', 편관: '관성', 정관: '관성', 편인: '인성', 정인: '인성' };
   function groupOf(g) { return GOD_GROUP[g] || null; }
 
@@ -540,8 +541,8 @@
     var brRel = (c.dayBranch && c.dayBranch.relations) || [];
     var brNames = brRel.map(function (r) { return r.name; }).join('·');
     bank('dayBranch', brRel.length ? [
-      '일지 ' + brNames + '은 가까운 생활에서 부딪힐 수 있는 자리예요. 생활 규칙을 어떻게 합의하느냐가 더 큰 변수입니다.',
-      '일지 ' + brNames + '이 있어도 함께 사는 방식을 맞춰 가면 충돌은 줄어듭니다. 시간·공간 규칙을 먼저 이야기해 보세요.'
+      '일지 ' + brNames + jEun(brNames) + ' 가까운 생활에서 부딪힐 수 있는 자리예요. 생활 규칙을 어떻게 합의하느냐가 더 큰 변수입니다.',
+      '일지 ' + brNames + jI(brNames) + ' 있어도 함께 사는 방식을 맞춰 가면 충돌은 줄어듭니다. 시간·공간 규칙을 먼저 이야기해 보세요.'
     ] : [
       '일지에 뚜렷한 관계가 없어도 생활 방식의 차이는 대화로 맞춰야 합니다. 규칙을 정해 두면 훨씬 편해집니다.',
       '일지 관계가 단순하다는 것은 부딪힘이 적다는 뜻일 뿐, 생활 규칙을 정하지 않아도 된다는 뜻은 아닙니다.'
@@ -559,13 +560,13 @@
     var tgTo = (c.tenGods && c.tenGods.toA) || '', tgBo = (c.tenGods && c.tenGods.toB) || '';
     bank('tenGods', [
       'A가 B를 ' + tgTo + jRo(tgTo) + ', B가 A를 ' + tgBo + jRo(tgBo) + ' 본다는 것은 첫인상의 결에 가깝습니다. 오래된 관계에서는 실제 역할이 더 크게 작용합니다.',
-      '서로를 ' + tgTo + '·' + tgBo + '로 느끼는 것은 시작의 인상일 뿐입니다. 관계가 길어질수록 역할과 경험이 더 큰 변수가 됩니다.'
+      '서로를 ' + tgTo + '·' + tgBo + jRo(tgBo) + ' 느끼는 것은 시작의 인상일 뿐입니다. 관계가 길어질수록 역할과 경험이 더 큰 변수가 됩니다.'
     ]);
     var ga = A.topGroup || '', gb = B.topGroup || '';
     bank('personality', [
       'A ' + ga + '·B ' + gb + '의 성향 차이는 강점의 방향이 다르다는 뜻이지, 성격 전체가 다르다는 뜻은 아닙니다. 같은 환경에서는 비슷하게 반응하기도 합니다.',
       ga === gb ? '두 사람의 최강 십성이 같아도 격국·신강신약·생활 환경에 따라 전혀 다르게 나타날 수 있습니다.'
-        : '최강 십성이 ' + ga + '와 ' + gb + '로 달라도, 상황에 따라 누가 어떤 역할을 맡느냐로 인상이 바뀝니다.'
+        : '최강 십성이 ' + ga + jWa(ga) + ' ' + gb + jRo(gb) + ' 달라도, 상황에 따라 누가 어떤 역할을 맡느냐로 인상이 바뀝니다.'
     ]);
     bank('communication', [
       'A ' + ga + '·B ' + gb + '의 말투 차이는 속도의 차이일 뿐 우열은 아닙니다. 실제 대화 기록을 몇 번 나눠 보면 더 정확합니다.',

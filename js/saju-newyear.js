@@ -446,6 +446,13 @@
     var bad = sorted.slice(-2).sort(function (x, y) { return x.month - y.month; });
     good.forEach(function (g) { g.tone = 'good'; g.why = monthWhy(g, 'good', a); g.cardLine = monthCardLine(g); });
     bad.forEach(function (b) { b.tone = 'caution'; b.why = monthWhy(b, 'caution', a); b.cardLine = monthCardLine(b); });
+    /* v2.8 — 12달 「이 달에 해볼 것」 실천 장면 한 줄. 좋은 달·조심할 달 카드도 같은 달 객체의 문장을 그대로 쓴다. */
+    var V28 = global.NOAH && global.NOAH.SajuV28;
+    months.forEach(function (m) {
+      var sc = '';
+      if (V28 && V28.monthScene) { try { sc = V28.monthScene(m, a) || ''; } catch (e) { sc = ''; } }
+      m.scene = sc;
+    });
 
     var halves = [halfOf(months, 1, 6, '상반기', a), halfOf(months, 7, 12, '하반기', a)];
     /* 두 반쪽의 마무리 행동이 같으면 하반기는 두 번째 제안으로 바꿔 반복감을 줄인다. */
@@ -526,6 +533,7 @@
         monthRule: '월운은 12절 절입 시각 기준 달력 1~12월(각 달 15일이 속한 절기월)',
         pickRule: '좋은 달·조심할 달은 용신·기신 부합도와 합·충·형·파·해 개수만으로 정한 순서이며, 운세 점수나 성적표가 아닙니다.',
         calRule: '12달 달력의 색은 이 해 12달을 서로 견준 상대 순서입니다 — 용신·기신 부합도와 합·충·형·파·해 개수를 더해 위에서 4달=좋음, 가운데 4달=보통, 아래 4달=조심. 다른 해나 다른 사람과 비교한 점수도, 등급도 아닙니다.',
+        sceneRule: '「이 달에 해볼 것」 한 줄은 그 달의 간지·십성·원국 관계와 계절에 맞춘 생활 제안입니다. 판정·순서를 바꾸지 않으며, 사건을 예고하는 말이 아닙니다.',
         fitNote: '용신·기신은 학파와 관점(억부·조후·통관)에 따라 달라질 수 있습니다. 이 판정은 후보 비교이며 사건의 발생 여부를 뜻하지 않습니다.',
         note: '새 명리 규칙·점수를 만들지 않고 기존 계산 결과만 다시 엮었습니다.'
       },
@@ -541,7 +549,8 @@
       stemElement: m.stemElement, branchElement: m.branchElement,
       fit: m.fit, relations: m.relations, theme: m.theme, guide: m.guide,
       grade: grade, gradeWord: m.gradeWord || GRADE_WORD[grade],
-      tone: m.tone || '', why: m.why || '', cardLine: m.cardLine || ''
+      tone: m.tone || '', why: m.why || '', cardLine: m.cardLine || '',
+      scene: m.scene || ''
     };
   }
 
