@@ -185,8 +185,8 @@
       '견제': '힘이 새는 지점이 있는 때예요. 먼저 새는 곳을 막으세요.',
       '중립': '특별히 밀거나 당기는 기운이 없는 때예요. 평소 방식이 그대로 나와요.'
     }[verdict];
-    /* v2.5(있으면 V25, 없으면 v2.4) — 같은 판정이라도 시기·사람에 따라 문장을 갈라 쓴다(판정 자체는 그대로). */
-    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
+    /* v2.6(있으면 V26, 없으면 v2.5, 없으면 v2.4) — 같은 판정이라도 시기·사람에 따라 문장을 갈라 쓴다(판정 자체는 그대로). */
+    var V24 = global.NOAH && (global.NOAH.SajuV26 || global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.fitLine) {
       try {
         var by24 = V24.fitLine(analysis, { verdict: verdict }, ctx || {});
@@ -215,6 +215,14 @@
   };
 
   function themeOf(stemGod, branchGod, analysis, ctx) {
+    /* v2.6 — 시기 분위기의 둘째 문장과 십성 조합 설명도 원국 값으로 갈라 쓴다. */
+    var V26t = global.NOAH && global.NOAH.SajuV26;
+    if (analysis && V26t && V26t.theme) {
+      try {
+        var t26 = V26t.theme(stemGod, branchGod, analysis, ctx || {});
+        if (t26 && t26.text) return t26;
+      } catch (e) { /* 아래 v2.5 문장으로 */ }
+    }
     var a = THEME[stemGod] || THEME[branchGod] || { title: '기본 흐름', text: '운의 간지가 원국의 성향을 그대로 드러내는 시기로 봅니다.' };
     var g1 = groupOf(stemGod), g2 = groupOf(branchGod);
     var extra = '';
@@ -246,6 +254,14 @@
     if (V25 && V25.evidence) { try { return V25.evidence(analysis, info) || ''; } catch (e) { return ''; } }
     return '';
   }
+  /* v2.6 — 대운→세운→월운→오늘을 잇는 3층 연결 문단(이미 계산된 값만 넘긴다). */
+  function layerOf(analysis, layer) {
+    var V26 = global.NOAH && global.NOAH.SajuV26;
+    if (analysis && V26 && V26.layerLink) {
+      try { return V26.layerLink(analysis, layer) || ''; } catch (e) { return ''; }
+    }
+    return '';
+  }
 
   function pairFlowOf(g1, g2) {
     if (!g1 || !g2) return '';
@@ -259,8 +275,16 @@
     return GROUP_TEXT[g1] + jGwa(GROUP_TEXT[g1]) + ' ' + GROUP_TEXT[g2] + jI(GROUP_TEXT[g2]) + ' 맞서는 흐름 — 우선순위를 정해야 함';
   }
 
-  function flowText(stemGod, branchGod) {
+  function flowText(stemGod, branchGod, analysis, ctx) {
     var g1 = groupOf(stemGod), g2 = groupOf(branchGod);
+    /* v2.6 — 십성 흐름 문장도 갈래 + 원국 값 꼬리로 사람마다 달라진다. */
+    var V26f = global.NOAH && global.NOAH.SajuV26;
+    if (analysis && V26f && V26f.flow) {
+      try {
+        var t26f = V26f.flow(stemGod, branchGod, analysis, ctx || {});
+        if (t26f) return { stem: stemGod, branch: branchGod, groups: [g1, g2], text: t26f };
+      } catch (e) { /* 아래 v2.5 문장으로 */ }
+    }
     return {
       stem: stemGod, branch: branchGod,
       groups: [g1, g2],
@@ -276,7 +300,7 @@
   }
 
   function relationChecks(analysis, rel, fit, theme, span, ctx) {
-    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
+    var V24 = global.NOAH && (global.NOAH.SajuV26 || global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.relationChecks) {
       try {
         var by24 = V24.relationChecks(analysis, rel, fit, theme, span, ctx || {});
@@ -328,7 +352,7 @@
   }
 
   function guideOf(rel, stemGod, branchGod, span, analysis, ctx) {
-    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
+    var V24 = global.NOAH && (global.NOAH.SajuV26 || global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.guide) {
       try {
         var by24 = V24.guide(analysis, rel, stemGod, branchGod, span, ctx || {});
@@ -468,7 +492,7 @@
       var rel = SA.relateExternal(result, { stem: stem, branch: branch });
       var sctx = { order: y - refYear, key: 'seun:' + y, span: 'year' };
       var fit = fitOf(analysis, MR.STEMS[stem].el, MR.BRANCHES[branch].el, sctx);
-      var flow = flowText(MR.tenGod(result.pillars.day.stem, stem), MR.tenGod(result.pillars.day.stem, MR.BRANCHES[branch].hidden[0][0]));
+      var flow = flowText(MR.tenGod(result.pillars.day.stem, stem), MR.tenGod(result.pillars.day.stem, MR.BRANCHES[branch].hidden[0][0]), analysis, sctx);
       var theme = themeOf(flow.stem, flow.branch, analysis, sctx);
       var daeun = null;
       var daeunHit = null;
@@ -477,6 +501,7 @@
         var dr = ganjiRelation(stem, branch, daeunHit.stem, daeunHit.branch);
         daeun = {
           order: daeunHit.order, ko: daeunHit.ko, ageRange: daeunHit.ageRange,
+          theme: daeunHit.theme.title, verdict: daeunHit.fit.verdict, current: !!daeunHit.current,
           relations: dr, summary: dr.map(function (x) { return x.text; }).join(' · ')
         };
       }
@@ -490,6 +515,11 @@
         relations: rel, fit: fit, flow: flow, theme: theme,
         headline: headlineOf(analysis, theme, fit, sctx),
         evidence: evidenceOf(analysis, { label: y + ' ' + MR.STEMS[stem].ko + MR.BRANCHES[branch].ko + '년', stemGod: flow.stem, branchGod: flow.branch, verdict: fit.verdict }),
+        layerLink: layerOf(analysis, {
+          span: 'year', year: y, ko: MR.STEMS[stem].ko + MR.BRANCHES[branch].ko,
+          theme: theme.title, verdict: fit.verdict, order: y - refYear, isCurrent: y === refYear,
+          daeun: daeun ? { order: daeun.order, ko: daeun.ko, ageRange: daeun.ageRange, theme: daeun.theme, verdict: daeun.verdict, current: daeun.current, daeunRel: daeun.summary } : null
+        }),
         daeun: daeun,
         cautions: relationChecks(analysis, rel, fit, theme, 'year', sctx).slice(0, 3),
         do: guideOf(rel, flow.stem, flow.branch, 'year', analysis, sctx).do.slice(0, 2),
@@ -501,13 +531,24 @@
   }
 
   /* ---------- 월운 ---------- */
-  function wolunTimeline(result, analysis) {
+  function wolunTimeline(result, analysis, refYear, upper) {
     var dayStem = result.pillars.day.stem;
+    var upD = (upper && upper.daeun) || null;
+    var upS = (upper && upper.seun) || null;
+    if (!upper && refYear) {
+      /* 직접 부를 때도 3층 연결에 필요한 대운·세운을 계산해 둔다. */
+      try {
+        var dCur = daeunTimeline(result, analysis, refYear).current;
+        var sCur = seunTimeline(result, analysis, refYear, 0).items[0];
+        if (dCur) upD = { order: dCur.order, ko: dCur.ko, ageRange: dCur.ageRange, theme: dCur.theme.title, verdict: dCur.fit.verdict };
+        if (sCur) upS = { year: sCur.year, ko: sCur.ko, theme: sCur.theme.title, verdict: sCur.fit.verdict };
+      } catch (e) { /* 상위 값 없이 */ }
+    }
     var items = (result.wolun || []).map(function (w, wi) {
       var rel = SA.relateExternal(result, { stem: w.stem, branch: w.branch });
       var wctx = { order: wi, key: 'wolun:' + w.ko, span: 'month' };
       var fit = fitOf(analysis, MR.STEMS[w.stem].el, MR.BRANCHES[w.branch].el, wctx);
-      var flow = flowText(w.stemGod, w.branchGod);
+      var flow = flowText(w.stemGod, w.branchGod, analysis, wctx);
       var theme = themeOf(w.stemGod, w.branchGod, analysis, wctx);
       var g = guideOf(rel, w.stemGod, w.branchGod, 'month', analysis, wctx);
       return {
@@ -519,6 +560,11 @@
         relations: rel, fit: fit, flow: flow, theme: theme,
         headline: headlineOf(analysis, theme, fit, wctx),
         evidence: evidenceOf(analysis, { label: w.name + ' ' + w.ko + '월', stemGod: w.stemGod, branchGod: w.branchGod, verdict: fit.verdict }),
+        layerLink: layerOf(analysis, {
+          span: 'month', name: w.name, ko: w.ko, theme: theme.title, verdict: fit.verdict, order: wi, rel: rel,
+          daeun: upD ? { order: upD.order, ko: upD.ko, ageRange: upD.ageRange, theme: upD.theme, verdict: upD.verdict } : null,
+          seun: upS ? { year: upS.year, ko: upS.ko, theme: upS.theme, verdict: upS.verdict } : null
+        }),
         do: g.do, avoid: g.avoid, checks: g.checks
       };
     });
@@ -533,7 +579,7 @@
     var rel = SA.relateExternal(result, { stem: gz.stem, branch: gz.branch });
     var dctx = { order: gz.index, key: 'day:' + gz.ko, span: 'day' };
     var fit = fitOf(analysis, MR.STEMS[gz.stem].el, MR.BRANCHES[gz.branch].el, dctx);
-    var flow = flowText(MR.tenGod(dayStem, gz.stem), MR.tenGod(dayStem, MR.BRANCHES[gz.branch].hidden[0][0]));
+    var flow = flowText(MR.tenGod(dayStem, gz.stem), MR.tenGod(dayStem, MR.BRANCHES[gz.branch].hidden[0][0]), analysis, dctx);
     var theme = themeOf(flow.stem, flow.branch, analysis, dctx);
     var g = guideOf(rel, flow.stem, flow.branch, 'day', analysis, dctx);
     var weekday = '일월화수목금토'[Lunar.weekday(p.year, p.month, p.day)];
@@ -553,7 +599,7 @@
   }
 
   function dayLine(rel, flow, fit, analysis, ctx) {
-    var V24 = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
+    var V24 = global.NOAH && (global.NOAH.SajuV26 || global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.dayLine) {
       try {
         var by24 = V24.dayLine(rel, flow, fit, analysis, ctx || {});
@@ -627,18 +673,34 @@
     var seun = seunTimeline(result, analysis, refYear, 0).items[0];
     var monthCtx = monthContextAt(day);
     var daeunCurrent = daeunTimeline(result, analysis, refYear).current;
+    var monthMeta = null;
+    if (monthCtx) {
+      var mStemGod = MR.tenGod(result.pillars.day.stem, monthCtx.stem);
+      var mBranchGod = MR.tenGod(result.pillars.day.stem, MR.BRANCHES[monthCtx.branch].hidden[0][0]);
+      var mctx = { order: day.month - 1, key: 'wolun:' + monthCtx.ko, span: 'month' };
+      var mFit = fitOf(analysis, MR.STEMS[monthCtx.stem].el, MR.BRANCHES[monthCtx.branch].el, mctx);
+      var mTheme = themeOf(mStemGod, mBranchGod, analysis, mctx);
+      monthMeta = { stemGod: mStemGod, branchGod: mBranchGod, fit: mFit.verdict, theme: mTheme.title };
+    }
     var personaLine = day.line;
     var V24t = global.NOAH && (global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (!(V24t && V24t.dayLine)) {
       if (day.fit && day.fit.verdict === '부합') personaLine += ' 내게 잘 맞는 기운이 오는 날이라, 미뤄 둔 작은 일 하나를 처리하기 좋아요.';
       else if (day.fit && day.fit.verdict === '어긋남') personaLine += ' 내게 버거운 기운이 오는 날이라, 새로 시작하기보다 정리와 회복에 시간을 쓰는 편이 나아요.';
     }
+    var dayLink = layerOf(analysis, {
+      span: 'day', ko: day.ko, theme: day.theme.title, verdict: day.fit.verdict, order: day.day || 0,
+      daeun: daeunCurrent ? { order: daeunCurrent.order, ko: daeunCurrent.ko, ageRange: daeunCurrent.ageRange, theme: daeunCurrent.theme.title, verdict: daeunCurrent.fit.verdict } : null,
+      seun: seun ? { year: seun.year, ko: seun.ko, theme: seun.theme.title, verdict: seun.fit.verdict } : null,
+      month: (monthCtx && monthMeta) ? { name: monthCtx.name, ko: monthCtx.ko, theme: monthMeta.theme, verdict: monthMeta.fit } : null
+    });
+    if (dayLink) day.layerLink = dayLink;
     return {
       date: day.date, day: day,
       month: monthCtx ? {
         ko: monthCtx.ko, name: monthCtx.name, start: monthCtx.start,
-        stemGod: MR.tenGod(result.pillars.day.stem, monthCtx.stem),
-        branchGod: MR.tenGod(result.pillars.day.stem, MR.BRANCHES[monthCtx.branch].hidden[0][0])
+        stemGod: monthMeta.stemGod,
+        branchGod: monthMeta.branchGod
       } : null,
       year: seun ? {
         year: seun.year, ko: seun.ko, stemGod: seun.stemGod, branchGod: seun.branchGod,
@@ -648,6 +710,7 @@
         order: daeunCurrent.order, ko: daeunCurrent.ko, ageRange: daeunCurrent.ageRange,
         theme: daeunCurrent.theme.title, fit: daeunCurrent.fit.verdict
       } : null,
+      layerLink: dayLink,
       line: personaLine,
       checklist: day.checks.slice(0, 2),
       week: sevenDays(result, analysis, dateParts),
@@ -663,7 +726,12 @@
     var refYear = ref.year;
     var daeun = daeunTimeline(result, analysis, refYear);
     var seun = seunTimeline(result, analysis, refYear, 10);
-    var wolun = wolunTimeline(result, analysis);
+    var curD = daeun.current;
+    var curS = seun.items[0] || null;
+    var wolun = wolunTimeline(result, analysis, refYear, {
+      daeun: curD ? { order: curD.order, ko: curD.ko, ageRange: curD.ageRange, theme: curD.theme.title, verdict: curD.fit.verdict } : null,
+      seun: curS ? { year: curS.year, ko: curS.ko, theme: curS.theme.title, verdict: curS.fit.verdict } : null
+    });
     var today = todayBrief(result, analysis, ref);
     return {
       version: VERSION,

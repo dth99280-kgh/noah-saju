@@ -2400,6 +2400,7 @@
       '<span class="chip easy-chip">내게 ' + esc(fitEasy(day.fit.verdict)) + '</span></div>';
     html += '<p class="tl-easy">' + esc(tl.today.line) + '</p>';
     if (day.evidence) html += '<p class="tl-evidence" style="margin:0 0 8px;font-size:.78rem;color:var(--muted);line-height:1.55">' + esc(day.evidence) + '</p>';
+    html += tlLayerLinkHTML(tl.today);
     html += '<div class="today-do">';
     html += '<div class="box good"><b>하면 좋은 일</b><ul>' + day.do.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     html += '<div class="box bad"><b>피하면 좋은 일</b><ul>' + day.avoid.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
@@ -2477,6 +2478,11 @@
     if (it && it.evidence) html += '<p class="tl-evidence" style="margin:0 0 4px;font-size:.78rem;color:var(--muted);line-height:1.55">' + esc(it.evidence) + '</p>';
     return html;
   }
+  /* v2.6 — 대운→세운→월운→오늘을 잇는 3층 연결 문단. */
+  function tlLayerLinkHTML(it) {
+    if (!it || !it.layerLink) return '';
+    return '<p class="tl-layerlink" style="margin:8px 0 6px;padding:8px 10px;border-left:3px solid var(--gold);background:rgba(217,182,101,.08);border-radius:6px;font-size:.86rem;line-height:1.6;color:var(--text-dim)">' + esc(it.layerLink) + '</p>';
+  }
 
   function daeunDetailHTML(it, r) {    var html = '<h4>' + it.order + '번째 대운 · ' + esc(it.ko) + ' <small>(' + esc(it.hanja) + ')</small>' + (it.current ? ' <span class="badge">현재</span>' : '') + '</h4>';
     html += '<div class="tl-sub">' + it.ageRange + ' · ' + it.startYear + '~' + (it.endYear - 1) + '년</div>';
@@ -2500,6 +2506,7 @@
     var html = '<h4>' + it.year + '년 · ' + esc(it.ko) + ' <small>(' + esc(it.hanja) + ')</small>' + (it.current ? ' <span class="badge">올해</span>' : '') + '</h4>';
     html += '<div class="tl-sub">' + it.age + '세</div>';
     html += tlVerdictHead(it);
+    html += tlLayerLinkHTML(it);
     html += '<p class="tl-easy">' + esc(themeEasy(it)) + ' ' + esc(it.fit.easyLine || it.fit.line) + '</p>';
     html += '<div class="chip-row"><span class="chip easy-chip">이 해의 기운 ' + esc(godEasy(it.stemGod)) + '</span>' +
       '<span class="chip easy-chip">내게 ' + esc(fitEasy(it.fit.verdict)) + '</span></div>';
@@ -2522,6 +2529,7 @@
     var html = '<h4>' + esc(it.name) + ' 월 · ' + esc(it.ko) + ' <small>(' + esc(it.hanjaGanzi) + ')</small></h4>';
     html += '<div class="tl-sub">이 달의 시작 ' + esc(it.start) + '</div>';
     html += tlVerdictHead(it);
+    html += tlLayerLinkHTML(it);
     html += '<p class="tl-easy">' + esc(themeEasy(it)) + ' ' + esc(it.fit.easyLine || it.fit.line) + '</p>';
     html += '<div class="chip-row"><span class="chip easy-chip">이 달의 기운 ' + esc(godEasy(it.stemGod)) + '</span>' +
       '<span class="chip easy-chip">내게 ' + esc(fitEasy(it.fit.verdict)) + '</span></div>';
@@ -2667,6 +2675,7 @@
     html += '<div class="tl-rel-list" style="margin-bottom:10px">' + relPills(t.day.relations) + '</div>';
     html += '<p class="notice" style="margin-top:0">' + esc(t.day.theme.title) + ' — ' + esc(t.day.theme.text) + '</p>';
     if (t.day.evidence) html += '<p class="tl-evidence" style="margin:0 0 8px;font-size:.78rem;color:var(--muted);line-height:1.55">' + esc(t.day.evidence) + '</p>';
+    html += tlLayerLinkHTML(t);
     html += todayContextHTML(tl);
     html += '<div class="today-do">';
     html += '<div class="box good"><b>하면 좋은 일</b><ul>' + t.day.do.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';

@@ -451,13 +451,22 @@
     return { label: label, line: it && it.modern ? it.modern : '', tip: tipOf(cat, label, f, it && it.action ? it.action : '') };
   }
 
-  /* v2.3 — 「오늘 해볼 것」을 사람마다 다르게. 개인화 문장이 없으면 기존 문장을 쓴다. */
+  /* v2.3 — 「오늘 해볼 것」을 사람마다 다르게. 개인화 문장이 없으면 기존 문장을 쓴다.
+   * v2.6 — 40항목 중 핵심 영역에는 구체적 생활 장면·시간대 한 문장을 덧붙인다(sceneTip). */
   function tipOf(cat, label, f, base) {
+    var out = base;
     var V = global.NOAH && global.NOAH.SajuV23;
     if (V && V.tipFor) {
-      try { return V.tipFor(cat, label, f, base) || base; } catch (e) { return base; }
+      try { out = V.tipFor(cat, label, f, base) || base; } catch (e) { out = base; }
     }
-    return base;
+    var V26 = global.NOAH && global.NOAH.SajuV26;
+    if (V26 && V26.sceneTip) {
+      try {
+        var withScene = V26.sceneTip(cat, label, f, out);
+        if (withScene) out = withScene;
+      } catch (e) { /* 장면 문장을 못 붙이면 기본 조언 유지 */ }
+    }
+    return out;
   }
 
   function categoryIntroFor(cat, f) {
