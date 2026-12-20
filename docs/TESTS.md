@@ -2464,9 +2464,16 @@ GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saj
 - **쉬운 말만 보기**: 토글 바는 결과 화면 하단에만 있음. 결과에서 켜면 신년·궁합 이야기도 유지·이야기 문단 한자 0. 토글 바 자체는 신년·궁합 화면에 없음.
 - **기존 테스트 정합**: 이전 버전 검증(verify_v17~v33)의 푸터·카드 버전 문자열에 v3.4를 함께 허용하게만 수정. `run_all.sh` 33묶음으로 확장.
 
-## 39-5. 라이브 검증 (v3.4, 커밋 `PENDING`)
+## 39-5. 라이브 검증 (v3.4, 커밋 `1faca77`)
 
-PENDING
+GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인.
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` · `css/v34.css` · `js/saju-v34.js` · `css/v33.css` · `js/saju-v33.js` HTTP | **200 / 200 / 200 / 200 / 200** |
+| `live_v34_check.py` | **26/26 통과** — VERSION 3.4.0·SajuV33 3.3.0·SajuV32 3.2.0 유지, 푸터 `NOAH SAJU v3.4`+v3.4 내역, 기본 테마 light·홈 3분 안내 유지, 신년운세 맨 위 「2027 내 이야기」 6문단·기헌 님·정미년, 용어 알약 15개+·읽어 주기 버튼 가드, 기존 신년운세 제목·12달 달력 유지, 신년 용어 '일간' 탭 → 바텀시트(생활 비유·기헌 님 문맥), 궁합 관계 유형 칩 카드 바로 아래 「우리 사이 이야기」 6문단·연인 기준·용어 알약 20개+, 유형 칩 8종 전환 → 관계 문단 8/8·머리말 유형 라벨 일치, 쉬운 말만 보기에서 신년 이야기 6문단·용어 알약 유지, 320 신년·궁합 화면·이야기 내부 넘침 0, 콘솔 오류 0, 4xx/5xx 0 |
+| 라이브 스크린샷 4장 | `downloads/art/noah-saju-v34-live-ny.png`(신년 「2027 내 이야기」), `noah-saju-v34-live-compat.png`(궁합 「우리 사이 이야기」), `noah-saju-v34-live-type.png`(친구 유형 전환), `noah-saju-v34-live-easy.png`(쉬운 말만 보기) |
+| 로컬 스크린샷 | `downloads/art/noah-saju-v34-390-ny.png`·`-compat.png`·`-type.png`·`-easy.png` / `tests/screenshots/v34-*.png`(390·320·다크) |
 
 ## 39-6. 실행 환경 메모
 
