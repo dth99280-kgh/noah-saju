@@ -34,6 +34,7 @@
   var V33 = global.NOAH.SajuV33;
   var V34 = global.NOAH.SajuV34;
   var V35 = global.NOAH.SajuV35;
+  var V37 = global.NOAH.SajuV37;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -2716,6 +2717,7 @@
     html += '</div>';
     html += '<div class="card"><p class="notice" style="margin:0">사주명리학은 과학적으로 검증된 미래 예측 수단이 아닙니다. 오늘의 운세는 원국과 그날 간지의 관계를 규칙으로 풀어 쓴 참고 자료이며, 특정 사건을 예고하지 않습니다.</p></div>';
     $('#todayBody').innerHTML = html;
+    if (V37 && V37.enhanceToday) { try { V37.enhanceToday(tl, result, analysis); } catch (e) { } }
 
     var open = $('#todayOpenFull');
     if (open) open.addEventListener('click', function () {
@@ -4190,7 +4192,10 @@
         b.setAttribute('aria-pressed', String(parseInt(b.getAttribute('data-day'), 10) === day));
       });
       var box = $('#tkDetailBox');
-      if (box) box.innerHTML = V13.taekil.detailHTML(data, day);
+      if (box) {
+        box.innerHTML = V13.taekil.detailHTML(data, day);
+        if (V37 && V37.enhanceTaekil) { try { V37.enhanceTaekil(data, day, taekilResult, taekilAnalysis); } catch (e) { } }
+      }
     }
     $$('#taekilCard .tk-day').forEach(function (b) {
       b.addEventListener('click', function () { pick(parseInt(b.getAttribute('data-day'), 10)); });

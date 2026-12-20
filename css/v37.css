@@ -1,0 +1,161 @@
+/* ============================================================
+   NOAH SAJU v3.7 — 오늘의 운세 · 길일(택일) 쉬운 풀이
+   ------------------------------------------------------------------
+   1) 오늘의 운세 맨 위 「오늘 이야기」 3문단 · 택일 날짜 상세 「이 날 한눈에」 3문장
+      — v3.3 .v33-intro / 6색 파스텔 톤을 그대로 이어 쓴다.
+   2) 도구 줄(.v37-tools): 쉬운 말만 보기 토글(v3.2 .v32-sw 재사용) · 쉬운 용어 사전 · 읽어 주기
+   3) 날짜 배지(.v37-date) · 문단 사이 점선 구분 · 320/인쇄 대응
+   4) 용어 탭 44px · 쉬운 말만 보기 숨김(.v32-hide-easy) 규칙은 v3.2/v3.3 것을 그대로 쓴다.
+   css/v36.css 뒤에 로드한다.
+   ============================================================ */
+
+html[data-theme] .v37-story {
+  margin-bottom: 14px;
+}
+html[data-theme] .v37-story .v33-intro-head {
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+html[data-theme] .v37-date {
+  margin-left: auto;
+  padding: 3px 10px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, 0.72);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+html[data-theme="dark"] .v37-date {
+  background: rgba(255, 255, 255, 0.07);
+}
+html[data-theme] .v37-paras .v37-p {
+  margin: 0;
+}
+html[data-theme] .v37-paras .v37-p + .v37-p {
+  margin-top: 11px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--line);
+}
+html[data-theme] .v37-story .v33-intro-text {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 택일 날짜 상세 안 — 기존 상세 머리·점수·근거 아래가 아니라 머리 바로 뒤에 선다 */
+html[data-theme] .tk-detail .v37-tk {
+  margin: 10px 0 12px;
+}
+html[data-theme] .tk-detail .v37-tk .v33-intro-text {
+  font-size: 0.97rem;
+  line-height: 1.75;
+}
+
+html[data-theme] .v37-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+html[data-theme] .v37-easy-toggle {
+  flex: 0 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+  padding: 6px 8px 6px 14px;
+  border: 1px solid var(--line);
+  border-radius: 99px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v37-easy-toggle .v32-sw {
+  width: 36px;
+  height: 22px;
+}
+html[data-theme] .v37-easy-toggle .v32-sw::after {
+  width: 16px;
+  height: 16px;
+}
+html[data-theme] .v37-easy-toggle[aria-pressed="true"] {
+  border-color: var(--peach-line);
+  background: var(--peach-s);
+}
+html[data-theme] .v37-easy-toggle[aria-pressed="true"] .v32-sw {
+  background: var(--peach-strong);
+}
+html[data-theme] .v37-easy-toggle[aria-pressed="true"] .v32-sw::after {
+  transform: translateX(14px);
+}
+html[data-theme] .v37-tool-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 99px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v37-tool-btn:hover {
+  border-color: var(--peach-line);
+  color: var(--text);
+}
+html[data-theme] .v37-tool-btn:focus-visible,
+html[data-theme] .v37-easy-toggle:focus-visible {
+  outline: 2px solid var(--lav-strong);
+  outline-offset: 1px;
+}
+html[data-theme] .v37-speak[aria-pressed="true"] {
+  background: var(--lav-s);
+  border-color: var(--lav-line);
+  color: var(--lav-ink);
+}
+
+@media (max-width: 359px) {
+  html[data-theme] .v37-story .v33-intro-head {
+    margin-bottom: 4px;
+  }
+  html[data-theme] .v37-date {
+    padding: 2px 8px;
+    font-size: 0.68rem;
+  }
+  html[data-theme] .v37-tools {
+    gap: 6px;
+    margin-top: 10px;
+  }
+  html[data-theme] .v37-easy-toggle {
+    padding: 5px 7px 5px 11px;
+    font-size: 0.76rem;
+  }
+  html[data-theme] .v37-tool-btn {
+    padding: 0 11px;
+    font-size: 0.74rem;
+  }
+  html[data-theme] .tk-detail .v37-tk .v33-intro-text {
+    font-size: 0.93rem;
+    line-height: 1.72;
+  }
+}
+
+@media print {
+  html[data-theme] .v37-tools { display: none !important; }
+  html[data-theme] .v37-story { break-inside: avoid; }
+}
