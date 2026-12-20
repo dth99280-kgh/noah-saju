@@ -8,7 +8,7 @@
  *
  * 카드에 담는 것: 이름 · 생년월일시 · 일간(글자·뜻) · 사주 원국 8글자 ·
  * 오행 분포(세력 비중 %) · 신강/신약(정통 점수 + 쉬운 말) · 용신(억부) ·
- * 격국 · 성향 핵심 한 줄(한 줄 별명 + 요약) · NOAH SAJU v2.6 푸터(v2.6에서 앱 버전 표기를 따라 올림).
+ * 격국 · 성향 핵심 한 줄(한 줄 별명 + 요약) · NOAH SAJU v2.7 푸터(v2.7에서 앱 버전 표기를 따라 올림).
  *
  * 원칙
  *  · 새 명리 계산을 만들지 않는다. 이미 계산된 result.pillars · analysis.elementPower ·
@@ -193,7 +193,7 @@
       dayKo: (facts && facts.dayKo) || day.stemKo || '',
       dayHanja: (facts && facts.dayHanja) || day.stemHanja || '',
       date: todayLabel(),
-      version: 'NOAH SAJU v2.6',
+      version: 'NOAH SAJU v2.7',
       engine: 'NOAH PRECISION SAJU v1.0'
     };
   }

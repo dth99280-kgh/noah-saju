@@ -254,9 +254,17 @@
     if (V25 && V25.evidence) { try { return V25.evidence(analysis, info) || ''; } catch (e) { return ''; } }
     return '';
   }
-  /* v2.6 — 대운→세운→월운→오늘을 잇는 3층 연결 문단(이미 계산된 값만 넘긴다). */
+  /* v2.6 — 대운→세운→월운→오늘을 잇는 3층 연결 문단(이미 계산된 값만 넘긴다).
+   * v2.7 — 있으면 v2.7이 같은 첫 문장에 둘째 문장만 원국 값으로 더 분산해서 돌려준다. */
   function layerOf(analysis, layer) {
+    var V27 = global.NOAH && global.NOAH.SajuV27;
     var V26 = global.NOAH && global.NOAH.SajuV26;
+    if (analysis && V27 && V27.layerLink) {
+      try {
+        var by27 = V27.layerLink(analysis, layer) || '';
+        if (by27) return by27;
+      } catch (e) { /* 아래 v2.6 문장으로 */ }
+    }
     if (analysis && V26 && V26.layerLink) {
       try { return V26.layerLink(analysis, layer) || ''; } catch (e) { return ''; }
     }
@@ -300,7 +308,7 @@
   }
 
   function relationChecks(analysis, rel, fit, theme, span, ctx) {
-    var V24 = global.NOAH && (global.NOAH.SajuV26 || global.NOAH.SajuV25 || global.NOAH.SajuV24);
+    var V24 = global.NOAH && (global.NOAH.SajuV27 || global.NOAH.SajuV26 || global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.relationChecks) {
       try {
         var by24 = V24.relationChecks(analysis, rel, fit, theme, span, ctx || {});
@@ -352,7 +360,7 @@
   }
 
   function guideOf(rel, stemGod, branchGod, span, analysis, ctx) {
-    var V24 = global.NOAH && (global.NOAH.SajuV26 || global.NOAH.SajuV25 || global.NOAH.SajuV24);
+    var V24 = global.NOAH && (global.NOAH.SajuV27 || global.NOAH.SajuV26 || global.NOAH.SajuV25 || global.NOAH.SajuV24);
     if (V24 && V24.guide) {
       try {
         var by24 = V24.guide(analysis, rel, stemGod, branchGod, span, ctx || {});

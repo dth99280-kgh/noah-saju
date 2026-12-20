@@ -390,6 +390,20 @@
   word-break: keep-all;
 }
 
+/* v2.7 — 궁합 9항목 실전 대화·상황 장면 한 줄 */
+.compat-card .cc-scene {
+  margin: 8px 0 2px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--gold, #d9b665);
+  background: rgba(217, 182, 101, 0.08);
+  border-radius: 6px;
+  font-size: 0.86rem;
+  line-height: 1.62;
+  color: var(--text-dim);
+  word-break: keep-all;
+}
+.compat-card .cc-scene b { color: var(--gold, #d9b665); font-weight: 700; margin-right: 2px; }
+
 .compat-card .easy-basis { margin-top: 6px; }
 
 /* 공유 카드 미리보기 아래 안내 */

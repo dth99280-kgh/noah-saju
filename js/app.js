@@ -3489,6 +3489,8 @@
       html += '<ul class="cc-list">' + card.items.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>';
     }
     if (card.advice) html += '<div class="cc-text" style="margin-top:6px"><b>제안</b> ' + esc(card.advice) + '</div>';
+    /* v2.7 — 9항목 실전 대화·상황 장면 한 줄 */
+    if (card.scene) html += '<div class="cc-scene"><b>실전 한 마디</b> ' + esc(card.scene) + '</div>';
     if (card.relations && card.relations.length) {
       html += '<div class="tl-rel-list" style="margin-top:6px">' + card.relations.map(function (r) {
         return '<span class="tl-rel ' + tlRelClass(r.type) + '">' + esc(r.type + ' ' + r.name) + '</span>';

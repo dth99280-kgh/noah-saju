@@ -729,6 +729,11 @@
     if (V24 && V24.compatCounters) {
       try { V24.compatCounters(resp); } catch (e) { /* 기존 문장 유지 */ }
     }
+    /* v2.7 — 9개 항목에 「이럴 땐 이렇게 말해 보세요」 실전 대화·상황 장면 한 줄. */
+    var V27 = global.NOAH && global.NOAH.SajuV27;
+    if (V27 && V27.compatScenes) {
+      try { V27.compatScenes(resp); } catch (e) { /* 장면 문장을 못 붙이면 기존 결과 유지 */ }
+    }
     return attachEasy(resp);
   }
   global.NOAH = global.NOAH || {};

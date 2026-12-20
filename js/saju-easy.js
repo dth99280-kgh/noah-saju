@@ -452,7 +452,8 @@
   }
 
   /* v2.3 — 「오늘 해볼 것」을 사람마다 다르게. 개인화 문장이 없으면 기존 문장을 쓴다.
-   * v2.6 — 40항목 중 핵심 영역에는 구체적 생활 장면·시간대 한 문장을 덧붙인다(sceneTip). */
+   * v2.6 — 40항목 중 핵심 영역에는 구체적 생활 장면·시간대 한 문장을 덧붙인다(sceneTip).
+   * v2.7 — 나머지 25항목에도 항목 주제별 생활 장면 한 문장을 덧붙인다(SajuV27.sceneTip). */
   function tipOf(cat, label, f, base) {
     var out = base;
     var V = global.NOAH && global.NOAH.SajuV23;
@@ -464,6 +465,14 @@
       try {
         var withScene = V26.sceneTip(cat, label, f, out);
         if (withScene) out = withScene;
+      } catch (e) { /* 장면 문장을 못 붙이면 기본 조언 유지 */ }
+    }
+    /* v2.7 — 핵심 15항목 밖의 나머지 25항목에도 항목 주제별 생활 장면 한 문장을 덧붙인다. */
+    var V27 = global.NOAH && global.NOAH.SajuV27;
+    if (V27 && V27.sceneTip) {
+      try {
+        var withScene27 = V27.sceneTip(cat, label, f, out);
+        if (withScene27) out = withScene27;
       } catch (e) { /* 장면 문장을 못 붙이면 기본 조언 유지 */ }
     }
     return out;
