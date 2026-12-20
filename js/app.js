@@ -29,6 +29,7 @@
   var V22 = global.NOAH.SajuV22;
   var V29 = global.NOAH.SajuV29;
   var V30 = global.NOAH.SajuV30;
+  var V31 = global.NOAH.SajuV31;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -36,6 +37,9 @@
   var lastCompatHeadline = null;
   var lastCompatMoney = null;
   var lastCompatYears = null;
+  var lastCompatTalk = null;
+
+  function compatEngine() { return (V31 && V31.headline) ? V31 : V30; }
 
   var STORE_KEY = 'noah.saju.settings.v2';
   var LEGACY_KEY = 'noah.saju.settings.v1';
@@ -3547,12 +3551,14 @@
     return html;
   }
 
-  /* v2.9/v3.0 — 궁합 「앞으로 12개월 관계 달력」(2027 정미년)
+  /* v2.9/v3.0/v3.1 — 궁합 「앞으로 12개월 관계 달력」(2027 정미년)
    * 달력 색·판정·근거는 SajuV29(기존 값 조합) 그대로 두고,
-   * v3.0부터 선택한 관계 유형(썸·연인·배우자·친구·직장)에 맞는 「관계 한 줄 조언」을 SajuV30이 고른다. */
+   * v3.1부터 관계 유형 8종(썸·연인·배우자·친구·직장 + 부모·자녀·형제자매·사업 파트너)에 맞는
+   * 「관계 한 줄 조언」을 SajuV31이 고른다. */
   function compatTypeLabel(key) {
-    var k = (V30 && V30.normalizeType) ? V30.normalizeType(key) : 'couple';
-    var labels = { some: '썸', couple: '연인', spouse: '배우자', friend: '친구', work: '직장' };
+    var E = compatEngine();
+    var k = (E && E.normalizeType) ? E.normalizeType(key) : 'couple';
+    var labels = { some: '썸', couple: '연인', spouse: '배우자', friend: '친구', work: '직장', family: '부모·자녀', sibling: '형제자매', partner: '사업 파트너' };
     return labels[k] || '연인';
   }
 
@@ -3563,9 +3569,10 @@
   }
 
   function compatTypeCardHTML(res) {
-    if (!V30 || !V30.headline) return '';
+    var E = compatEngine();
+    if (!E || !E.headline) return '';
     var hl = null, list = [];
-    try { hl = V30.headline(res, compatType); list = V30.types(); } catch (e) { hl = null; }
+    try { hl = E.headline(res, compatType); list = E.types(); } catch (e) { hl = null; }
     if (!hl || !hl.ok) return '';
     lastCompatHeadline = hl;
     var html = '<div class="card rt-card" id="compatTypeCard">';
@@ -3611,7 +3618,9 @@
 
   function currentCompatCalendar(res) {
     var cal = null;
-    if (V30 && V30.compatCalendar) { try { cal = V30.compatCalendar(res, compatType); } catch (e) { cal = null; } }
+    var E = compatEngine();
+    if (E && E.compatCalendar) { try { cal = E.compatCalendar(res, compatType); } catch (e) { cal = null; } }
+    if ((!cal || !cal.ok) && V30 && V30.compatCalendar && E !== V30) { try { cal = V30.compatCalendar(res, compatType); } catch (e) { cal = null; } }
     if ((!cal || !cal.ok) && V29 && V29.compatCalendar) { try { cal = V29.compatCalendar(res); } catch (e) { cal = null; } }
     return cal;
   }
@@ -3807,9 +3816,10 @@
   }
 
   function compatMoneyPairHTML(res) {
-    if (!V30 || !V30.moneyPair) return '';
+    var E = compatEngine();
+    if (!E || !E.moneyPair) return '';
     var mp = null;
-    try { mp = V30.moneyPair(res, compatType); } catch (e) { mp = null; }
+    try { mp = E.moneyPair(res, compatType); } catch (e) { mp = null; }
     lastCompatMoney = (mp && mp.ok) ? mp : null;
     if (!mp || !mp.ok) return '';
     var html = '<div class="card mp2-card" id="compatMoneyPair">';
@@ -3833,9 +3843,10 @@
   }
 
   function compatYearsHTML(res) {
-    if (!V30 || !V30.years) return '';
+    var E = compatEngine();
+    if (!E || !E.years) return '';
     var yf = null;
-    try { yf = V30.years(res, compatType); } catch (e) { yf = null; }
+    try { yf = E.years(res, compatType); } catch (e) { yf = null; }
     lastCompatYears = (yf && yf.ok) ? yf : null;
     if (!yf || !yf.ok) return '';
     var tLabel = (yf.type && yf.type.label) || compatTypeLabel(compatType);
@@ -3855,10 +3866,55 @@
     if (list) list.innerHTML = (lastCompatYears.years || []).map(yearsRowHTML).join('');
   }
 
-  /* 관계 유형 칩 전환 — 전체를 다시 그리지 않고 한 줄·달력 상세·돈그릇·3년 흐름만 제자리에서 바꾼다(스크롤·선택 유지) */
+  /* v3.1 — 「꺼내기 어려운 말, 이렇게 말해 보세요」 8장면 말하기 카드 */
+  function talkCardItemHTML(c) {
+    var no = (c.no < 10 ? '0' : '') + c.no;
+    var html = '<article class="tk-item" data-scene="' + esc(c.key) + '">';
+    html += '<div class="tk-head"><span class="tk-no">' + esc(no) + '</span><h3 class="tk-label">' + esc(c.label) + '</h3></div>';
+    html += '<p class="tk-why"><span class="tk-k">왜 어려운가요</span>' + esc(c.why) + '</p>';
+    html += '<div class="tk-say-box"><span class="tk-k">이렇게 말해 보세요</span><p class="tk-say">' + esc(c.say) + '</p></div>';
+    html += '<p class="tk-sip"><span class="tk-k">강한 십성 <b>' + esc(c.sipGroup) + '</b> 기준 한 줄</span>' + esc(c.sip) + '</p>';
+    html += '<p class="tk-avoid"><span class="tk-k tk-k-warn">피하면 좋은 말</span>' + esc(c.avoid) + '</p>';
+    html += '<details class="easy-basis tk-basis"><summary>이 카드의 근거 보기</summary><p>' + esc(c.basis) + '</p></details>';
+    html += '</article>';
+    return html;
+  }
+
+  function talkListHTML(tc) {
+    return (tc.cards || []).map(talkCardItemHTML).join('');
+  }
+
+  function compatTalkCardHTML(res) {
+    var E = compatEngine();
+    if (!E || !E.talkCards) return '';
+    var tc = null;
+    try { tc = E.talkCards(res, compatType); } catch (e) { tc = null; }
+    lastCompatTalk = (tc && tc.ok) ? tc : null;
+    if (!tc || !tc.ok) return '';
+    var tLabel = tc.typeLabel || compatTypeLabel(compatType);
+    var html = '<div class="card tk-card" id="compatTalkCard">';
+    html += '<div class="card-title"><h2>' + esc(tc.title) + '</h2><span class="hint" id="tkHint">8장면 · ' + esc(tLabel) + ' 기준</span></div>';
+    html += '<div class="tk-intro"><b>말을 꺼내는 연습 카드</b> · 미루고 싶은 장면 하나를 골라, 그대로 읽거나 내 말로 고쳐 써 보세요. 점수나 판정이 아니라 대화 예시예요.</div>';
+    html += '<div class="tk-list" id="tkList">' + talkListHTML(tc) + '</div>';
+    html += '<p class="tk-rule">' + esc(tc.rule) + '</p>';
+    html += '<p class="tk-note">' + esc(tc.note) + '</p>';
+    html += '<p class="tk-note">' + esc(tc.disclaimer) + '</p>';
+    html += '</div>';
+    return html;
+  }
+
+  function refreshCompatTalk() {
+    if (!lastCompatTalk || !lastCompatTalk.ok) return;
+    var hint = $('#tkHint'), list = $('#tkList');
+    if (hint) hint.textContent = lastCompatTalk.count + '장면 · ' + ((lastCompatTalk.type && lastCompatTalk.type.label) || compatTypeLabel(compatType)) + ' 기준';
+    if (list) list.innerHTML = talkListHTML(lastCompatTalk);
+  }
+
+  /* 관계 유형 칩 전환 — 전체를 다시 그리지 않고 한 줄·달력 상세·돈그릇·3년 흐름·말하기 카드만 제자리에서 바꾼다(스크롤·선택 유지) */
   function applyCompatType(typeKey) {
-    if (!V30 || !lastCompat) return;
-    var next = V30.normalizeType(typeKey);
+    var E = compatEngine();
+    if (!E || !lastCompat) return;
+    var next = E.normalizeType(typeKey);
     var y0 = (typeof global.scrollY === 'number') ? global.scrollY : 0;
     compatType = next;
     $$('#rtChips .rt-chip').forEach(function (btn) {
@@ -3867,7 +3923,7 @@
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
     var hl = null;
-    try { hl = V30.headline(lastCompat, next); } catch (e) { hl = null; }
+    try { hl = E.headline(lastCompat, next); } catch (e) { hl = null; }
     if (hl && hl.ok) {
       lastCompatHeadline = hl;
       var h = $('#compatHeadline'); if (h) h.textContent = hl.text;
@@ -3877,20 +3933,23 @@
     var cal = currentCompatCalendar(lastCompat);
     if (cal && cal.ok) { lastCompatCal = cal; refreshCompatCalendar(); }
     var mp = null;
-    try { mp = V30.moneyPair(lastCompat, next); } catch (e) { mp = null; }
+    try { mp = E.moneyPair(lastCompat, next); } catch (e) { mp = null; }
     if (mp && mp.ok) {
       lastCompatMoney = mp;
       var tog = $('#mp2Together'); if (tog) tog.innerHTML = moneyTogetherHTML(mp);
     }
     var yf = null;
-    try { yf = V30.years(lastCompat, next); } catch (e) { yf = null; }
+    try { yf = E.years(lastCompat, next); } catch (e) { yf = null; }
     if (yf && yf.ok) { lastCompatYears = yf; refreshCompatYears(); }
+    var tk = null;
+    try { tk = E.talkCards ? E.talkCards(lastCompat, next) : null; } catch (e) { tk = null; }
+    if (tk && tk.ok) { lastCompatTalk = tk; refreshCompatTalk(); }
     if (typeof global.scrollY === 'number' && global.scrollY !== y0) global.scrollTo(0, y0);
   }
 
   function bindCompatType() {
     var wrap = $('#rtChips');
-    if (!wrap || !V30) return;
+    if (!wrap || !compatEngine()) return;
     $$('.rt-chip', wrap).forEach(function (btn) {
       btn.addEventListener('click', function () {
         var t = btn.getAttribute('data-type');
@@ -3903,7 +3962,7 @@
     var body = $('#compatBody');
     if (!body) return;
     lastCompat = res; compatShare = null;
-    compatCalSelected = null; lastCompatCal = null; lastCompatHeadline = null; lastCompatMoney = null; lastCompatYears = null;
+    compatCalSelected = null; lastCompatCal = null; lastCompatHeadline = null; lastCompatMoney = null; lastCompatYears = null; lastCompatTalk = null;
     var ez = (EZ() && EZ().compatEasy) ? EZ().compatEasy(res) : null;
     var html = '';
     html += compatTypeCardHTML(res);
@@ -3915,6 +3974,7 @@
     html += compatCalendarHTML(res);
     html += compatMoneyPairHTML(res);
     html += compatYearsHTML(res);
+    html += compatTalkCardHTML(res);
     html += compatCardPanelHTML();
     html += '<div class="card"><div class="card-title"><h2>관계 비교</h2><span class="hint">쉬운 말 우선</span></div>';
     if (ez) {
