@@ -2539,7 +2539,7 @@ GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saj
 - **리포트 안 토글 범위**: 토글은 리포트 소개 카드 안에 있고 결과 화면 하단 토글과 상태만 동기화(결과 하단 바는 리포트 화면에 띄우지 않음).
 - **기존 테스트 정합**: 이전 버전 검증(verify_v17~v34)의 푸터·카드 버전 문자열에 v3.5를 함께 허용, `verify_v33.py` 용어 79개 단언을 \"79개 이상\"으로 완화, `verify_v19.py` 한 장 높이 기준 5,600→5,700px. `run_all.sh` 34묶음으로 확장.
 
-## 40-6. 라이브 검증 (v3.5, 커밋 `0894ddc`)
+## 40-6. 라이브 검증 (v3.5, 커밋 `0894ddc`·`8b70d06`)
 
 GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인.
 
