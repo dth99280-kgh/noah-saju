@@ -1,0 +1,175 @@
+/* ============================================================
+   NOAH SAJU v3.18 — 「7일 흐름」 하루씩 보기 목록
+   ------------------------------------------------------------------
+   1) .v318-day-wrap — #todayWeekFlow 카드 안, v3.17 접히는 부분(.v317-flow-more) 맨 아래(3문단 뒤)
+      · v3.17 「짧게 보기」에서는 .v317-flow-more 가 통째로 hidden → 이 토글·목록도 함께 숨는다
+   2) .v318-day-toggle — 「하루씩 보기 / 하루씩 접기」 토글 버튼
+      · 44px 이상(min-height 44px · 전 너비) · aria-expanded · aria-controls="todayWeekDaysList"
+      · 라이트·다크 토큰만 사용(글자 4.5:1 이상 — --peach-ink·--surface·--line-strong/--line)
+   3) .v318-day-list — 하루 한 줄 카드 7개 (버튼 .v318-day-row · 44px 이상)
+      · 날짜·요일 + (오늘이면 「오늘」 배지) + 상태 점·칩(묶임/부딪힘/답답/무난) + v3.15 상태별 한 줄 조언
+      · 지금 보고 있는 날 줄(.is-viewing)은 복숭아 바탕·테두리·글자(--peach-s·--peach-strong·--peach-ink)
+      · 상태 점 색은 v3.15 칩 점과 같은 토큰: chung=--danger · hap=--ok · hyeong=--butter · neutral=--muted
+   css/v317.css 뒤에 로드한다.
+   ============================================================ */
+
+/* ---------- 1. 토글 + 목록 묶음 ---------- */
+html[data-theme] .v318-day-wrap {
+  margin: 10px 0 0;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* ---------- 2. 「하루씩 보기 / 하루씩 접기」 토글 ---------- */
+html[data-theme] .v318-day-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--peach-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v318-day-toggle:hover { border-color: var(--peach); background: var(--peach-s); }
+html[data-theme] .v318-day-toggle:active { border-color: var(--peach-strong); background: var(--peach-s); }
+html[data-theme] .v318-day-toggle:focus-visible { outline: 2px solid var(--peach-strong); outline-offset: 2px; }
+html[data-theme="light"] .v318-day-toggle { border-color: var(--line-strong); background: var(--surface); color: var(--peach-ink); }
+html[data-theme="dark"] .v318-day-toggle { border-color: var(--line); background: var(--surface-2); color: var(--peach-ink); }
+
+/* ---------- 3. 하루 한 줄 카드 7개 ---------- */
+html[data-theme] .v318-day-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-theme] .v318-day-list[hidden] { display: none; }
+html[data-theme] .v318-day-li { margin: 0; padding: 0; min-width: 0; }
+
+html[data-theme] .v318-day-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  width: 100%;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .v318-day-row:hover { border-color: var(--peach); }
+html[data-theme] .v318-day-row:focus-visible { outline: 2px solid var(--peach-strong); outline-offset: 2px; }
+html[data-theme="light"] .v318-day-row { border-color: var(--line-strong); background: var(--surface); color: var(--text); }
+html[data-theme="dark"] .v318-day-row { border-color: var(--line); background: var(--surface-2); color: var(--text); }
+html[data-theme] .v318-day-row.is-today:not(.is-viewing) { border-color: var(--peach-line); }
+
+html[data-theme] .v318-day-head {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  min-width: 0;
+}
+html[data-theme] .v318-day-date {
+  font-size: 0.82rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: inherit;
+  white-space: nowrap;
+}
+html[data-theme] .v318-day-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  padding: 1px 6px;
+  border: 1px solid var(--peach-line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--peach-ink);
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+html[data-theme] .v318-day-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.35;
+  color: inherit;
+  white-space: nowrap;
+}
+html[data-theme] .v318-day-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 7px;
+  background: var(--muted);
+}
+html[data-theme] .v318-day-row[data-v318-tone="chung"] .v318-day-dot { background: var(--danger); }
+html[data-theme] .v318-day-row[data-v318-tone="hap"] .v318-day-dot { background: var(--ok); }
+html[data-theme] .v318-day-row[data-v318-tone="hyeong"] .v318-day-dot { background: var(--butter); }
+html[data-theme] .v318-day-advice {
+  flex: 1 1 100%;
+  min-width: 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--text-dim);
+  text-align: left;
+}
+
+/* 지금 보고 있는 날 줄 — v3.16 눈금·v3.17 토글과 같은 복숭아 강조 */
+html[data-theme] .v318-day-row.is-viewing {
+  border-color: var(--peach-strong);
+  background: var(--peach-s);
+  color: var(--peach-ink);
+}
+html[data-theme="light"] .v318-day-row.is-viewing {
+  border-color: #8F3A19;
+  background: #FDEDE6;
+  color: #A9431F;
+}
+html[data-theme="dark"] .v318-day-row.is-viewing {
+  border-color: var(--peach-strong);
+  background: var(--peach-s);
+  color: var(--peach-ink);
+}
+html[data-theme] .v318-day-row.is-viewing .v318-day-advice { color: var(--peach-ink); }
+html[data-theme] .v318-day-row.is-viewing .v318-day-badge { border-color: var(--peach-strong); }
+
+@media (max-width: 360px) {
+  html[data-theme] .v318-day-row { padding: 7px 9px; gap: 2px 6px; }
+  html[data-theme] .v318-day-date { font-size: 0.8rem; }
+  html[data-theme] .v318-day-advice { font-size: 0.76rem; line-height: 1.48; }
+}

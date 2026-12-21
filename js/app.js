@@ -45,6 +45,7 @@
   var V315 = global.NOAH.SajuV315;
   var V316 = global.NOAH.SajuV316;
   var V317 = global.NOAH.SajuV317;
+  var V318 = global.NOAH.SajuV318;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -2711,9 +2712,11 @@
 
   /* v3.15: 「7일 흐름」 이야기형 풀이 카드 — 스트립 모델을 그대로 받아 3문단을 그린다
      v3.16: 같은 카드에 「앞 7일과 비교 한 줄」(SajuV316)과 「보고 있는 날 미니 눈금」을 끼운다
-     v3.17: 카드 머리에 「짧게 보기 / 전체 보기」 토글(SajuV317). 상태는 화면 메모리에만 둔다(저장 안 함) */
+     v3.17: 카드 머리에 「짧게 보기 / 전체 보기」 토글(SajuV317). 상태는 화면 메모리에만 둔다(저장 안 함)
+     v3.18: 카드 아래에 「하루씩 보기」 토글·하루 한 줄 목록 7개(SajuV318). 펼침 상태는 화면 메모리에만 둔다(기본 접힘) */
   var todayFlowCtx = null;
   var todayFlowShort = false;
+  var todayFlowDayOpen = false;
   /* v3.17: 날짜 바뀜 대비 — 마지막으로 그린 오늘의 운세(오늘 날짜가 바뀌면 화면으로 돌아왔을 때 다시 그린다) */
   var todayBodyState = null;
   var refDefaultDate = null;
@@ -2769,6 +2772,20 @@
           onToggle: function (next) { todayFlowShort = !!next; }
         });
       } catch (e) { /* 토글 없이 v3.16 카드 그대로 */ }
+    }
+    if (V318 && V318.mount) {
+      try {
+        V318.mount(box, {
+          model: model,
+          open: todayFlowDayOpen,
+          onToggle: function (next) { todayFlowDayOpen = !!next; },
+          onPick: function (dateStr) {
+            if (!V313 || !V313.parseDate || !todayFlowCtx) return;
+            var picked = V313.parseDate(dateStr);
+            if (picked) renderTodayBody(todayFlowCtx.result, todayFlowCtx.analysis, picked);
+          }
+        });
+      } catch (e) { /* 하루씩 보기 없이 v3.17 카드 그대로 */ }
     }
     box.setAttribute('aria-label', '7일 흐름 · ' + flow.rangeLabel);
     box.hidden = false;
