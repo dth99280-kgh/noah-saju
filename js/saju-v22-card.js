@@ -193,7 +193,7 @@
       dayKo: (facts && facts.dayKo) || day.stemKo || '',
       dayHanja: (facts && facts.dayHanja) || day.stemHanja || '',
       date: todayLabel(),
-      version: 'NOAH SAJU v3.9',
+      version: 'NOAH SAJU v3.10',
       engine: 'NOAH PRECISION SAJU v1.0'
     };
   }

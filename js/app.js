@@ -37,6 +37,7 @@
   var V37 = global.NOAH.SajuV37;
   var V38 = global.NOAH.SajuV38;
   var V39 = global.NOAH.SajuV39;
+  var V310 = global.NOAH.SajuV310;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -50,7 +51,7 @@
 
   var STORE_KEY = 'noah.saju.settings.v2';
   var LEGACY_KEY = 'noah.saju.settings.v1';
-  var settings = { theme: 'light', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
+  var settings = { theme: 'light', font: 'normal', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
   var lastResult = null;
   var lastAnalysis = null;
   var lastInterp = null;
@@ -86,6 +87,7 @@
         var o = JSON.parse(raw);
         if (o && typeof o === 'object') {
           if (o.theme === 'light' || o.theme === 'dark') settings.theme = o.theme;
+          settings.font = o.font === 'large' ? 'large' : 'normal';
           settings.defaultTST = !!o.defaultTST;
           settings.defaultJaSi = o.defaultJaSi === 'ya' ? 'ya' : 'jo';
           settings.persona = ['auto', 'assi', 'doryeong'].indexOf(o.persona) >= 0 ? o.persona : 'auto';
@@ -165,6 +167,13 @@
   }
 
   /* ---------- 테마 ---------- */
+  function applyFont() {
+    settings.font = (V310 && V310.normalizeFont) ? V310.normalizeFont(settings.font) : (settings.font === 'large' ? 'large' : 'normal');
+    if (V310) V310.applyFont(settings.font);
+    else document.documentElement.setAttribute('data-font', settings.font);
+    return settings.font;
+  }
+
   function applyTheme() {
     document.documentElement.setAttribute('data-theme', settings.theme);
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -2190,6 +2199,11 @@
     if (V32) v32Story = V32.enhance(view, r, a, interp, lastTimeline);
     /* v3.3: 14장 「이 장 한눈에」 + 14장 본문 용어 풀이 알약 + 쉬운 말만 보기 보완 (v3.2 뒤) */
     if (V33) V33.enhance(view, r, a, interp, lastTimeline, v32Story);
+    /* v3.10: 결과 상단 「분석 저장」 바로가기 — 한 장씩 보기에서도 보이게 (v3.3 뒤) */
+    if (V310) {
+      var savedNow = findSavedForCurrent();
+      V310.enhance(view, { saved: savedNow ? { name: recordDisplayName(savedNow) } : null });
+    }
     bindToneToggle();
     updateToneUI();
     if (V12) bindQuestion(r, a, interp);
@@ -4730,14 +4744,17 @@
 
   function updateSaveState(rec) {
     var state = $('#exportState');
-    if (!state) return;
-    if (rec) {
-      state.className = 'export-state saved';
-      state.textContent = '이 기기에 저장됨 · ' + recordDisplayName(rec);
-    } else {
-      state.className = 'export-state';
-      state.textContent = '아직 저장하지 않음';
+    if (state) {
+      if (rec) {
+        state.className = 'export-state saved';
+        state.textContent = '이 기기에 저장됨 · ' + recordDisplayName(rec);
+      } else {
+        state.className = 'export-state';
+        state.textContent = '아직 저장하지 않음';
+      }
     }
+    /* v3.10: 결과 상단 「분석 저장」 바로가기의 상태 표시도 함께 맞춘다 */
+    if (V310) V310.setSavedState(rec || null, rec ? recordDisplayName(rec) : '');
   }
 
   function findSavedForCurrent() {
@@ -5315,8 +5332,8 @@
           global.localStorage.removeItem(LEGACY_KEY);
         } catch (e) { }
         if (AIBridge) AIBridge.clearConfig();
-        settings = { theme: 'light', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
-        applyTheme(); syncSettingsUI(); applyDefaultsToForm(); renderHomeCharacter();
+        settings = { theme: 'light', font: 'normal', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
+        applyTheme(); applyFont(); syncSettingsUI(); applyDefaultsToForm(); renderHomeCharacter();
         confirmInput.value = '';
         clearBtn.disabled = true;
         lastShare = null;
@@ -5406,6 +5423,19 @@
     });
     $('#sajuForm').addEventListener('submit', onSubmit);
 
+    // 설정 — 글자 크기 (v3.10)
+    $$('input[name="fontChoice"]').forEach(function (r) {
+      r.addEventListener('change', function () {
+        settings.font = r.value === 'large' ? 'large' : 'normal';
+        saveSettings();
+        applyFont();
+        syncSettingsUI();
+        toast(settings.font === 'large'
+          ? '글자 크기를 크게 설정했습니다. 본문과 풀이가 한 단계 커집니다.'
+          : '글자 크기를 보통으로 되돌렸습니다.');
+      });
+    });
+
     // 설정 — 캐릭터
     $$('input[name="personaChoice"]').forEach(function (r) {
       r.addEventListener('change', function () {
@@ -5463,8 +5493,8 @@
     $('#clearSettings').addEventListener('click', function () {
       try { global.localStorage.removeItem(STORE_KEY); global.localStorage.removeItem(LEGACY_KEY); } catch (e) { }
       if (AIBridge) AIBridge.clearConfig();
-      settings = { theme: 'light', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
-      applyTheme(); syncSettingsUI(); applyDefaultsToForm(); renderHomeCharacter();
+      settings = { theme: 'light', font: 'normal', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
+      applyTheme(); applyFont(); syncSettingsUI(); applyDefaultsToForm(); renderHomeCharacter();
       if (lastResult) renderResult(lastResult, { keepView: true });
       if ($('#view-records')) renderRecords();
       toast('저장된 설정과 AI 키를 초기화했습니다. 분석 기록은 그대로 남아 있습니다.');
@@ -5481,6 +5511,7 @@
     $('#defaultTST').checked = settings.defaultTST;
     $$('input[name="defaultJaSi"]').forEach(function (r) { r.checked = r.value === settings.defaultJaSi; });
     $$('input[name="themeChoice"]').forEach(function (r) { r.checked = r.value === settings.theme; });
+    $$('input[name="fontChoice"]').forEach(function (r) { r.checked = r.value === (settings.font === 'large' ? 'large' : 'normal'); });
     $$('input[name="personaChoice"]').forEach(function (r) { r.checked = r.value === settings.persona; });
     $$('input[name="roastChoice"]').forEach(function (r) { r.checked = parseInt(r.value, 10) === settings.roastIntensity; });
     var hint = $('#roastChoiceHint');
@@ -5613,6 +5644,7 @@
   function init() {
     loadSettings();
     applyTheme();
+    applyFont();
     buildStaticSelects();
     refreshDayOptions(5);
     $('#refDate').value = todayStr();

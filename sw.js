@@ -1,4 +1,4 @@
-/* NOAH SAJU — Service Worker (v3.6 PWA: 홈 화면 설치 + 오프라인 · v3.7·v3.8·v3.9 앱 셸 갱신)
+/* NOAH SAJU — Service Worker (v3.6 PWA: 홈 화면 설치 + 오프라인 · v3.7·v3.8·v3.9·v3.10 앱 셸 갱신)
  * ------------------------------------------------------------------
  *  · 캐시 이름에 버전을 넣는다. 새 배포 때 VERSION(CACHE_NAME)을 올리면
  *    install에서 새 캐시에 앱 셸을 다시 받고, activate에서 이 앱의 옛 캐시
@@ -11,11 +11,11 @@
  */
 'use strict';
 
-var VERSION = '3.9.0';
-var CACHE_NAME = 'noah-saju-v3.9.0-1';
+var VERSION = '3.10.0';
+var CACHE_NAME = 'noah-saju-v3.10.0-1';
 var CACHE_PREFIX = 'noah-saju-';
 
-/* 앱 셸 — 첫 방문 때 한 번에 받아 둔다(약 3.5MB: HTML·CSS 30·JS 46·데이터·캐릭터 8·아이콘 4·일간 페이지 10 = 101개). */
+/* 앱 셸 — 첫 방문 때 한 번에 받아 둔다(약 3.5MB: HTML·CSS 31·JS 47·데이터·캐릭터 8·아이콘 4·일간 페이지 10 = 103개). */
 var PRECACHE = [
   './index.html',
   './manifest.webmanifest',
@@ -49,6 +49,7 @@ var PRECACHE = [
   './css/v37.css',
   './css/v38.css',
   './css/v39.css',
+  './css/v310.css',
   './js/app.js',
   './js/character.js',
   './js/lunar.js',
@@ -95,6 +96,7 @@ var PRECACHE = [
   './js/saju-v37.js',
   './js/saju-v38.js',
   './js/saju-v39.js',
+  './js/saju-v310.js',
   './data/lunar-table.js',
   './assets/characters/assi-advice.webp',
   './assets/characters/assi-analyze.webp',

@@ -3,7 +3,7 @@
  *   NOAH.SajuV36
  *     VERSION      3.6.0
  *     SW_PATH      './sw.js'
- *     CACHE_NAME   'noah-saju-v3.9.0-1'  (sw.js의 캐시 이름과 같아야 한다)
+ *     CACHE_NAME   'noah-saju-v3.10.0-1'  (sw.js의 캐시 이름과 같아야 한다)
  *     isSupportedContext()  Service Worker를 등록해도 되는 환경인지(https · localhost · 127.0.0.1)
  *     register()   Service Worker 등록 — 실패는 조용히 무시한다(앱은 그대로 동작).
  *
@@ -17,7 +17,7 @@
   var NH = global.NOAH || (global.NOAH = {});
   var VERSION = '3.6.0';
   var SW_PATH = './sw.js';
-  var CACHE_NAME = 'noah-saju-v3.9.0-1';
+  var CACHE_NAME = 'noah-saju-v3.10.0-1';
 
   function isSupportedContext() {
     if (typeof window === 'undefined' || !window.navigator || !('serviceWorker' in window.navigator)) return false;

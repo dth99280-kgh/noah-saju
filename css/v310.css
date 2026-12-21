@@ -1,0 +1,193 @@
+/* ============================================================
+   NOAH SAJU v3.10 — 글자 크기 선택 · 분석 저장 바로가기 · 다크 대비 보정
+   ------------------------------------------------------------------
+   1) 글자 크기 (html[data-font="large"]) — 루트 글자를 16px → 18px(+12.5%)로
+      키워 본문·풀이·용어 시트·카드 글자를 함께 키운다. 좁은 화면(320)에서
+      넘치지 않도록 넘침 방지 규칙을 함께 둔다.
+   2) 설정 「글자 크기」 선택 버튼(.v310-font-seg label) — 44px 높이
+   3) 결과 화면 상단 「분석 저장」 바로가기 바(.v310-save-bar)
+      — 한 장씩 넘겨 보기에서 숨겨진 저장 카드 대신 언제든 보이는 자리
+   4) 다크 모드 대비 보정 — 4.5:1 미만으로 확인된 요소만 최소한으로 고친다.
+      라이트 테마 규칙은 건드리지 않는다.
+   css/v39.css 뒤에 로드한다.
+   ============================================================ */
+
+/* ---------- 1. 글자 크기: 크게 ---------- */
+html[data-font="large"] {
+  font-size: 112.5%; /* 16px → 18px, +12.5% */
+}
+/* 큰 글자에서 줄바꿈·좁은 칸이 버티도록 */
+html[data-font="large"] .card,
+html[data-font="large"] .v32-hero,
+html[data-font="large"] .v32-story,
+html[data-font="large"] .v33-intro,
+html[data-font="large"] .v37-intro {
+  overflow-wrap: anywhere;
+}
+html[data-font="large"] .seg label,
+html[data-font="large"] .pg-mode-btn,
+html[data-font="large"] .pg-tone-btn,
+html[data-font="large"] .v18-focus-btn,
+html[data-font="large"] .v39-filter-chip,
+html[data-font="large"] .v12-zodiac-btn {
+  white-space: normal;
+}
+
+/* ---------- 2. 설정 — 글자 크기 선택 (44px 버튼) ---------- */
+html[data-theme] .v310-font-seg {
+  display: inline-flex;
+  width: 100%;
+  box-sizing: border-box;
+}
+html[data-theme] .v310-font-seg label {
+  flex: 1 1 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 16px;
+  box-sizing: border-box;
+  font-size: 0.88rem;
+  line-height: 1.2;
+}
+html[data-theme] .v310-font-note {
+  margin: 8px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.55;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 3. 결과 상단 「분석 저장」 바로가기 ---------- */
+html[data-theme] .v310-save-bar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0 2px 10px;
+}
+html[data-theme] .v310-save-state {
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--muted);
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .v310-save-state.is-saved {
+  color: var(--ok);
+}
+html[data-theme] .v310-save-state.is-saved::before {
+  content: "✓ ";
+  font-weight: 800;
+}
+html[data-theme] .v310-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--peach-line);
+  background: var(--peach-s);
+  color: var(--peach-ink);
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 800;
+  line-height: 1.1;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v310-save-btn:hover {
+  border-color: var(--peach-strong);
+}
+html[data-theme] .v310-save-btn:focus-visible {
+  outline: 2px solid var(--lav-strong);
+  outline-offset: 2px;
+}
+html[data-theme] .v310-save-btn[data-saved="1"] {
+  border-color: var(--mint-line);
+  background: var(--mint-s);
+  color: var(--mint-ink);
+}
+
+/* ---------- 4. 다크 모드 대비 보정 (4.5:1 미만 → 이상) ---------- */
+
+/* 4-1. 홈 — 12띠 맛보기 버튼이 라이트 흰색 그대로라 어두운 글자가 묻히던 문제 */
+html[data-theme="dark"] .v12-zodiac-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--sky-line);
+  color: var(--text);
+}
+html[data-theme="dark"] .v12-zodiac-btn small {
+  color: var(--text-dim);
+}
+html[data-theme="dark"] .v12-zodiac-btn[aria-pressed="true"] {
+  background: var(--sky-strong);
+  border-color: var(--sky-strong);
+  color: var(--on-accent);
+}
+html[data-theme="dark"] .v12-zodiac-btn[aria-pressed="true"] small {
+  color: rgba(42, 26, 18, 0.82);
+}
+
+/* 4-2. 홈 — 금박 아치 인장(命)·이름표: 밝은 복숭아 바탕에 흰 글씨, 흐린 각인 */
+html[data-theme="dark"] .arch-seal {
+  background: linear-gradient(160deg, #a32e26, #7a1c17);
+  color: #f6dfae;
+  border-color: rgba(246, 223, 174, 0.75);
+}
+html[data-theme="dark"] .arch-plaque {
+  background: rgba(30, 22, 40, 0.9);
+}
+html[data-theme="dark"] .plaque-roman {
+  color: rgba(244, 226, 190, 0.88);
+}
+
+/* 4-3. 결과 — 「내 사주 한눈에」 카드의 노란 버튼 위 흰 글씨 */
+html[data-theme="dark"] .card.v22-onelook .v22-one-actions .btn.primary {
+  color: #2A1A12;
+}
+html[data-theme="dark"] .card.v22-onelook .v22-one-actions .btn.ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: var(--butter-line);
+  color: var(--text);
+}
+
+/* 4-4. 결과 — 쉬운 성질 태그가 흰색 바탕 그대로이던 문제 */
+html[data-theme="dark"] .easy-tag {
+  background: var(--lav-s);
+  border-color: var(--lav-line);
+  color: var(--lav-ink);
+}
+
+/* 4-5. 결과 — 말투 버튼의 작은 설명 글자(활성)가 흐려 4.43이던 경계값 */
+html[data-theme="dark"] .tone-btn.active small {
+  opacity: 1;
+}
+
+/* 4-6. 결과 — HARD ROAST 강도 버튼(활성) 흰 글씨가 복숭아 위에서 3.55 */
+html[data-theme="dark"] .roast-preset.active {
+  background: linear-gradient(160deg, #a84a42, #5e1512);
+  border-color: #b45a50;
+  color: #fff;
+}
+html[data-theme="dark"] .roast-preset.active small {
+  color: rgba(255, 255, 255, 0.95);
+}
+
+/* 4-7. 블라인드 비교 — '불일치' 배지: 밝은 분홍 바탕에 흰 글씨 */
+html[data-theme="dark"] .status-badge.differ {
+  color: #2A1A12;
+}
+
+/* 4-8. 입력칸 안내문(placeholder) — 브라우저 기본 회색(117,117,117)이
+   어두운 입력칸에서 3.26이던 문제(모든 화면 공통) */
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
