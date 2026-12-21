@@ -3078,6 +3078,21 @@ GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saj
 - **다크 대비 감사 범위**: v3.10·v3.11과 같은 근사(조상 배경·gradient 최악 경우, 이미지 위 글자·hover/focus·비활성 제외).
 - **기존 테스트 정합**: verify_v17~v39 푸터·카드 버전 문자열에 v3.12 허용, verify_v36~v39·verify_v310·verify_v311·live_v36·live_v37·live_v39·live_v310·live_v311 캐시 이름 `noah-saju-v3.12.0-1`·VERSION `3.12.0`, verify_v37~v39·verify_v310·verify_v311 PRECACHE 107개, `verify_v22.py` 픽셀 검사 `style:'navy'` 명시, `verify_v311.py`·`live_v311_check.py` 카드 문구·색 2종 대조, `verify_v16.py` 목차 이동 스크롤 기준 1000→1100. `run_all.sh` 41묶음.
 
-## 47-6. 라이브 검증 (v3.12)
+## 47-6. 라이브 검증 (v3.12, 커밋 `2b52dc3`)
 
-GitHub Pages 푸시 후 `live_v312_check.py`로 확인 예정(결과는 문서 커밋에서 갱신).
+GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인.
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` · `css/v312.css` · `js/saju-v312.js` · `css/v311.css` · `js/saju-v311.js` · `sw.js` HTTP | **200 / 200 / 200 / 200 / 200 / 200** |
+| `sw.js` | CACHE_NAME `noah-saju-v3.12.0-1` · VERSION `3.12.0` · PRECACHE 107개(v312.css·saju-v312.js 포함) |
+| 버전·푸터 | VERSION 3.12.0(V311 3.11.0~V32 3.2.0 유지) · 푸터 NOAH SAJU v3.12 + `카드 스타일·기록 오늘 운세 v3.12` + v3.11 내역 유지 |
+| 카드 스타일 | 기본 말랑 라이트 칩(44px·aria-pressed true/false) → 카드 만들기 → 말랑 라이트 PNG 1080×1440(밝은 크림 바탕·복숭아 테두리·푸터 v3.12) → 남색·금박 칩 → 즉시 재그림(남색 바탕·금박 테두리·문구 일치·사주 값 동일) |
+| 기록 「오늘 운세」 | 기록 카드 버튼 44px·aria-label `민지 오늘의 운세 보기` → 민지 기록 오늘 운세 → 오늘의 운세 화면(민지 원국·`1990-03-15 09:30` 칩·안내 `기록 「민지」으로 오늘의 운세를 보고 있습니다.`·본문 `민지 님`) · lastResult 기헌 그대로 |
+| 전체 삭제 | 마지막 백업 시각 기록·표시 → 전체 데이터 삭제 → 기록 0건·메타 키 null·기록/설정 `아직 백업 전`(data-has=0)·토스트 안내 |
+| 다크 대비 spot | 「내 사주 한눈에」 패널 · 기록(오늘 운세 버튼 포함) · 오늘의 운세(기록 출처 안내 포함) 4.5:1 미만 0 |
+| 넘침·콘솔 | 390×844·320×568 문서/내부 넘침 0 · 칩·오늘 운세 버튼 44px+ 화면 안 · 콘솔 오류 0 · 4xx/5xx 0 |
+| `live_v312_check.py` | **31/31 통과** |
+| 라이브 스크린샷 3장 | `downloads/art/noah-saju-v312-live-card-light.png` · `noah-saju-v312-live-records-today.png` · `noah-saju-v312-live-dark.png` |
+
+커밋: `2b52dc3`(코드·문서) → 라이브 반영은 푸시 후 약 45초 뒤 `sw.js` 새 캐시 이름·`css/v312.css`·`js/saju-v312.js` 200 확인.
