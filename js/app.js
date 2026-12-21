@@ -41,6 +41,7 @@
   var V311 = global.NOAH.SajuV311;
   var V312 = global.NOAH.SajuV312;
   var V313 = global.NOAH.SajuV313;
+  var V314 = global.NOAH.SajuV314;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -2709,9 +2710,11 @@
     if (!V313 || !result || !analysis) { clearTodayStrip(); return; }
     var center = centerDate && centerDate.year ? centerDate : todayParts();
     var model = null;
-    try { model = V313.buildWeekStrip(result, analysis, center, todayParts()); } catch (e) { model = null; }
+    /* v3.14: 스트립 모델·HTML은 SajuV314(이전 주·다음 주 버튼 포함)를 먼저 쓴다. 없으면 v3.13 그대로 */
+    var stripMod = (V314 && V314.buildWeekStrip && V314.stripHTML) ? V314 : V313;
+    try { model = stripMod.buildWeekStrip(result, analysis, center, todayParts()); } catch (e) { model = null; }
     if (!model || !model.days || !model.days.length) { clearTodayStrip(); return; }
-    box.innerHTML = V313.stripHTML(model);
+    box.innerHTML = stripMod.stripHTML(model);
     box.hidden = false;
     $$('.v313-day', box).forEach(function (b) {
       b.addEventListener('click', function () {
@@ -2719,6 +2722,15 @@
         if (!p) return;
         if (V313.dateKey(p) === V313.dateKey(center)) return;
         renderTodayBody(result, analysis, p);
+      });
+    });
+    /* v3.14: ‹ 이전 주 / 다음 주 › — 고른 날을 ±7일 옮겨 스트립을 다시 그 날 앞뒤 3일로 채운다 */
+    $$('.v314-week-btn', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var delta = parseInt(b.getAttribute('data-v314-week'), 10) || 0;
+        if (!delta) return;
+        var shifted = (V314 && V314.weekShift) ? V314.weekShift(center, delta) : V313.shiftParts(center, delta);
+        renderTodayBody(result, analysis, shifted);
       });
     });
     var todayBtn = $('.v313-week-today-btn', box);
@@ -2829,11 +2841,27 @@
     if (useBtn) useBtn.textContent = '이 사주로 오늘의 운세 보기';
   }
 
+  /* v3.14: 받침에 맞춰 '로/으로' — 이름 뒤 조사(기록 「민지」로 · 기록 「기헌」으로) */
+  function josaRo(word) {
+    if (V314 && V314.roFor) return V314.roFor(word);
+    var s = String(word == null ? '' : word);
+    if (!s) return '로';
+    var c = s.charCodeAt(s.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return '로';
+    var j = (c - 0xAC00) % 28;
+    return (j === 0 || j === 8) ? '로' : '으로';
+  }
+
+  function recordNoteText(kind, name) {
+    if (V314 && V314.recordNote) return V314.recordNote(kind, name);
+    return '기록 「' + name + '」' + josaRo(name) + (kind === 'newyear' ? ' 2027 신년운세를 보고 있습니다.' : ' 오늘의 운세를 보고 있습니다.');
+  }
+
   function showTodaySourceNote(src) {
     var note = $('#todayRecordNote');
     if (!note) return;
     if (src && src.name) {
-      note.textContent = '기록 「' + src.name + '」으로 오늘의 운세를 보고 있습니다.';
+      note.textContent = recordNoteText('today', src.name);
       note.hidden = false;
     } else {
       note.textContent = '';
@@ -3238,7 +3266,7 @@
     var note = $('#newyearRecordNote');
     if (!note) return;
     if (src && src.name) {
-      note.textContent = '기록 「' + src.name + '」으로 2027 신년운세를 보고 있습니다.';
+      note.textContent = recordNoteText('newyear', src.name);
       note.hidden = false;
     } else {
       note.textContent = '';
@@ -5665,7 +5693,7 @@
         }
         toast(settings.persona === 'auto'
           ? '해설자를 자동으로 설정했습니다. (남성 → 아씨 · 여성 → 도령)'
-          : '해설자를 ' + CH.meta(settings.persona).name + '로 고정했습니다.');
+          : '해설자를 ' + CH.meta(settings.persona).name + josaRo(CH.meta(settings.persona).name) + ' 고정했습니다.');
       });
     });
 

@@ -1,0 +1,151 @@
+/* ============================================================
+   NOAH SAJU v3.14 — 조사 교정 · 라이트 테마 대비 4.5:1 전수 보정 · 7일 스트립 이전 주/다음 주
+   ------------------------------------------------------------------
+   1) 라이트 테마 토큰·색 대비 보정 (html[data-theme="light"] 전용)
+      · v3.10 다크 대비 감사와 같은 근사(조상 배경·gradient 최악 경우, 이미지 위 글자·
+        hover/focus 순간·비활성 컨트롤 제외)로 찾은 4.5:1 미만 글자만 색·CSS로 고친다.
+      · 내용·구조·레이아웃은 바꾸지 않고 말랑 라이트 팔레트 안의 더 진한 색조만 쓴다.
+      · 다크 테마 규칙은 건드리지 않는다.
+   2) 7일 스트립 이전 주 / 다음 주 버튼(.v314-week-nav · .v314-week-btn)
+      — 44px 이상 터치, ‹ 이전 주 · 다음 주 ›, 라이트·다크 공통.
+   css/v313.css 뒤에 로드한다.
+   ============================================================ */
+
+/* ---------- 1. 라이트 테마 토큰 — 흰 바탕·파스텔 바탕에서 4.5:1 이상이 되는 색조 ---------- */
+html[data-theme="light"] {
+  --gold: #A9431F;          /* #E2683F(3.3) → 5.98 on white · 5.1~5.4 on 파스텔 */
+  --gold-soft: #A9431F;     /* 링크·강조 글자 */
+  --peach-ink: #A9431F;     /* 라벨·작은 제목 */
+  --peach-strong: #8F3A19;  /* 흰 글씨가 얹히는 복숭아 바탕(7.5:1) · 테두리 */
+  --danger: #9E3658;        /* #C24E77(4.5 white·3.9 파스텔) → 6.7 white */
+  --ok: #17624F;            /* #1F7A66(5.2 white·4.4 파스텔) → 7.2 white */
+
+  --el-mok: #3B6B2B;
+  --el-hwa: #B34430;
+  --el-to: #8A5A0A;
+  --el-geum: #5444B8;
+  --el-su: #2C5F9E;
+}
+
+/* ---------- 2. 라벨·작은 글자의 흐린 투명도 되돌리기 ---------- */
+html[data-theme="light"] .section-label,
+html[data-theme="light"] .fieldset-title,
+html[data-theme="light"] .fieldset > legend { opacity: 1; }
+html[data-theme="light"] .v32-dict-cat-n { opacity: 1; }
+html[data-theme="light"] .icat-hanja { opacity: 1; }
+html[data-theme="light"] .cm-row.is-na { opacity: 1; }
+html[data-theme="light"] .cm-row.is-na .cm-na,
+html[data-theme="light"] .cm-row.is-na .cm-name { color: var(--muted); }
+
+/* ---------- 3. 사주팔자 기둥 카드 — 어두운 갈색 덮개가 남아 있던 라이트 배경 복원 ---------- */
+html[data-theme="light"] .pillar-col {
+  border: 1px solid rgba(240, 138, 110, 0.42);
+  background: linear-gradient(180deg, rgba(120, 90, 75, 0.05), rgba(120, 90, 75, 0.012));
+  box-shadow: inset 0 0 0 1px rgba(240, 138, 110, 0.10), 0 10px 20px rgba(120, 86, 66, 0.14);
+}
+html[data-theme="light"] .pillar-col.el-mok { background: linear-gradient(180deg, rgba(70, 185, 122, 0.12), rgba(120, 90, 75, 0.012) 62%); }
+html[data-theme="light"] .pillar-col.el-hwa { background: linear-gradient(180deg, rgba(224, 96, 90, 0.12), rgba(120, 90, 75, 0.012) 62%); }
+html[data-theme="light"] .pillar-col.el-to { background: linear-gradient(180deg, rgba(207, 159, 63, 0.13), rgba(120, 90, 75, 0.012) 62%); }
+html[data-theme="light"] .pillar-col.el-geum { background: linear-gradient(180deg, rgba(207, 214, 226, 0.10), rgba(120, 90, 75, 0.012) 62%); }
+html[data-theme="light"] .pillar-col.el-su { background: linear-gradient(180deg, rgba(91, 155, 230, 0.13), rgba(120, 90, 75, 0.012) 62%); }
+html[data-theme="light"] .pillar-col.is-day { box-shadow: inset 0 0 0 1px rgba(120, 90, 75, 0.3), 0 10px 22px rgba(120, 86, 66, 0.16); }
+
+/* ---------- 4. 홈 아치 — 어두운 이름표 위 글자·복숭아 인장 ---------- */
+html[data-theme="light"] .arch-plaque { background: linear-gradient(180deg, #2a2216, #1a150f); border-color: rgba(246, 223, 174, 0.55); }
+html[data-theme="light"] .plaque-name { color: #F6DFAE; }
+html[data-theme="light"] .plaque-roman { color: rgba(244, 226, 190, 0.88); }
+html[data-theme="light"] .arch-seal {
+  background: linear-gradient(160deg, #a32e26, #7a1c17);
+  color: #FFFFFF;
+  border-color: rgba(246, 223, 174, 0.75);
+}
+
+/* ---------- 5. 다크 시절 리터럴 색이 남은 라이트 요소 ---------- */
+html[data-theme="light"] .tk-wd.sun,
+html[data-theme="light"] .tk-day.sun .tk-num { color: #A8402F; }
+html[data-theme="light"] .tk-wd.sat,
+html[data-theme="light"] .tk-day.sat .tk-num { color: #2C5F9E; }
+html[data-theme="light"] .tk-day.good .tk-num,
+html[data-theme="light"] .tk-day.good .tk-gz,
+html[data-theme="light"] .tk-badge-good { color: #17624F; }
+html[data-theme="light"] .v15-hook { color: #A9431F; }
+html[data-theme="light"] .v14-split-col.ok h3 { color: #17624F; }
+html[data-theme="light"] .v14-split-col.vary h3 { color: #A9431F; }
+html[data-theme="light"] .yf-tone.good { color: #17624F; }
+html[data-theme="light"] .yf-tone.care { color: #A8402F; }
+html[data-theme="light"] .ny-cal-cell .ny-cal-j,
+html[data-theme="light"] .rc-cell .rc-j { color: var(--text-dim); }
+html[data-theme="light"] .status-badge.match { color: #FFFFFF; }
+html[data-theme="light"] .roast-preset.active {
+  background: linear-gradient(160deg, #a84a42, #5e1512);
+  border-color: #b45a50;
+  color: #FFFFFF;
+}
+html[data-theme="light"] .roast-preset.active small { color: rgba(255, 255, 255, 0.95); }
+html[data-theme="light"] .tone-btn.active,
+html[data-theme="light"] .tone-btn[data-tone="10"].active {
+  background: var(--peach-s);
+  border-color: var(--peach-line);
+  color: #8F3A19;
+}
+html[data-theme="light"] .tone-btn.active small,
+html[data-theme="light"] .tone-btn[data-tone="10"].active small { color: #8F3A19; opacity: 1; }
+
+html[data-theme="light"] .v21-acc-t small i { opacity: 1; }
+html[data-theme="light"] .tab.active {
+  background: var(--peach-strong);
+  border-color: var(--peach-strong);
+  color: #FFFFFF;
+}
+html[data-theme="light"] .tl-years .y.current,
+html[data-theme="light"] .compat-person-head b,
+html[data-theme="light"] .blind-steps li.done b {
+  background: #8F3A19;
+  color: #FFFFFF;
+}
+
+/* 입력칸 안내문(placeholder) — 브라우저 기본 회색(117,117,117)이 #FFF8F3에서 4.38 */
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+
+/* ---------- 6. 7일 스트립 이전 주 / 다음 주 버튼 ---------- */
+html[data-theme] .v314-week-nav {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 0;
+  min-width: 0;
+}
+html[data-theme] .v314-week-btn {
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text-dim);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v314-week-btn:hover { border-color: var(--peach); }
+html[data-theme] .v314-week-btn:focus-visible { outline: 2px solid var(--peach-strong); outline-offset: 2px; }
+html[data-theme="light"] .v314-week-btn { border-color: var(--line-strong); background: var(--surface); color: var(--text-dim); }
+html[data-theme="dark"] .v314-week-btn { border-color: var(--line); background: var(--surface-2); color: var(--text-dim); }
+
+@media (max-width: 360px) {
+  html[data-theme] .v314-week-nav { gap: 4px; }
+  html[data-theme] .v314-week-btn { padding-left: 6px; padding-right: 6px; font-size: 0.74rem; }
+}
