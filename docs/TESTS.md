@@ -2996,6 +2996,22 @@ GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saj
 - **다크 대비 감사 범위**: v3.10과 같은 근사(조상 배경·gradient 최악 경우, 이미지 위 글자·hover/focus·비활성 제외).
 - **기존 테스트 정합**: verify_v17~v39 푸터·카드 버전 문자열에 v3.11 허용, verify_v36~v39·verify_v310·live_v36·live_v37·live_v39·live_v310 캐시 이름을 `noah-saju-v3.11.0-1`·VERSION `3.11.0`으로, verify_v37~v39·verify_v310 PRECACHE 개수 기대 105개, `e2e_test.py` 복원 검토를 `#v311ImportSheet` 미리보기 시트로 갱신. `run_all.sh` 40묶음.
 
-## 46-8. 라이브 검증 (v3.11)
+## 46-8. 라이브 검증 (v3.11, 커밋 `41185c5`)
 
-GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인 예정(커밋·결과는 아래에 갱신).
+GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인.
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` · `css/v311.css` · `js/saju-v311.js` · `css/v310.css` · `js/saju-v310.js` · `sw.js` HTTP | **200 / 200 / 200 / 200 / 200 / 200** |
+| `sw.js` | CACHE_NAME `noah-saju-v3.11.0-1` · VERSION `3.11.0` · PRECACHE 105개(v311.css·saju-v311.js 포함) |
+| 버전·푸터 | VERSION 3.11.0(V310 3.10.0~V32 3.2.0 유지) · 푸터 NOAH SAJU v3.11 + `백업 미리보기·마지막 백업 시각 v3.11` + v3.10 내역 유지 |
+| 마지막 백업 시각 | 기록·설정 `아직 백업 전`(data-has=0) → #recBackup 내려받기(포맷 그대로) → 메타 키 `lastBackupAt` 지금 시각(분 단위) → `마지막 백업 · 2026.12.21 09:42` · 설정 화면 같은 표시 · 새로고침 유지 |
+| 복원 미리보기 | 파일 선택 → 시트(기록 2건·메모 1건·백업 시각 일치·백업 버전 v1·이 기기 기록 현재 1건 · 버튼 44px+ · 초기 초점 취소 · 아직 덮어쓰지 않음) → 취소(기록 1건 그대로) → 합치기(2건·메모 `상담용`·토스트 추가 1·갱신 1·현재 2) → 덮어쓰기(1건 `새사람`·추가 1·갱신 0·현재 1) |
+| 깨진 JSON | 시트 없이 `복원할 수 없습니다` + `NOAH SAJU에서 내려받은 JSON 백업 파일인지 확인해 주세요` · 기록 1건 유지 |
+| 「내 사주 한눈에」 | 문구 `남색·금박 카드 한 장으로 담습니다` · 실제 PNG 바탕 남색·테두리 금박 · 카드 푸터 `NOAH SAJU v3.11` |
+| 다크 대비 spot | 기록(마지막 백업 한 줄 포함) · 미리보기 시트 · 설정 — 4.5:1 미만 0 |
+| 넘침·콘솔 | 390×844·320×568 문서/시트 내부 넘침 0 · 버튼 화면 안 44px+ · 콘솔 오류 0 · 4xx/5xx 0 |
+| `live_v311_check.py` | **36/36 통과** |
+| 라이브 스크린샷 3장 | `downloads/art/noah-saju-v311-live-backup-meta.png` · `noah-saju-v311-live-import-preview.png` · `noah-saju-v311-live-dark.png` |
+
+커밋: `41185c5`(코드·문서) → 라이브 반영은 푸시 후 약 1분 뒤 `css/v311.css`·`js/saju-v311.js` 200·`sw.js` 새 캐시 이름 확인.
