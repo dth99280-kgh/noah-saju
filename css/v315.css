@@ -1,0 +1,121 @@
+/* ============================================================
+   NOAH SAJU v3.15 — 「7일 흐름」 이야기형 풀이 카드
+   ------------------------------------------------------------------
+   1) 7일 흐름 카드(#todayWeekFlow · .v315-flow-card)
+      · 오늘의 운세 화면의 7일 스트립(#todayWeekStrip) 바로 아래 · 「오늘 이야기」 위
+      · 머리: 「7일 흐름」 + 범위(12.19 (토) ~ 12.25 (금))
+      · 상태별 날 수 칩(.v315-flow-counts): 점(색) + 글자 「묶임 4일」 — 색만으로 구분하지 않음
+      · 3문단(.v315-flow-p): 이번 7일의 결 → 가장 조심할 날·가장 가벼운 날 → 이번 주 조언·보고 있는 날
+      · 버튼·입력칸 없는 읽는 카드(터치 요소 없음)
+   2) 라이트·다크 공통 토큰 색만 쓴다(글자 4.5:1 이상 — --text·--text-dim·--peach-ink)
+   css/v314.css 뒤에 로드한다.
+   ============================================================ */
+
+html[data-theme] .v315-flow-card {
+  margin: 0 0 16px;
+  padding: 12px 14px 13px;
+  background: linear-gradient(165deg, var(--surface), var(--bg-soft));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .v315-flow-card[hidden] {
+  display: none;
+}
+
+html[data-theme] .v315-flow-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  margin: 0 0 7px;
+  min-width: 0;
+}
+html[data-theme] .v315-flow-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.03em;
+  color: var(--peach-ink);
+  white-space: nowrap;
+}
+html[data-theme] .v315-flow-kicker i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 8px;
+  background: currentColor;
+}
+html[data-theme] .v315-flow-range {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+html[data-theme] .v315-flow-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin: 0 0 9px;
+  padding: 0;
+  list-style: none;
+  min-width: 0;
+}
+html[data-theme] .v315-flow-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.45;
+  color: var(--text);
+  white-space: nowrap;
+}
+html[data-theme] .v315-flow-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: 0 0 7px;
+  background: var(--muted);
+}
+html[data-theme] .v315-flow-count[data-v315-tone="chung"] .v315-flow-dot { background: var(--danger); }
+html[data-theme] .v315-flow-count[data-v315-tone="hap"] .v315-flow-dot { background: var(--ok); }
+html[data-theme] .v315-flow-count[data-v315-tone="hyeong"] .v315-flow-dot { background: var(--butter); }
+
+html[data-theme] .v315-flow-p {
+  margin: 0 0 8px;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--text);
+  text-align: left;
+}
+html[data-theme] .v315-flow-p:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 360px) {
+  html[data-theme] .v315-flow-card {
+    padding: 11px 11px 12px;
+  }
+  html[data-theme] .v315-flow-p {
+    font-size: 0.9rem;
+    line-height: 1.68;
+  }
+  html[data-theme] .v315-flow-counts {
+    gap: 3px 9px;
+  }
+}

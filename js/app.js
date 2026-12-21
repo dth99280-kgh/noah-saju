@@ -42,6 +42,7 @@
   var V312 = global.NOAH.SajuV312;
   var V313 = global.NOAH.SajuV313;
   var V314 = global.NOAH.SajuV314;
+  var V315 = global.NOAH.SajuV315;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -2702,18 +2703,37 @@
   function clearTodayStrip() {
     var box = $('#todayWeekStrip');
     if (box) { box.hidden = true; box.innerHTML = ''; }
+    clearTodayFlow();
+  }
+
+  /* v3.15: 「7일 흐름」 이야기형 풀이 카드 — 스트립 모델을 그대로 받아 3문단을 그린다 */
+  function clearTodayFlow() {
+    var box = $('#todayWeekFlow');
+    if (box) { box.hidden = true; box.innerHTML = ''; }
+  }
+
+  function renderTodayFlow(model) {
+    var box = $('#todayWeekFlow');
+    if (!box) return;
+    if (!V315 || !model) { clearTodayFlow(); return; }
+    var flow = null;
+    try { flow = V315.buildWeekFlow(model); } catch (e) { flow = null; }
+    if (!flow) { clearTodayFlow(); return; }
+    box.innerHTML = V315.flowHTML(flow);
+    box.setAttribute('aria-label', '7일 흐름 · ' + flow.rangeLabel);
+    box.hidden = false;
   }
 
   function renderTodayStrip(result, analysis, centerDate) {
     var box = $('#todayWeekStrip');
-    if (!box) return;
-    if (!V313 || !result || !analysis) { clearTodayStrip(); return; }
+    if (!box) return null;
+    if (!V313 || !result || !analysis) { clearTodayStrip(); return null; }
     var center = centerDate && centerDate.year ? centerDate : todayParts();
     var model = null;
     /* v3.14: 스트립 모델·HTML은 SajuV314(이전 주·다음 주 버튼 포함)를 먼저 쓴다. 없으면 v3.13 그대로 */
     var stripMod = (V314 && V314.buildWeekStrip && V314.stripHTML) ? V314 : V313;
     try { model = stripMod.buildWeekStrip(result, analysis, center, todayParts()); } catch (e) { model = null; }
-    if (!model || !model.days || !model.days.length) { clearTodayStrip(); return; }
+    if (!model || !model.days || !model.days.length) { clearTodayStrip(); return null; }
     box.innerHTML = stripMod.stripHTML(model);
     box.hidden = false;
     $$('.v313-day', box).forEach(function (b) {
@@ -2745,6 +2765,7 @@
       var max = track.scrollWidth - track.clientWidth;
       track.scrollLeft = Math.max(0, Math.min(max, target));
     }
+    return model;
   }
 
   function renderTodayBody(result, analysis, date) {
@@ -2794,7 +2815,8 @@
     html += '<div class="card"><p class="notice" style="margin:0">사주명리학은 과학적으로 검증된 미래 예측 수단이 아닙니다. 오늘의 운세는 원국과 그날 간지의 관계를 규칙으로 풀어 쓴 참고 자료이며, 특정 사건을 예고하지 않습니다.</p></div>';
     $('#todayBody').innerHTML = html;
     if (V37 && V37.enhanceToday) { try { V37.enhanceToday(tl, result, analysis); } catch (e) { } }
-    renderTodayStrip(result, analysis, todayViewDate);
+    var weekModel = renderTodayStrip(result, analysis, todayViewDate);
+    renderTodayFlow(weekModel);
 
     var open = $('#todayOpenFull');
     if (open) open.addEventListener('click', function () {
