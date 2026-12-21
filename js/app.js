@@ -39,6 +39,7 @@
   var V39 = global.NOAH.SajuV39;
   var V310 = global.NOAH.SajuV310;
   var V311 = global.NOAH.SajuV311;
+  var V312 = global.NOAH.SajuV312;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -188,7 +189,7 @@
   function setView(name, opts) {
     var target = name;
     if (name === 'result' && !lastResult) target = 'form';
-    if (target === 'today') openTodayView();
+    if (target === 'today') openTodayView(opts && opts.record ? opts.record : null);
     else if (target === 'newyear') openNewYearView();
     else if (target === 'blind') initBlindView();
     else if (target === 'compat') initCompatView();
@@ -2766,6 +2767,7 @@
     });
     var change = $('#todayChange');
     if (change) change.addEventListener('click', function () {
+      clearTodaySource();
       $('#todayFormWrap').hidden = false;
       $('#todayHaveResult').hidden = true;
       $('#todayExampleNote').hidden = false;
@@ -2775,12 +2777,72 @@
     });
   }
 
-  function openTodayView() {
-    var have = !!lastResult;
+  /* v3.12: 기록 카드 「오늘 운세」 → 그 사람의 생년월일시로 오늘의 운세 화면을 바로 연다 */
+  function clearTodaySource() {
+    todaySource = null;
+    var note = $('#todayRecordNote');
+    if (note) { note.textContent = ''; note.hidden = true; }
+    var useBtn = $('#todayUseResult');
+    if (useBtn) useBtn.textContent = '이 사주로 오늘의 운세 보기';
+  }
+
+  function showTodaySourceNote(src) {
+    var note = $('#todayRecordNote');
+    if (!note) return;
+    if (src && src.name) {
+      note.textContent = '기록 「' + src.name + '」으로 오늘의 운세를 보고 있습니다.';
+      note.hidden = false;
+    } else {
+      note.textContent = '';
+      note.hidden = true;
+    }
+  }
+
+  function openTodayForRecord(rec) {
+    if (!rec || !rec.input) return false;
+    var r;
+    try { r = MR.compute(rec.input); } catch (e) { r = null; }
+    if (!r || !r.ok) {
+      toast('이 기록으로 오늘의 운세를 계산하지 못했습니다. 저장된 출생 정보를 확인해 주세요.');
+      return false;
+    }
+    var an = null;
+    if (SA) { try { an = SA.analyze(r); } catch (e) { an = null; } }
+    if (!an) {
+      toast('구조 분석을 계산하지 못했습니다.');
+      return false;
+    }
+    var name = recordDisplayName(rec);
+    setView('today', { record: { id: rec.id || '', name: name, result: r, analysis: an } });
+    toast('「' + name + '」 기록으로 오늘의 운세를 열었습니다.');
+    return true;
+  }
+
+  function openTodayView(src) {
     var haveBox = $('#todayHaveResult');
     var formWrap = $('#todayFormWrap');
+    var exNote = $('#todayExampleNote');
+    var useBtn = $('#todayUseResult');
+    if (src && src.result && src.analysis) {
+      /* v3.12: 기록에서 넘어온 경우 — 그 기록의 생년월일시로 오늘의 운세를 그린다 */
+      todaySource = src;
+      todayResult = src.result;
+      todayAnalysis = src.analysis;
+      if (haveBox) haveBox.hidden = false;
+      if (formWrap) formWrap.hidden = true;
+      if (exNote) exNote.hidden = true;
+      if (useBtn) useBtn.textContent = '이 기록으로 오늘의 운세 다시 보기';
+      var srcChips = $('#todayChartChips');
+      if (srcChips) srcChips.innerHTML = chartChipsHTML(src.result);
+      showTodaySourceNote(src);
+      renderTodayBody(src.result, src.analysis);
+      return;
+    }
+    clearTodaySource();
+    var have = !!lastResult;
     if (haveBox) haveBox.hidden = !have;
     if (formWrap) formWrap.hidden = have;
+    if (!have && exNote) exNote.hidden = false;
     if (have) {
       var chips = $('#todayChartChips');
       if (chips) chips.innerHTML = chartChipsHTML(lastResult);
@@ -2801,12 +2863,18 @@
     setupPersonForm('todayQuickForm', 'tq', { year: 1992, month: 4, day: 5, hour: 12, minute: 0 });
     var useBtn = $('#todayUseResult');
     if (useBtn) useBtn.addEventListener('click', function () {
+      if (todaySource) {
+        renderTodayBody(todaySource.result, todaySource.analysis);
+        $('#todayFormWrap').hidden = true;
+        return;
+      }
       if (!lastResult) return;
       renderTodayBody(lastResult, lastAnalysis || SA.analyze(lastResult));
       $('#todayFormWrap').hidden = true;
     });
     var otherBtn = $('#todayOtherBtn');
     if (otherBtn) otherBtn.addEventListener('click', function () {
+      clearTodaySource();
       $('#todayHaveResult').hidden = true;
       $('#todayFormWrap').hidden = false;
       $('#todayExampleNote').hidden = false;
@@ -2820,6 +2888,7 @@
         setInlineError('#todayError', ['구조 분석을 계산하지 못했습니다.']);
         return;
       }
+      clearTodaySource();
       todayResult = got.result;
       todayAnalysis = got.analysis;
       $('#todayFormWrap').hidden = true;
@@ -4936,6 +5005,7 @@
       '</div>' +
       '<div class="rec-actions">' +
       '<button class="btn primary small" data-act="view" type="button">다시 보기</button>' +
+      '<button class="btn ghost small v312-rec-today" data-act="today" type="button" aria-label="' + esc(recordDisplayName(rec)) + ' 오늘의 운세 보기">오늘 운세</button>' +
       '<button class="btn ghost small" data-act="rename" type="button">이름 수정</button>' +
       '<button class="btn ghost small" data-act="memo" type="button">메모 수정</button>' +
       '<button class="btn ghost small danger" data-act="delete" type="button">삭제</button>' +
@@ -5124,6 +5194,7 @@
       var act = btn.getAttribute('data-act');
       if (!rec) return;
       if (act === 'view') { openRecord(rec); return; }
+      if (act === 'today') { openTodayForRecord(rec); return; }
       if (act === 'rename') {
         var mp0 = item.querySelector('.v39-memo-edit'); if (mp0) mp0.hidden = true;
         item.querySelector('.rec-rename').hidden = false;
@@ -5355,6 +5426,9 @@
           global.localStorage.removeItem(LEGACY_KEY);
         } catch (e) { }
         if (AIBridge) AIBridge.clearConfig();
+        /* v3.12: v3.11의 마지막 백업 시각 메타 키도 함께 지워 「아직 백업 전」으로 돌아간다 */
+        if (V312 && V312.clearBackupMeta) V312.clearBackupMeta();
+        else if (V311) { V311.refreshMeta('rec'); V311.refreshMeta('set'); }
         settings = { theme: 'light', font: 'normal', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
         applyTheme(); applyFont(); syncSettingsUI(); applyDefaultsToForm(); renderHomeCharacter();
         confirmInput.value = '';
@@ -5364,7 +5438,7 @@
         if (prev) prev.hidden = true;
         renderRecords();
         refreshDataNote(prefix);
-        toast('이 기기의 분석 기록·설정·AI 키를 모두 삭제했습니다.');
+        toast('이 기기의 분석 기록·설정·AI 키·마지막 백업 표시를 모두 삭제했습니다.');
       });
     }
   }
@@ -5726,6 +5800,7 @@
     renderResult: renderResult,
     renderRecords: renderRecords,
     openRecord: openRecord,
+    openTodayForRecord: openTodayForRecord,
     saveCurrentResult: saveCurrentResult,
     storage: ST,
     exporter: EX,

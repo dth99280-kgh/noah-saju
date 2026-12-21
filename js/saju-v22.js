@@ -9,6 +9,8 @@
  *     openProfile(id)        칩을 누른 것과 같은 동작 — 기록을 다시 계산해 결과 화면으로 연다.
  *     buildCard()            지금 보고 있는 사주로 「내 사주 한눈에」 PNG 카드를 만든다.
  *     card                   { last, build, download, share }
+ *     style() / setStyle(s)  v3.12: 카드 스타일('light' 말랑 라이트 | 'navy' 남색·금박).
+ *                            칩을 누르면 안내 문구가 바뀌고, 미리보기가 떠 있으면 바로 다시 그린다.
  *
  * 원칙
  *  · 새 명리 계산을 만들지 않는다. 카드는 NOAH.SajuV22Card 가 이미 계산된 결과·구조 분석·
@@ -26,6 +28,7 @@
 
   var lastCard = null;
   var cardBusy = false;
+  var cardStyle = 'light';   /* v3.12: 기본 「말랑 라이트」 — 앱의 말랑 라이트 테마와 같은 팔레트 */
   var barEl = null;
   var watched = false;
   var recordListObserver = null;
@@ -224,10 +227,33 @@
   /* ================================================================
    * 2. 「내 사주 한눈에」 공유 카드 패널
    * ================================================================ */
+  function cardLib() { return NH.SajuV22Card || null; }
+  function normalizeCardStyle(s) {
+    var C = cardLib();
+    return C && C.normalizeStyle ? C.normalizeStyle(s) : (s === 'navy' ? 'navy' : 'light');
+  }
+  function styleLabelOf(s) {
+    var C = cardLib();
+    return C && C.styleLabel ? C.styleLabel(s) : (normalizeCardStyle(s) === 'navy' ? '남색·금박' : '말랑 라이트');
+  }
+  function styleHintOf(s) {
+    var C = cardLib();
+    var info = C && C.styleInfo ? C.styleInfo(s) : null;
+    return info && info.hint ? info.hint : '';
+  }
+
   function oneLookHTML() {
     return '<div class="card-title"><h2>내 사주 한눈에</h2><span class="hint">1080×1440 PNG</span></div>' +
       '<p class="v22-one-desc">이름 · 생년월일시 · <b>일간</b> · 원국 8글자 · 오행 분포 · 신강/신약 · 용신 · 성향 한 줄을 ' +
-      '남색·금박 카드 한 장으로 담습니다. 이 기기에서만 그립니다.</p>' +
+      '<b id="v22OneLookStyleName">' + esc(styleLabelOf(cardStyle)) + '</b> 카드 한 장으로 담습니다. 이 기기에서만 그립니다.</p>' +
+      '<div class="v312-style-row">' +
+      '<span class="v312-style-label" id="v312StyleLabel">카드 스타일</span>' +
+      '<div class="v312-style-chips" role="group" aria-labelledby="v312StyleLabel">' +
+      '<button class="v312-style-chip" type="button" data-v22-style="light" aria-pressed="false">말랑 라이트</button>' +
+      '<button class="v312-style-chip" type="button" data-v22-style="navy" aria-pressed="false">남색·금박</button>' +
+      '</div>' +
+      '<span class="v312-style-hint" id="v22OneLookStyleHint"></span>' +
+      '</div>' +
       '<div class="v22-one-actions">' +
       '<button class="btn primary small" id="v22OneLookBtn" type="button">내 사주 한눈에 카드 만들기</button>' +
       '<button class="btn ghost small" id="v22OneLookShare" type="button" hidden>공유하기</button>' +
@@ -256,10 +282,40 @@
     return card;
   }
 
+  function syncStyleUI(card) {
+    card = card || document.getElementById('v22OneLookCard');
+    if (!card) return;
+    card.setAttribute('data-v22-style', cardStyle);
+    $$('.v312-style-chip', card).forEach(function (b) {
+      var on = b.getAttribute('data-v22-style') === cardStyle;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var nm = document.getElementById('v22OneLookStyleName');
+    if (nm) nm.textContent = styleLabelOf(cardStyle);
+    var hint = document.getElementById('v22OneLookStyleHint');
+    if (hint) hint.textContent = styleHintOf(cardStyle);
+  }
+
+  function setStyle(style) {
+    var next = normalizeCardStyle(style);
+    var changed = next !== cardStyle;
+    cardStyle = next;
+    syncStyleUI();
+    var prev = document.getElementById('v22OneLookPreview');
+    /* 이미 미리보기를 띄운 상태라면 바꾼 스타일로 바로 다시 그린다 */
+    if (changed && lastCard && prev && !prev.hidden) buildCard();
+    return cardStyle;
+  }
+
   function bindOneLook(card) {
     var btn = $('#v22OneLookBtn', card);
     if (!btn) return;
     btn.addEventListener('click', function () { buildCard(); });
+    $$('.v312-style-chip', card).forEach(function (b) {
+      b.addEventListener('click', function () { setStyle(b.getAttribute('data-v22-style')); });
+    });
+    syncStyleUI(card);
     var dl = $('#v22OneLookDownload', card);
     if (dl) dl.addEventListener('click', function () { downloadCard(); });
     var sh = $('#v22OneLookShare', card);
@@ -304,7 +360,7 @@
     var oldLabel = btn ? btn.textContent : '';
     if (btn) { btn.disabled = true; btn.textContent = '카드 그리는 중…'; }
 
-    return V22Card.render(res, an, interp, { name: (res.input && res.input.name) || '' }).then(function (out) {
+    return V22Card.render(res, an, interp, { name: (res.input && res.input.name) || '', style: cardStyle }).then(function (out) {
       cardBusy = false;
       if (btn) { btn.disabled = false; btn.textContent = '내 사주 한눈에 다시 만들기'; }
       lastCard = {
@@ -312,6 +368,7 @@
         filename: V22Card.filename(res),
         width: out.width,
         height: out.height,
+        style: out.data.style,
         data: out.data
       };
       var preview = document.getElementById('v22OneLookPreview');
@@ -320,7 +377,7 @@
       if (img) img.src = out.dataUrl;
       if (preview) preview.hidden = false;
       if (note) {
-        note.textContent = 'PNG ' + out.width + '×' + out.height + ' · ' +
+        note.textContent = '스타일 ' + styleLabelOf(out.data.style) + ' · PNG ' + out.width + '×' + out.height + ' · ' +
           (out.data.name ? out.data.name + ' 님 · ' : '') +
           '일간 ' + (out.data.day.hanja || '—') + ' ' + (out.data.day.ko || '') +
           ' · 원국 8글자 · 오행 분포 · 신강/신약 · 용신 · 성향 한 줄 포함';
@@ -434,6 +491,8 @@
     profiles: profiles,
     openProfile: openProfile,
     buildCard: buildCard,
+    style: function () { return cardStyle; },
+    setStyle: setStyle,
     card: {
       last: function () { return lastCard; },
       build: buildCard,
