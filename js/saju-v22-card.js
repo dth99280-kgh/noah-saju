@@ -10,7 +10,7 @@
  *
  * 카드에 담는 것: 이름 · 생년월일시 · 일간(글자·뜻) · 사주 원국 8글자 ·
  * 오행 분포(세력 비중 %) · 신강/신약(정통 점수 + 쉬운 말) · 용신(억부) ·
- * 격국 · 성향 핵심 한 줄(한 줄 별명 + 요약) · NOAH SAJU v3.15 푸터(앱 버전 표기를 따라 올림).
+ * 격국 · 성향 핵심 한 줄(한 줄 별명 + 요약) · NOAH SAJU v3.16 푸터(앱 버전 표기를 따라 올림).
  *
  * 카드 스타일(v3.12)
  *  · light 「말랑 라이트」 — 앱의 말랑 라이트 테마와 같은 따뜻한 크림(#FFFBF7~#FCEFE7) 바탕에
@@ -307,7 +307,7 @@
       dayKo: (facts && facts.dayKo) || day.stemKo || '',
       dayHanja: (facts && facts.dayHanja) || day.stemHanja || '',
       date: todayLabel(),
-      version: 'NOAH SAJU v3.15',
+      version: 'NOAH SAJU v3.16',
       engine: 'NOAH PRECISION SAJU v1.0'
     };
   }

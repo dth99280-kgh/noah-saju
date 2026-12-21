@@ -1,0 +1,139 @@
+/* ============================================================
+   NOAH SAJU v3.16 — 「앞 7일 비교 한 줄 · 보고 있는 날 미니 눈금」
+   ------------------------------------------------------------------
+   1) 앞 7일 비교 한 줄(.v316-flow-cmp) — #todayWeekFlow 카드 안, 상태별 날 수 칩 아래
+      · 왼쪽 복숭아 선 + 한 줄 글자(var(--text-dim))
+      · data-v316-cmp="same | up | down | mixed"
+   2) 보고 있는 날 미니 눈금(.v316-gauge-wrap · .v316-gauge)
+      · 「오늘은 12.22 (화), …」 문장이 든 3문단 바로 위
+      · 7칸(그 날 상태 색 점 + 날짜 숫자) · 지금 보고 있는 날(가운데 칸)은 is-viewing 강조
+      · 읽는 표시(role="img" + aria-label, 버튼·클릭 없음 · 44px 터치 아님)
+      · tone 색은 v3.15 칩 점과 같은 토큰: chung=--danger · hap=--ok · hyeong=--butter · neutral=--muted
+   라이트·다크 공통 토큰만 쓴다(글자 4.5:1 이상). css/v315.css 뒤에 로드한다.
+   ============================================================ */
+
+/* ---------- 1. 앞 7일 비교 한 줄 ---------- */
+html[data-theme] .v316-flow-cmp {
+  margin: 0 0 9px;
+  padding: 0 0 0 8px;
+  border-left: 3px solid var(--peach-line);
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--text-dim);
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+html[data-theme] .v316-flow-cmp[data-v316-cmp="up"],
+html[data-theme] .v316-flow-cmp[data-v316-cmp="down"],
+html[data-theme] .v316-flow-cmp[data-v316-cmp="mixed"] {
+  border-left-color: var(--peach);
+}
+
+/* ---------- 2. 보고 있는 날 미니 눈금 ---------- */
+html[data-theme] .v316-gauge-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px 8px;
+  flex-wrap: wrap;
+  margin: 1px 0 9px;
+  padding: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-theme] .v316-gauge-cap {
+  flex: 0 0 auto;
+  font-size: 0.68rem;
+  font-weight: 800;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+html[data-theme] .v316-gauge {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+html[data-theme] .v316-gauge-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 3px 0 2px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: var(--text-dim);
+  box-sizing: border-box;
+}
+html[data-theme] .v316-gauge-dot {
+  display: block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex: 0 0 9px;
+  background: var(--muted);
+}
+html[data-theme] .v316-gauge-cell[data-v316-tone="chung"] .v316-gauge-dot { background: var(--danger); }
+html[data-theme] .v316-gauge-cell[data-v316-tone="hap"] .v316-gauge-dot { background: var(--ok); }
+html[data-theme] .v316-gauge-cell[data-v316-tone="hyeong"] .v316-gauge-dot { background: var(--butter); }
+html[data-theme] .v316-gauge-num {
+  display: block;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: inherit;
+  white-space: nowrap;
+}
+html[data-theme] .v316-gauge-cell.is-viewing {
+  border-color: var(--peach-strong);
+  background: var(--peach-s);
+  color: var(--peach-ink);
+}
+html[data-theme] .v316-gauge-cell.is-viewing .v316-gauge-num {
+  font-weight: 800;
+}
+html[data-theme="light"] .v316-gauge-cell.is-viewing {
+  border-color: #E9B7A2;
+  background: #FCE3D8;
+  color: #9A3A1C;
+}
+html[data-theme="dark"] .v316-gauge-cell.is-viewing {
+  border-color: var(--peach-strong);
+  background: var(--peach-s);
+  color: var(--peach-ink);
+}
+html[data-theme] .v316-gauge-cell.is-today:not(.is-viewing) {
+  border-color: var(--peach-line);
+}
+
+@media (max-width: 360px) {
+  html[data-theme] .v316-flow-cmp {
+    font-size: 0.78rem;
+    line-height: 1.52;
+  }
+  html[data-theme] .v316-gauge-wrap {
+    gap: 3px 6px;
+    margin-bottom: 8px;
+  }
+  html[data-theme] .v316-gauge {
+    gap: 2px;
+  }
+  html[data-theme] .v316-gauge-cell {
+    padding: 2px 0 1px;
+    border-radius: 8px;
+  }
+  html[data-theme] .v316-gauge-dot {
+    width: 8px;
+    height: 8px;
+    flex-basis: 8px;
+  }
+}

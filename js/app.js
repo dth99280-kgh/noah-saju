@@ -43,6 +43,7 @@
   var V313 = global.NOAH.SajuV313;
   var V314 = global.NOAH.SajuV314;
   var V315 = global.NOAH.SajuV315;
+  var V316 = global.NOAH.SajuV316;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -2706,10 +2707,14 @@
     clearTodayFlow();
   }
 
-  /* v3.15: 「7일 흐름」 이야기형 풀이 카드 — 스트립 모델을 그대로 받아 3문단을 그린다 */
+  /* v3.15: 「7일 흐름」 이야기형 풀이 카드 — 스트립 모델을 그대로 받아 3문단을 그린다
+     v3.16: 같은 카드에 「앞 7일과 비교 한 줄」(SajuV316)과 「보고 있는 날 미니 눈금」을 끼운다 */
+  var todayFlowCtx = null;
+
   function clearTodayFlow() {
     var box = $('#todayWeekFlow');
     if (box) { box.hidden = true; box.innerHTML = ''; }
+    todayFlowCtx = null;
   }
 
   function renderTodayFlow(model) {
@@ -2719,7 +2724,15 @@
     var flow = null;
     try { flow = V315.buildWeekFlow(model); } catch (e) { flow = null; }
     if (!flow) { clearTodayFlow(); return; }
-    box.innerHTML = V315.flowHTML(flow);
+    var flowHtml = V315.flowHTML(flow);
+    if (V316 && V316.enhanceFlowHTML) {
+      var cmp = null;
+      if (V316.compareWithPrev && todayFlowCtx) {
+        try { cmp = V316.compareWithPrev(model, todayFlowCtx.result, todayFlowCtx.analysis); } catch (e) { cmp = null; }
+      }
+      try { flowHtml = V316.enhanceFlowHTML(flowHtml, model, cmp); } catch (e) { /* 비교 줄·눈금 없이 v3.15 카드 그대로 */ }
+    }
+    box.innerHTML = flowHtml;
     box.setAttribute('aria-label', '7일 흐름 · ' + flow.rangeLabel);
     box.hidden = false;
   }
@@ -2815,6 +2828,7 @@
     html += '<div class="card"><p class="notice" style="margin:0">사주명리학은 과학적으로 검증된 미래 예측 수단이 아닙니다. 오늘의 운세는 원국과 그날 간지의 관계를 규칙으로 풀어 쓴 참고 자료이며, 특정 사건을 예고하지 않습니다.</p></div>';
     $('#todayBody').innerHTML = html;
     if (V37 && V37.enhanceToday) { try { V37.enhanceToday(tl, result, analysis); } catch (e) { } }
+    todayFlowCtx = { result: result, analysis: analysis };
     var weekModel = renderTodayStrip(result, analysis, todayViewDate);
     renderTodayFlow(weekModel);
 
