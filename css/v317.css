@@ -1,0 +1,79 @@
+/* ============================================================
+   NOAH SAJU v3.17 — 「7일 흐름」 카드 짧게 보기 토글
+   ------------------------------------------------------------------
+   1) 머리 오른쪽 묶음(.v317-flow-head-r) — 범위(.v315-flow-range) + 토글 버튼(.v317-flow-toggle)
+      · 버튼: 44px 이상 터치 목표 · 글자는 지금 누르면 될 일(전체 보기일 때 '짧게 보기',
+        짧게 보기일 때 '전체 보기') · aria-expanded(접히는 부분이 보이면 true) ·
+        aria-controls="todayWeekFlowMore"
+      · 라이트·다크 공통 토큰 색만 쓴다(글자 4.5:1 이상 — --peach-ink·--surface·--line)
+   2) 접히는 부분(.v317-flow-more · #todayWeekFlowMore)
+      · 두 번째·세 번째 문단 + 미니 눈금을 감싼다. 짧게 보기(.v317-short)에서는 hidden.
+      · 짧게 보기에서 남는 것: 머리 · 상태별 날 수 칩 · 앞 7일 비교 한 줄 · 첫 문단
+   3) 짧게 보기 카드 높이를 줄이려고 마지막으로 보이는 첫 문단의 아래 여백을 없앤다.
+   css/v316.css 뒤에 로드한다.
+   ============================================================ */
+
+/* ---------- 1. 머리 오른쪽 묶음 + 토글 버튼 ---------- */
+html[data-theme] .v315-flow-head {
+  align-items: center;
+}
+html[data-theme] .v317-flow-head-r {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin-left: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-theme] .v317-flow-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--peach-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+  cursor: pointer;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] .v317-flow-toggle:hover { border-color: var(--peach); background: var(--peach-s); }
+html[data-theme] .v317-flow-toggle:active { border-color: var(--peach-strong); background: var(--peach-s); }
+html[data-theme] .v317-flow-toggle:focus-visible { outline: 2px solid var(--peach-strong); outline-offset: 2px; }
+html[data-theme="light"] .v317-flow-toggle { border-color: var(--line-strong); background: var(--surface); color: var(--peach-ink); }
+html[data-theme="dark"] .v317-flow-toggle { border-color: var(--line); background: var(--surface-2); color: var(--peach-ink); }
+
+/* ---------- 2. 접히는 부분 ---------- */
+html[data-theme] .v317-flow-more {
+  min-width: 0;
+  max-width: 100%;
+}
+html[data-theme] .v317-flow-more[hidden] {
+  display: none;
+}
+
+/* ---------- 3. 짧게 보기 — 첫 문단이 카드의 마지막 내용 ---------- */
+html[data-theme] .v317-short .v315-flow-p {
+  margin-bottom: 0;
+}
+
+@media (max-width: 360px) {
+  html[data-theme] .v317-flow-head-r {
+    gap: 4px 6px;
+  }
+  html[data-theme] .v317-flow-toggle {
+    padding: 0 10px;
+    font-size: 0.78rem;
+  }
+}

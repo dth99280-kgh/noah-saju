@@ -44,6 +44,7 @@
   var V314 = global.NOAH.SajuV314;
   var V315 = global.NOAH.SajuV315;
   var V316 = global.NOAH.SajuV316;
+  var V317 = global.NOAH.SajuV317;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -2705,11 +2706,39 @@
     var box = $('#todayWeekStrip');
     if (box) { box.hidden = true; box.innerHTML = ''; }
     clearTodayFlow();
+    todayBodyState = null;
   }
 
   /* v3.15: 「7일 흐름」 이야기형 풀이 카드 — 스트립 모델을 그대로 받아 3문단을 그린다
-     v3.16: 같은 카드에 「앞 7일과 비교 한 줄」(SajuV316)과 「보고 있는 날 미니 눈금」을 끼운다 */
+     v3.16: 같은 카드에 「앞 7일과 비교 한 줄」(SajuV316)과 「보고 있는 날 미니 눈금」을 끼운다
+     v3.17: 카드 머리에 「짧게 보기 / 전체 보기」 토글(SajuV317). 상태는 화면 메모리에만 둔다(저장 안 함) */
   var todayFlowCtx = null;
+  var todayFlowShort = false;
+  /* v3.17: 날짜 바뀜 대비 — 마지막으로 그린 오늘의 운세(오늘 날짜가 바뀌면 화면으로 돌아왔을 때 다시 그린다) */
+  var todayBodyState = null;
+  var refDefaultDate = null;
+
+  function dateKeyOf(parts) {
+    var t = parts || todayParts();
+    return t.year + '-' + pad2(t.month) + '-' + pad2(t.day);
+  }
+
+  /* v3.17: 앱을 켜 둔 채 날짜가 바뀐 뒤 화면으로 돌아오면(visibilitychange·pageshow) —
+     · 오늘의 운세를 보고 있었으면 새 오늘 기준으로 다시 그리고(다른 날을 골라 보고 있었으면 그 날은 그대로,
+       오늘 배지·눈금의 오늘 표시만 새 날짜로),
+     · 사용자가 바꾸지 않은 분석 기준 날짜(#refDate 기본값)도 새 오늘로 옮긴다. */
+  function refreshTodayForNewDay() {
+    var nowKey = dateKeyOf(todayParts());
+    var refEl = $('#refDate');
+    if (refEl && refDefaultDate && refEl.value === refDefaultDate && refDefaultDate !== nowKey) {
+      refEl.value = nowKey;
+      refDefaultDate = nowKey;
+    }
+    if (currentView !== 'today' || !todayBodyState || !todayBodyState.result) return;
+    if (todayBodyState.todayKey === nowKey) return;
+    var st = todayBodyState;
+    renderTodayBody(st.result, st.analysis, st.date || undefined);
+  }
 
   function clearTodayFlow() {
     var box = $('#todayWeekFlow');
@@ -2733,6 +2762,14 @@
       try { flowHtml = V316.enhanceFlowHTML(flowHtml, model, cmp); } catch (e) { /* 비교 줄·눈금 없이 v3.15 카드 그대로 */ }
     }
     box.innerHTML = flowHtml;
+    if (V317 && V317.mount) {
+      try {
+        V317.mount(box, {
+          short: todayFlowShort,
+          onToggle: function (next) { todayFlowShort = !!next; }
+        });
+      } catch (e) { /* 토글 없이 v3.16 카드 그대로 */ }
+    }
     box.setAttribute('aria-label', '7일 흐름 · ' + flow.rangeLabel);
     box.hidden = false;
   }
@@ -2829,6 +2866,16 @@
     $('#todayBody').innerHTML = html;
     if (V37 && V37.enhanceToday) { try { V37.enhanceToday(tl, result, analysis); } catch (e) { } }
     todayFlowCtx = { result: result, analysis: analysis };
+    var flowTodayKey = dateKeyOf(todayParts());
+    var flowShownKey = date ? dateKeyOf(date) : null;
+    todayBodyState = {
+      result: result,
+      analysis: analysis,
+      /* v3.17: 오늘(또는 「오늘로」·오늘 날짜 칸)을 보고 있으면 date 를 null 로 두어 날짜가 바뀌면 새 오늘로 따라간다.
+         다른 날을 골라 보고 있을 때만 그 날짜를 지킨다. */
+      date: (flowShownKey && flowShownKey !== flowTodayKey) ? { year: date.year, month: date.month, day: date.day } : null,
+      todayKey: flowTodayKey
+    };
     var weekModel = renderTodayStrip(result, analysis, todayViewDate);
     renderTodayFlow(weekModel);
 
@@ -5926,6 +5973,7 @@
     buildStaticSelects();
     refreshDayOptions(5);
     $('#refDate').value = todayStr();
+    refDefaultDate = $('#refDate').value;
     $('#refDate').max = '2050-12-31';
     $('#refDate').min = '1900-01-01';
     syncFormMode();
@@ -5968,6 +6016,12 @@
         d.removeAttribute('data-print-open');
       });
     });
+    /* v3.17: 앱을 켜 둔 채 날짜가 바뀐 뒤 돌아오면 오늘 기준을 새 날짜로 맞춘다 */
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'hidden') return;
+      refreshTodayForNewDay();
+    });
+    global.addEventListener('pageshow', function () { refreshTodayForNewDay(); });
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
