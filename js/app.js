@@ -38,6 +38,7 @@
   var V38 = global.NOAH.SajuV38;
   var V39 = global.NOAH.SajuV39;
   var V310 = global.NOAH.SajuV310;
+  var V311 = global.NOAH.SajuV311;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -200,6 +201,11 @@
     if (target === 'result' && V14) V14.unlock.apply(node);
     syncNav(target);
     currentView = target;
+    /* v3.11: 기록·설정 화면에 들어올 때 「마지막 백업」 표시를 최신값으로 맞춘다 */
+    if (V311 && (target === 'records' || target === 'settings')) {
+      V311.refreshMeta('rec');
+      V311.refreshMeta('set');
+    }
     if (V32) V32.onViewChange(target);
     var back = $('#backToResult');
     if (back) back.hidden = !lastResult;
@@ -5233,6 +5239,7 @@
       '<button class="btn ghost small" id="' + p + 'Restore" type="button">JSON 복원</button>' +
       '<input type="file" id="' + p + 'File" accept="application/json,.json" hidden>' +
       '</div>' +
+      '<p class="v311-backup-meta" id="' + p + 'BackupMeta" aria-live="polite">아직 백업 전</p>' +
       '<p class="data-note" id="' + p + 'Note"></p>' +
       '<div class="inline-error" id="' + p + 'RestoreBox" role="alert"></div>' +
       '<div class="data-danger">' +
@@ -5244,6 +5251,7 @@
   }
 
   function refreshDataNote(prefix) {
+    if (V311) V311.refreshMeta(prefix);
     var box = $('#' + prefix + 'Note');
     if (!box || !ST) return;
     var s = ST.stats();
@@ -5262,6 +5270,8 @@
       var d = new Date();
       var name = 'noah-saju-backup-' + d.getFullYear() + pad2(d.getMonth() + 1) + pad2(d.getDate()) + '-' + pad2(d.getHours()) + pad2(d.getMinutes()) + '.json';
       if (EX.downloadText(json, name, 'application/json;charset=utf-8')) {
+        /* v3.11: 내보내기에 성공하면 별도 메타 키에 마지막 백업 시각을 기록하고 버튼 옆에 보여 준다 */
+        if (V311) { V311.markBackup(); V311.refreshMeta(prefix); }
         toast('백업 파일을 내려받았습니다. (' + ST.list().length + '건)');
       } else {
         toast('백업 파일을 만들지 못했습니다.');
@@ -5285,34 +5295,47 @@
     if (fileInput) fileInput.addEventListener('change', function () {
       var f = fileInput.files && fileInput.files[0];
       if (!f) return;
+      boxClear();
       var reader = new global.FileReader();
       reader.onload = function () {
-        var v = ST.validateBackup(String(reader.result || ''));
+        var text = String(reader.result || '');
+        var v = ST.validateBackup(text);
         if (!v.ok) {
-          boxError('복원할 수 없습니다: ' + v.errors.join(' '));
+          /* v3.11: 깨진 파일·다른 앱 백업은 미리보기 시트를 열지 않고 친절한 안내로 차단한다 */
+          boxError('복원할 수 없습니다. 이 파일이 NOAH SAJU에서 내려받은 JSON 백업 파일인지 확인해 주세요. (' + v.errors.join(' ') + ')');
           fileInput.value = '';
           return;
         }
-        var valid = v.data.records.length;
-        box.innerHTML = '<div class="rec-confirm" style="display:block">' +
-          '백업 파일 확인 완료 — 기록 ' + valid + '건 ' + (v.data.exportedAt ? '(' + esc(fmtStamp(v.data.exportedAt)) + ' 백업)' : '') +
-          '<div class="row"><button class="btn primary small" id="' + prefix + 'Merge" type="button">기존 기록에 병합</button>' +
-          '<button class="btn danger small" id="' + prefix + 'Replace" type="button">전부 교체</button>' +
-          '<button class="btn ghost small" id="' + prefix + 'Cancel" type="button">취소</button></div></div>';
-        box.classList.add('show');
-        var text = String(reader.result || '');
         function doImport(mode) {
           var res = ST.importBackup(text, mode);
           fileInput.value = '';
+          if (V311) V311.closeSheet();
           if (!res.ok) { boxError('복원하지 못했습니다: ' + res.errors.join(' ')); return; }
           boxClear();
           renderRecords();
           refreshDataNote(prefix);
           toast('복원 완료 — 추가 ' + res.added + '건 · 갱신 ' + res.updated + '건 · 현재 ' + res.count + '건');
         }
+        function doCancel() { fileInput.value = ''; boxClear(); }
+        if (V311 && V311.openSheet) {
+          /* v3.11: 바로 덮어쓰지 않고 미리보기 확인 시트에서 기록·메모·시각·버전을 보여 준 뒤 고르게 한다 */
+          V311.openSheet({
+            prefix: prefix, validation: v, text: text, currentCount: ST.list().length,
+            onMerge: function () { doImport('merge'); },
+            onReplace: function () { doImport('replace'); },
+            onCancel: doCancel
+          });
+          return;
+        }
+        box.innerHTML = '<div class="rec-confirm" style="display:block">' +
+          '백업 파일 확인 완료 — 기록 ' + v.data.records.length + '건 ' + (v.data.exportedAt ? '(' + esc(fmtStamp(v.data.exportedAt)) + ' 백업)' : '') +
+          '<div class="row"><button class="btn primary small" id="' + prefix + 'Merge" type="button">기존 기록에 병합</button>' +
+          '<button class="btn danger small" id="' + prefix + 'Replace" type="button">전부 교체</button>' +
+          '<button class="btn ghost small" id="' + prefix + 'Cancel" type="button">취소</button></div></div>';
+        box.classList.add('show');
         $('#' + prefix + 'Merge').addEventListener('click', function () { doImport('merge'); });
         $('#' + prefix + 'Replace').addEventListener('click', function () { doImport('replace'); });
-        $('#' + prefix + 'Cancel').addEventListener('click', function () { fileInput.value = ''; boxClear(); });
+        $('#' + prefix + 'Cancel').addEventListener('click', doCancel);
       };
       reader.onerror = function () { boxError('파일을 읽지 못했습니다.'); fileInput.value = ''; };
       reader.readAsText(f);
