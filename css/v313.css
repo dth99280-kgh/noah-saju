@@ -1,0 +1,244 @@
+/* ============================================================
+   NOAH SAJU v3.13 — 「오늘의 운세」 7일 빠른 이동 스트립 · 기록 「신년 운세」 바로가기
+   ------------------------------------------------------------------
+   1) 7일 빠른 이동 스트립(#todayWeekStrip · .v313-week-card)
+      · 오늘의 운세 화면 상단(「오늘 이야기」·날짜 표시 위) · 가로 한 줄 7칸(고른 날 앞뒤 3일)
+      · 칸마다 날짜·요일 표기(.v313-day-date: 12.22 (화)) + 기운 상태 점·칩(.v313-day-tag)
+      · 터치 칸 44×44px 이상 · 고른 날 is-selected(aria-pressed) · 오늘 is-today(aria-current)
+      · 390에서는 7칸이 한 줄에 들어가고, 320에서는 트랙 안에서만 가로 스크롤(문서 넘침 0)
+   2) 기록 카드 「신년 운세」 버튼(.v313-rec-newyear) — 44px 높이 · 버터(노랑) 파스텔 강조
+   3) 신년운세 화면의 기록 출처 안내(#newyearRecordNote) — v312-today-from 스타일 재사용
+   css/v312.css 뒤에 로드한다.
+   ============================================================ */
+
+/* ---------- 1. 7일 빠른 이동 스트립 ---------- */
+html[data-theme] .v313-week-card {
+  margin: 0 0 16px;
+  padding: 10px 12px 8px;
+  background: linear-gradient(165deg, var(--surface), var(--bg-soft));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+html[data-theme] .v313-week-card[hidden] {
+  display: none;
+}
+html[data-theme] .v313-week-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 2px;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+html[data-theme] .v313-week-kicker {
+  font-size: 0.74rem;
+  font-weight: 800;
+  line-height: 1.4;
+  letter-spacing: 0.02em;
+  color: var(--peach-ink);
+  white-space: nowrap;
+}
+html[data-theme] .v313-week-range {
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--muted);
+  white-space: nowrap;
+}
+html[data-theme] .v313-week-today-btn {
+  margin-left: auto;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 12px;
+  border: 1px solid var(--peach-line);
+  border-radius: 999px;
+  background: var(--peach-s);
+  color: var(--peach-ink);
+  font: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme="light"] .v313-week-today-btn {
+  border-color: #E9B7A2;
+  background: #FCE3D8;
+  color: #9A3A1C;
+}
+html[data-theme="dark"] .v313-week-today-btn {
+  border-color: var(--peach-strong);
+  background: var(--peach-s);
+  color: var(--peach-ink);
+}
+html[data-theme] .v313-week-today-btn:focus-visible {
+  outline: 2px solid var(--peach-strong);
+  outline-offset: 2px;
+}
+
+html[data-theme] .v313-week-track {
+  display: flex;
+  gap: 4px;
+  margin: 0 -2px;
+  padding: 9px 2px 4px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  max-width: calc(100% + 4px);
+  box-sizing: border-box;
+}
+html[data-theme] .v313-day {
+  position: relative;
+  flex: 1 0 44px;
+  min-width: 44px;
+  min-height: 60px;
+  padding: 7px 3px 6px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  scroll-snap-align: center;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+html[data-theme] .v313-day:hover {
+  border-color: var(--peach);
+}
+html[data-theme] .v313-day:focus-visible {
+  outline: 2px solid var(--peach-strong);
+  outline-offset: 2px;
+}
+html[data-theme] .v313-day-date {
+  display: block;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  text-align: center;
+  word-break: keep-all;
+  color: inherit;
+}
+html[data-theme] .v313-day-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--text-dim);
+}
+html[data-theme] .v313-day-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: 0 0 6px;
+  background: var(--muted);
+}
+html[data-theme] .v313-day[data-v313-tone="chung"] .v313-day-dot { background: var(--danger); }
+html[data-theme] .v313-day[data-v313-tone="hap"] .v313-day-dot { background: var(--ok); }
+html[data-theme] .v313-day[data-v313-tone="hyeong"] .v313-day-dot { background: var(--butter); }
+
+html[data-theme] .v313-day.is-selected {
+  border-color: var(--peach-line);
+  background: var(--peach-s);
+  color: var(--peach-ink);
+}
+html[data-theme="light"] .v313-day.is-selected {
+  border-color: #E9B7A2;
+  background: #FCE3D8;
+  color: #9A3A1C;
+}
+html[data-theme="dark"] .v313-day.is-selected {
+  border-color: var(--peach-strong);
+  background: var(--peach-s);
+  color: var(--peach-ink);
+}
+html[data-theme] .v313-day.is-selected .v313-day-tag {
+  color: inherit;
+}
+html[data-theme] .v313-day.is-today {
+  border-color: var(--peach-line);
+}
+html[data-theme="light"] .v313-day.is-today:not(.is-selected) {
+  border-color: #E9B7A2;
+}
+html[data-theme="dark"] .v313-day.is-today:not(.is-selected) {
+  border-color: var(--peach-strong);
+}
+html[data-theme] .v313-day-badge {
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--peach-strong);
+  color: var(--on-accent);
+  font-size: 0.58rem;
+  font-weight: 800;
+  line-height: 1.3;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- 2. 기록 카드 「신년 운세」 ---------- */
+html[data-theme] .rec-item .v313-rec-newyear {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-color: var(--butter-line);
+  background: var(--butter-s);
+  color: var(--butter-ink);
+  font-weight: 800;
+}
+html[data-theme="light"] .rec-item .v313-rec-newyear {
+  border-color: #EFD9A6;
+  background: #FCF3DC;
+  color: #7E5710;
+}
+html[data-theme="dark"] .rec-item .v313-rec-newyear {
+  border-color: var(--butter-line);
+  background: var(--butter-s);
+  color: var(--butter-ink);
+}
+html[data-theme] .rec-item .v313-rec-newyear:hover {
+  border-color: var(--butter-strong);
+}
+html[data-theme] .rec-item .v313-rec-newyear:focus-visible {
+  outline: 2px solid var(--peach-strong);
+  outline-offset: 2px;
+}
+
+/* ---------- 3. 좁은 화면 미세 조정 ---------- */
+@media (max-width: 360px) {
+  html[data-theme] .v313-week-card {
+    padding: 9px 8px 7px;
+  }
+  html[data-theme] .v313-week-track {
+    gap: 3px;
+    padding-left: 1px;
+    padding-right: 1px;
+    margin-left: -1px;
+    margin-right: -1px;
+    max-width: calc(100% + 2px);
+  }
+  html[data-theme] .v313-day {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+}

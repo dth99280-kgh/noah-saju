@@ -11,6 +11,10 @@
  *     card                   { last, build, download, share }
  *     style() / setStyle(s)  v3.12: 카드 스타일('light' 말랑 라이트 | 'navy' 남색·금박).
  *                            칩을 누르면 안내 문구가 바뀌고, 미리보기가 떠 있으면 바로 다시 그린다.
+ *                            v3.13: 고른 스타일을 localStorage 키 'noah.saju.card.style.v1'에 저장해
+ *                            새로고침·재실행 뒤에도 유지한다(설정·백업 JSON 포맷은 그대로).
+ *     resetStyle()           v3.13: 저장한 스타일을 지우고 기본 'light'로 되돌린다(전체 데이터 삭제).
+ *     styleStorageKey        v3.13: 저장 키 이름('noah.saju.card.style.v1').
  *
  * 원칙
  *  · 새 명리 계산을 만들지 않는다. 카드는 NOAH.SajuV22Card 가 이미 계산된 결과·구조 분석·
@@ -28,7 +32,8 @@
 
   var lastCard = null;
   var cardBusy = false;
-  var cardStyle = 'light';   /* v3.12: 기본 「말랑 라이트」 — 앱의 말랑 라이트 테마와 같은 팔레트 */
+  var CARD_STYLE_KEY = 'noah.saju.card.style.v1';   /* v3.13: 카드 스타일 기억(별도 localStorage 키) */
+  var cardStyle = 'light';   /* v3.12: 기본 「말랑 라이트」 — 앱의 말랑 라이트 테마와 같은 팔레트. v3.13: 저장값이 있으면 그것 */
   var barEl = null;
   var watched = false;
   var recordListObserver = null;
@@ -242,6 +247,18 @@
     return info && info.hint ? info.hint : '';
   }
 
+  /* v3.13: 카드 스타일을 이 브라우저에 기억한다(새로고침·재실행 뒤에도 유지) */
+  function readStoredStyle() {
+    var raw = null;
+    try { raw = global.localStorage ? global.localStorage.getItem(CARD_STYLE_KEY) : null; } catch (e) { raw = null; }
+    return raw ? normalizeCardStyle(raw) : 'light';
+  }
+  function storeStyle(s) {
+    try { if (global.localStorage) global.localStorage.setItem(CARD_STYLE_KEY, s); } catch (e) { }
+  }
+
+  cardStyle = readStoredStyle();
+
   function oneLookHTML() {
     return '<div class="card-title"><h2>내 사주 한눈에</h2><span class="hint">1080×1440 PNG</span></div>' +
       '<p class="v22-one-desc">이름 · 생년월일시 · <b>일간</b> · 원국 8글자 · 오행 분포 · 신강/신약 · 용신 · 성향 한 줄을 ' +
@@ -301,10 +318,19 @@
     var next = normalizeCardStyle(style);
     var changed = next !== cardStyle;
     cardStyle = next;
+    storeStyle(cardStyle);
     syncStyleUI();
     var prev = document.getElementById('v22OneLookPreview');
     /* 이미 미리보기를 띄운 상태라면 바꾼 스타일로 바로 다시 그린다 */
     if (changed && lastCard && prev && !prev.hidden) buildCard();
+    return cardStyle;
+  }
+
+  /* v3.13: 「전체 데이터 삭제」 — 저장한 카드 스타일을 지우고 기본 말랑 라이트로 되돌린다 */
+  function resetStyle() {
+    cardStyle = 'light';
+    try { if (global.localStorage) global.localStorage.removeItem(CARD_STYLE_KEY); } catch (e) { }
+    syncStyleUI();
     return cardStyle;
   }
 
@@ -493,6 +519,8 @@
     buildCard: buildCard,
     style: function () { return cardStyle; },
     setStyle: setStyle,
+    resetStyle: resetStyle,
+    styleStorageKey: CARD_STYLE_KEY,
     card: {
       last: function () { return lastCard; },
       build: buildCard,

@@ -40,6 +40,7 @@
   var V310 = global.NOAH.SajuV310;
   var V311 = global.NOAH.SajuV311;
   var V312 = global.NOAH.SajuV312;
+  var V313 = global.NOAH.SajuV313;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -72,6 +73,7 @@
   var blindQuestionsReady = false;
   var nyResult = null;
   var nyAnalysis = null;
+  var nySource = null;
   var nyData = null;
   var nyShare = null;
   var nyBusy = false;
@@ -190,7 +192,7 @@
     var target = name;
     if (name === 'result' && !lastResult) target = 'form';
     if (target === 'today') openTodayView(opts && opts.record ? opts.record : null);
-    else if (target === 'newyear') openNewYearView();
+    else if (target === 'newyear') openNewYearView(opts && opts.record ? opts.record : null);
     else if (target === 'blind') initBlindView();
     else if (target === 'compat') initCompatView();
     else if (target === 'taekil') openTaekilView();
@@ -2695,11 +2697,50 @@
     return html;
   }
 
+  /* v3.13: 「오늘의 운세」 화면 위 7일 빠른 이동 스트립 (고른 날 앞뒤 3일 = 7칸) */
+  function clearTodayStrip() {
+    var box = $('#todayWeekStrip');
+    if (box) { box.hidden = true; box.innerHTML = ''; }
+  }
+
+  function renderTodayStrip(result, analysis, centerDate) {
+    var box = $('#todayWeekStrip');
+    if (!box) return;
+    if (!V313 || !result || !analysis) { clearTodayStrip(); return; }
+    var center = centerDate && centerDate.year ? centerDate : todayParts();
+    var model = null;
+    try { model = V313.buildWeekStrip(result, analysis, center, todayParts()); } catch (e) { model = null; }
+    if (!model || !model.days || !model.days.length) { clearTodayStrip(); return; }
+    box.innerHTML = V313.stripHTML(model);
+    box.hidden = false;
+    $$('.v313-day', box).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var p = V313.parseDate(b.getAttribute('data-v313-date'));
+        if (!p) return;
+        if (V313.dateKey(p) === V313.dateKey(center)) return;
+        renderTodayBody(result, analysis, p);
+      });
+    });
+    var todayBtn = $('.v313-week-today-btn', box);
+    if (todayBtn) todayBtn.addEventListener('click', function () {
+      renderTodayBody(result, analysis, todayParts());
+    });
+    /* 고른 날짜가 스트립 가운데로 오게 가로 스크롤만 맞춘다(세로 스크롤은 건드리지 않음) */
+    var track = $('.v313-week-track', box);
+    var sel = $('.v313-day.is-selected', box);
+    if (track && sel) {
+      var target = sel.offsetLeft - (track.clientWidth - sel.offsetWidth) / 2;
+      var max = track.scrollWidth - track.clientWidth;
+      track.scrollLeft = Math.max(0, Math.min(max, target));
+    }
+  }
+
   function renderTodayBody(result, analysis, date) {
     if (!result) return;
     var todayViewDate = date || todayParts();
     var tl = ensureTimeline(result, analysis, todayViewDate);
     if (!tl) {
+      clearTodayStrip();
       $('#todayBody').innerHTML = '<div class="card"><div class="inline-error show">오늘의 운세를 계산하지 못했습니다.</div></div>';
       return;
     }
@@ -2741,6 +2782,7 @@
     html += '<div class="card"><p class="notice" style="margin:0">사주명리학은 과학적으로 검증된 미래 예측 수단이 아닙니다. 오늘의 운세는 원국과 그날 간지의 관계를 규칙으로 풀어 쓴 참고 자료이며, 특정 사건을 예고하지 않습니다.</p></div>';
     $('#todayBody').innerHTML = html;
     if (V37 && V37.enhanceToday) { try { V37.enhanceToday(tl, result, analysis); } catch (e) { } }
+    renderTodayStrip(result, analysis, todayViewDate);
 
     var open = $('#todayOpenFull');
     if (open) open.addEventListener('click', function () {
@@ -2768,6 +2810,7 @@
     var change = $('#todayChange');
     if (change) change.addEventListener('click', function () {
       clearTodaySource();
+      clearTodayStrip();
       $('#todayFormWrap').hidden = false;
       $('#todayHaveResult').hidden = true;
       $('#todayExampleNote').hidden = false;
@@ -2855,6 +2898,7 @@
       if (formWrap) formWrap.hidden = true;
       renderTodayBody(todayResult, todayAnalysis);
     } else {
+      clearTodayStrip();
       $('#todayBody').innerHTML = '';
     }
   }
@@ -2875,6 +2919,7 @@
     var otherBtn = $('#todayOtherBtn');
     if (otherBtn) otherBtn.addEventListener('click', function () {
       clearTodaySource();
+      clearTodayStrip();
       $('#todayHaveResult').hidden = true;
       $('#todayFormWrap').hidden = false;
       $('#todayExampleNote').hidden = false;
@@ -3180,12 +3225,72 @@
     });
   }
 
-  function openNewYearView() {
-    var have = !!lastResult;
+  /* v3.13: 기록 카드 「신년 운세」 → 그 사람의 생년월일시로 2027 신년운세 화면을 바로 연다 */
+  function clearNewYearSource() {
+    nySource = null;
+    var note = $('#newyearRecordNote');
+    if (note) { note.textContent = ''; note.hidden = true; }
+    var useBtn = $('#nyUseResult');
+    if (useBtn) useBtn.textContent = '이 사주로 신년운세 보기';
+  }
+
+  function showNewYearSourceNote(src) {
+    var note = $('#newyearRecordNote');
+    if (!note) return;
+    if (src && src.name) {
+      note.textContent = '기록 「' + src.name + '」으로 2027 신년운세를 보고 있습니다.';
+      note.hidden = false;
+    } else {
+      note.textContent = '';
+      note.hidden = true;
+    }
+  }
+
+  function openNewYearForRecord(rec) {
+    if (!rec || !rec.input) return false;
+    var r;
+    try { r = MR.compute(rec.input); } catch (e) { r = null; }
+    if (!r || !r.ok) {
+      toast('이 기록으로 신년운세를 계산하지 못했습니다. 저장된 출생 정보를 확인해 주세요.');
+      return false;
+    }
+    var an = null;
+    if (SA) { try { an = SA.analyze(r); } catch (e) { an = null; } }
+    if (!an) {
+      toast('구조 분석을 계산하지 못했습니다.');
+      return false;
+    }
+    var name = recordDisplayName(rec);
+    setView('newyear', { record: { id: rec.id || '', name: name, result: r, analysis: an } });
+    toast('「' + name + '」 기록으로 2027 신년운세를 열었습니다.');
+    return true;
+  }
+
+  function openNewYearView(src) {
     var haveBox = $('#nyHaveResult');
     var formWrap = $('#nyFormWrap');
+    var exNote = $('#nyExampleNote');
+    var useBtn = $('#nyUseResult');
+    if (src && src.result && src.analysis) {
+      /* v3.13: 기록에서 넘어온 경우 — 그 기록의 생년월일시로 2027 신년운세를 그린다 */
+      nySource = src;
+      nyResult = src.result;
+      nyAnalysis = src.analysis;
+      if (haveBox) haveBox.hidden = false;
+      if (formWrap) formWrap.hidden = true;
+      if (exNote) exNote.hidden = true;
+      if (useBtn) useBtn.textContent = '이 기록으로 신년운세 다시 보기';
+      var srcChips = $('#nyChartChips');
+      if (srcChips) srcChips.innerHTML = chartChipsHTML(src.result);
+      showNewYearSourceNote(src);
+      renderNewYearBody(src.result, src.analysis);
+      return;
+    }
+    clearNewYearSource();
+    var have = !!lastResult;
     if (haveBox) haveBox.hidden = !have;
     if (formWrap) formWrap.hidden = have;
+    if (!have && exNote) exNote.hidden = false;
     if (have) {
       var chips = $('#nyChartChips');
       if (chips) chips.innerHTML = chartChipsHTML(lastResult);
@@ -3208,12 +3313,18 @@
     setupPersonForm('nyQuickForm', 'ny', { year: 1992, month: 4, day: 5, hour: 12, minute: 0 });
     var useBtn = $('#nyUseResult');
     if (useBtn) useBtn.addEventListener('click', function () {
+      if (nySource) {
+        renderNewYearBody(nySource.result, nySource.analysis);
+        $('#nyFormWrap').hidden = true;
+        return;
+      }
       if (!lastResult) return;
       renderNewYearBody(lastResult, lastAnalysis || SA.analyze(lastResult));
       $('#nyFormWrap').hidden = true;
     });
     var otherBtn = $('#nyOtherBtn');
     if (otherBtn) otherBtn.addEventListener('click', function () {
+      clearNewYearSource();
       $('#nyHaveResult').hidden = true;
       $('#nyFormWrap').hidden = false;
       $('#nyExampleNote').hidden = false;
@@ -3227,6 +3338,7 @@
         setInlineError('#nyError', ['구조 분석을 계산하지 못했습니다.']);
         return;
       }
+      clearNewYearSource();
       nyResult = got.result;
       nyAnalysis = got.analysis;
       $('#nyFormWrap').hidden = true;
@@ -5006,6 +5118,7 @@
       '<div class="rec-actions">' +
       '<button class="btn primary small" data-act="view" type="button">다시 보기</button>' +
       '<button class="btn ghost small v312-rec-today" data-act="today" type="button" aria-label="' + esc(recordDisplayName(rec)) + ' 오늘의 운세 보기">오늘 운세</button>' +
+      '<button class="btn ghost small v313-rec-newyear" data-act="newyear" type="button" aria-label="' + esc(recordDisplayName(rec)) + ' 2027 신년운세 보기">신년 운세</button>' +
       '<button class="btn ghost small" data-act="rename" type="button">이름 수정</button>' +
       '<button class="btn ghost small" data-act="memo" type="button">메모 수정</button>' +
       '<button class="btn ghost small danger" data-act="delete" type="button">삭제</button>' +
@@ -5195,6 +5308,7 @@
       if (!rec) return;
       if (act === 'view') { openRecord(rec); return; }
       if (act === 'today') { openTodayForRecord(rec); return; }
+      if (act === 'newyear') { openNewYearForRecord(rec); return; }
       if (act === 'rename') {
         var mp0 = item.querySelector('.v39-memo-edit'); if (mp0) mp0.hidden = true;
         item.querySelector('.rec-rename').hidden = false;
@@ -5429,6 +5543,9 @@
         /* v3.12: v3.11의 마지막 백업 시각 메타 키도 함께 지워 「아직 백업 전」으로 돌아간다 */
         if (V312 && V312.clearBackupMeta) V312.clearBackupMeta();
         else if (V311) { V311.refreshMeta('rec'); V311.refreshMeta('set'); }
+        /* v3.13: 저장해 둔 카드 스타일 선택도 함께 지워 기본 말랑 라이트로 돌아간다 */
+        if (V313 && V313.clearLocalPrefs) V313.clearLocalPrefs();
+        else if (V22 && V22.resetStyle) V22.resetStyle();
         settings = { theme: 'light', font: 'normal', defaultTST: false, defaultJaSi: 'jo', persona: 'auto', roastIntensity: 5, autoSave: false };
         applyTheme(); applyFont(); syncSettingsUI(); applyDefaultsToForm(); renderHomeCharacter();
         confirmInput.value = '';
@@ -5438,7 +5555,7 @@
         if (prev) prev.hidden = true;
         renderRecords();
         refreshDataNote(prefix);
-        toast('이 기기의 분석 기록·설정·AI 키·마지막 백업 표시를 모두 삭제했습니다.');
+        toast('이 기기의 분석 기록·설정·AI 키·마지막 백업 표시·카드 스타일을 모두 삭제했습니다.');
       });
     }
   }
@@ -5801,6 +5918,7 @@
     renderRecords: renderRecords,
     openRecord: openRecord,
     openTodayForRecord: openTodayForRecord,
+    openNewYearForRecord: openNewYearForRecord,
     saveCurrentResult: saveCurrentResult,
     storage: ST,
     exporter: EX,
