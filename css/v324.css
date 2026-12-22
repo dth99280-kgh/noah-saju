@@ -1,0 +1,22 @@
+/* ============================================================
+   NOAH SAJU v3.24 — 2027 일간별 페이지 라이트 대비 보정
+   ------------------------------------------------------------------
+   v3.23 전수 스캔(v3.23은 앱 화면 104상태)에서 빠져 있던 정적 페이지
+   pages/2027/ilgan-*.html 10장을 같은 기준으로 스캔해 찾은 대비 결함만 고친다.
+   - 라이트 테마인데도 css/v13.css · css/v32-tone.css 가 어두운 테마용 색 리터럴
+     (#a9e6c9 · #f0b3a7)과 --gold(#E2683F)를 그대로 써서
+       .ilgan-tag '좋음' 1.26:1 · .ilgan-mark '좋은 달' 1.35:1
+       .ilgan-tag.care '조심' 1.58:1 · .ilgan-mark.care '조심' 1.61:1
+       .ilgan-kicker 3.34:1  (모두 4.5:1 미만)
+     이었다.
+   - 새 색을 만들지 않고 v3.2 라이트 토큰(각 테마에서 대비가 검증된 파스텔 잉크)
+     --mint-ink · --rose-ink · --peach-ink 로 글자색만 바꾼다.
+   - 테두리·바탕·크기·문구는 그대로 둔다.
+   css/v323.css 뒤(앱) · css/v32.css 뒤(일간 페이지 10장)에 로드한다.
+   ============================================================ */
+
+html[data-theme] .ilgan-kicker { color: var(--peach-ink); }
+html[data-theme] .ilgan-mark { color: var(--mint-ink); }
+html[data-theme] .ilgan-mark.care { color: var(--rose-ink); }
+html[data-theme] .ilgan-tag { color: var(--mint-ink); }
+html[data-theme] .ilgan-tag.care { color: var(--rose-ink); }
