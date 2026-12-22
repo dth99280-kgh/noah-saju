@@ -48,6 +48,7 @@
   var V318 = global.NOAH.SajuV318;
   var V319 = global.NOAH.SajuV319;
   var V320 = global.NOAH.SajuV320;
+  var V321 = global.NOAH.SajuV321;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -2717,7 +2718,8 @@
      v3.17: 카드 머리에 「짧게 보기 / 전체 보기」 토글(SajuV317). 상태는 화면 메모리에만 둔다(저장 안 함)
      v3.18: 카드 아래에 「하루씩 보기」 토글·하루 한 줄 목록 7개(SajuV318). 펼침 상태는 화면 메모리에만 둔다(기본 접힘)
      v3.19: 7줄 각각을 그 날의 일진 간지·십성과 기존 엔진의 날별 행동 조언으로 날별 고유 한 줄로 바꾼다(SajuV319.enhance)
-     v3.20: 그 7줄의 요일 어긋난 접두를 벗기고 「쉬운 말만 보기」면 십성 원어를 쉬운 말로 바꾼다(SajuV320.enhance) */
+     v3.20: 그 7줄의 요일 어긋난 접두를 벗기고 「쉬운 말만 보기」면 십성 원어를 쉬운 말로 바꾼다(SajuV320.enhance)
+     v3.21: 그 7줄 머리에 엔진 fit 값이 있으면 내게 부합 배지를 붙인다(SajuV321.enhanceFlow) */
   var todayFlowCtx = null;
   var todayFlowShort = false;
   var todayFlowDayOpen = false;
@@ -2810,6 +2812,10 @@
         });
       } catch (e) { /* 요일 보정·쉬운 말 연동 없이 v3.19 한 줄 그대로 */ }
     }
+    /* v3.21: 7줄 머리에 엔진 fit 값(dayFortune().fit.verdict)이 있는 줄만 부합 배지( SajuV321.enhanceFlow ) */
+    if (V321 && V321.enhanceFlow) {
+      try { V321.enhanceFlow(box); } catch (e) { /* 배지 없이 v3.20 7줄 그대로 */ }
+    }
     box.setAttribute('aria-label', '7일 흐름 · ' + flow.rangeLabel);
     box.hidden = false;
   }
@@ -2891,7 +2897,7 @@
     if (t.day.evidence) html += '<p class="tl-evidence" style="margin:0 0 8px;font-size:.78rem;color:var(--muted);line-height:1.55">' + esc(t.day.evidence) + '</p>';
     html += tlLayerLinkHTML(t);
     html += todayContextHTML(tl);
-    html += '<div class="today-do">';
+    html += '<div class="today-do" id="todayDo">';
     html += '<div class="box good"><b>하면 좋은 일</b><ul>' + t.day.do.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     html += '<div class="box bad"><b>피하면 좋은 일</b><ul>' + t.day.avoid.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
     html += '<div class="box check"><b>점검</b><ul>' + (t.checklist.length ? t.checklist : ['특이 점검 없음']).map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>';
@@ -2904,7 +2910,13 @@
     html += '</div>';
     html += '<div class="card"><p class="notice" style="margin:0">사주명리학은 과학적으로 검증된 미래 예측 수단이 아닙니다. 오늘의 운세는 원국과 그날 간지의 관계를 규칙으로 풀어 쓴 참고 자료이며, 특정 사건을 예고하지 않습니다.</p></div>';
     $('#todayBody').innerHTML = html;
-    if (V37 && V37.enhanceToday) { try { V37.enhanceToday(tl, result, analysis); } catch (e) { } }
+    var todayStory = null;
+    if (V37 && V37.enhanceToday) { try { todayStory = V37.enhanceToday(tl, result, analysis); } catch (e) { } }
+    /* v3.21: 오늘의 운세 본문 「하면 좋은 일 / 피하면 좋은 일 / 점검」 목록과 오늘 이야기 인용의
+       요일 어긋난 접두를 표시에서만 벗긴다( SajuV321.enhanceTodayBody — 실제 선택 날짜 기준, 원문은 data-v321-raw) */
+    if (V321 && V321.enhanceTodayBody) {
+      try { V321.enhanceTodayBody(todayViewDate, { story: todayStory, tl: tl }); } catch (e) { /* 보정 없이 엔진 원문 그대로 */ }
+    }
     todayFlowCtx = { result: result, analysis: analysis };
     var flowTodayKey = dateKeyOf(todayParts());
     var flowShownKey = date ? dateKeyOf(date) : null;

@@ -1,0 +1,37 @@
+/* ============================================================
+   NOAH SAJU v3.21 — 오늘의 운세 본문 요일 보정 · 「하루씩 보기」 부합 배지
+   ------------------------------------------------------------------
+   1) .v321-fit — 「하루씩 보기」 각 줄 머리 오른쪽의 내게 부합 배지
+      · 줄 머리(.v318-day-head) 안 날짜·요일·상태 칩과 같은 줄에 작은 알약으로 붙고,
+        좁은 화면에서는 줄 머리 안에서 자연스럽게 다음 줄로 접힌다.
+      · v3.19 data-v319-fit(dayFortune().fit.verdict) 값이 있는 줄에만 붙는다 — 값이 없으면 배지도 없다.
+      · 색은 v3.14 라이트 보정 토큰(--ok·--danger·--gold)과 다크 토큰(--text-dim 포함)만 쓴다 — 새 색 0.
+   2) 오늘의 운세 본문(#todayDo) 은 v3.18·v3.20 목록과 같은 글자 색을 그대로 쓴다 — 새 규칙 0.
+   css/v320.css 뒤에 로드한다.
+   ============================================================ */
+
+html[data-theme] .v321-fit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 18px;
+  margin-left: auto;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+html[data-theme] .v321-fit[data-v321-tone="favor"] { color: var(--ok); }
+html[data-theme] .v321-fit[data-v321-tone="against"] { color: var(--danger); }
+html[data-theme] .v321-fit[data-v321-tone="mixed"] { color: var(--gold); }
+html[data-theme] .v321-fit[data-v321-tone="neutral"] { color: var(--text-dim); }
+
+@media (max-width: 360px) {
+  html[data-theme] .v321-fit {
+    font-size: 0.62rem;
+    padding: 1px 5px;
+  }
+}
