@@ -3628,3 +3628,67 @@ GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saj
 | 라이브 스크린샷 4장 | `downloads/art/noah-saju-v320-live-light.png` · `noah-saju-v320-live-easy.png` · `noah-saju-v320-live-dark.png` · `noah-saju-v320-live-320.png` |
 
 커밋: `4f12a07`(코드) → 라이브 반영 확인. 문서 커밋은 이 장을 더한 뒤 별도로 올림.
+
+---
+
+# 56. v3.21 — 오늘의 운세 본문 요일 보정 · 「하루씩 보기」 부합 배지 (2026-12-22)
+
+계산 엔진(`saju-timeline.js`)·점수·명리 규칙·기존 문장·설정 JSON·백업 JSON 포맷(`saju-storage.js`)은 변경 0입니다. `tests/verify_v321.py` **59/59 통과**, 기존 49묶음 회귀 통과 + 신규 1묶음 = **50/50묶음**. github 커밋 `41999b0`.
+
+## 56-1. 무엇을 검증했나 (`verify_v321.py`, 59건)
+
+| 구역 | 확인 내용 |
+|---|---|
+| A. 정적 (14) | v321.css(v320.css 뒤)·saju-v321.js(v320.js 뒤·app.js 앞) · 푸터 NOAH SAJU v3.21 + `오늘의 운세 본문 요일 보정·하루씩 보기 부합 배지 v3.21`(v3.20~v3.12 내역 유지) · 카드 푸터 v3.21 · saju-v321.js VERSION 3.21.0·`DO_ID`·`FIT_CLASS`·`FIT_TONE`·`dateKeyOf`·`fixText`·`fixQuotes`·`fixItems`·`enhanceTodayBody`·`enhanceFlow`·`readTodayDo`·`readFlowFit` · 새 명리 계산·점수·확률·무작위·저장 없음(`Manseryeok`·`SajuAnalysis`·`SajuStorage`·`localStorage`·`export/import`·`fetch(`·`Math.random`·`pickRot`·점수·확률·등급·% 없음) · `SajuV320.fixWeekday`·`weekdayCharOfDate` 읽기만 · `data-v321-raw`·`data-v319-fit`·`#v37TodayStory`·`.v318-day-row` · saju-v320.js 무수정(3.20.0·v321 없음)·v319~v316 버전 유지 · saju-v37.js·엔진·저장·내보내기·타임라인·신년운세에 SajuV321/v321 없음 · app.js `V321 = global.NOAH.SajuV321`·`id="todayDo"`·`todayStory = V37.enhanceToday(tl, result, analysis)`·`V321.enhanceTodayBody(todayViewDate, { story: todayStory, tl: tl })`·`V320.enhance` 뒤 `V321.enhanceFlow(box)` · v321.css `.v321-fit`·`data-v321-tone`(favor/against/mixed/neutral)·`--ok`/`--danger`/`--gold`/`--text-dim`·360px 이하·새 `#hex` 없음·`fixed`/`!important` 없음 · sw.js CACHE_NAME `noah-saju-v3.21.0-1`·VERSION `3.21.0` · PRECACHE **125개**(css/v321.css·js/saju-v321.js·v320 포함·중복 0·실물 존재) · index.html 참조 전부 포함 · saju-v36 CACHE_NAME 일치·VERSION 3.6.0 · 레퍼런스 노트 `/workspace/research/saju-today-body-consistency-refs.md` 존재(1,500자 이상) |
+| B. 규칙 (9) | `fixText` 단위 8건 — `월요일 아침에 …`(금) → `아침에 …` · 같은 요일(월) 유지 · `월요일에 …` → `…` · `화요일부터 …`(수) → `…` · 요일 한 단어 → 실제 요일 · 요일 없는 문장 유지 · 빈 값 · 같은 토요일 유지 · `fixQuotes` 5건 — 인용 `“월요일 아침에 …”`만 `“아침에 …”`(1건)·다른 인용 `“표현과 생산”` 유지·같은 요일(월) 유지·요일 없는 인용 유지·인용 밖 문장 불변·인용 `“월요일”` → `“토요일”` · `dateKeyOf`(문자열·ISO·{y,m,d}·Date·빈 값·잘못된 값) · `weekdayCharOfDate`(12.22 화·12.25 금·12.21 월) · `fixItems` `{raw,text,fixed,removed}`·원문 보관 · **5명×90일 = 450일 전수 목록**: 2,239항목(하면 좋은 일 900·피할 일 889·점검 450) · 요일 접두 49(전부 하루 첫 항목) · 어긋남 45 보정 · 같은 요일 4 유지 · 피할 일·점검 접두 0 · 보정 뒤 어긋남 0 · 조사 잔여 0 · 빈 항목 0 · 쌍공백 0 · 원문 손실 0 · **같은 450일 「오늘 이야기」 2문단 인용**: 45일 45건 보정 · 인용 어긋남 0 · 인용 밖 변경 0 · 조사 잔여 0 · 어미(예요/이에요) 받침 정합 위반 0 · 합성 DOM `enhanceTodayBody`(12.25 금: li `아침에 …`·`data-v321-raw` 원문·fixed 1·removed 월요일·kind do·컨테이너 date·fixed-count 1·이야기 2문단 인용·읽어 주기 `st.text` 보정) · 두 번 실행 중복 벗김 0·같은 요일(12.21 월) 원문 유지·고정 0·잘못된 날짜 null · 합성 카드 `V318.mount`→`V319.enhance`→`V320.enhance`→`V321.enhanceFlow`: 7줄 배지 7개·배지 = `data-v319-fit`·tone `favor/neutral/favor/favor/mixed/against/against`·두 번 실행 중복 0·줄 aria·조언 불변·fit 없는 줄 배지 없음(6개)·빈 카드 0 |
+| C. 화면 (15) | 390×844·시계 2026-12-22 10:00 고정 · 오늘(기헌 12.22 화): `#todayDo` 1개·`data-v321-date` 2026-12-22·고정 0·본문 요일 불일치 0·이야기 인용 요일 0·목록 5항목 = 엔진 `dayFortune(do/avoid/checks)`+보정 규칙 일치·원문 보관 · 기본 접힘 목록 DOM 7줄·배지 7개·fit 엔진 일치 · 날짜 입력 12.25(금): `아침에 잘한 것을 한 번 기록으로 남기기`(원문 `월요일 아침에 …`·removed 월요일·고정 1)·목록 일치·본문 요일 불일치 0·이야기 `“아침에 …”`·`storyFixed 1` · 12.25 조사·맞춤법 어색함 0·다른 4항목 원문 그대로 · 날짜 입력 12.24(목): 고정 0·data-v321-date 갱신·이전 12.25 보정 잔존 0 · 7일 스트립 12.25 클릭: 이동·고정 1·이야기 인용 보정 · 「오늘로」: 12.22 복귀·고정 0 · 하루씩 보기 펼침: 7줄·배지 7개·엔진 fit `부합·중립·부합·부합·견제·어긋남·어긋남`·tone 일치 · 배지 가독성: 390 줄 75px·44px↑·2줄 이내·줄 넘침 0·머리 줄 18~20px·배지 18px 높이·행 안·aria v3.20 그대로 · 하루씩 보기 줄 12.25(금) 클릭: 날짜 카드 `2026-12-25 (금)`·고정 1·새 창 배지 7개·엔진 일치 · 줄 12.24(목) 클릭: 고정 0·배지 7개 유지 · 「쉬운 말만 보기」 켜기: 배지 7개 유지·본문 요일 불일치 0·줄 aria `경쟁/압박 기운` 갱신·2줄 이내 → 끄기: 원어 aria 복귀 · 기록 모드(민지 12.22 화): `아침에 만들어 둔 것 하나를 밖으로 꺼내 보기`(원문 `월요일 아침에 …`)·고정 1·이야기 인용 `“아침에 …”`·본문 요일 불일치 0·기록 안내·배지 7개 엔진 일치 · 민지 grammar 어색함 0·목록 일치 |
+| D. 날짜 바뀜 (2) | 새 컨텍스트·민지 기록 모드·시계 2026-12-22 10:00 → 12-23 09:00 + `visibilitychange`: `2026-12-23 (수)` 자동 갱신·「하면 좋은 일」 `아침에 말로 낸 아이디어 하나를 눈에 보이게 만들기`(원문 `월요일 아침에 …`)·고정 1·이야기 인용 보정·본문 요일 불일치 0·목록 엔진 일치 · 날짜 바뀜 중 콘솔 오류 0 |
+| E. 대비·넘침 (12) | 라이트 `#view-today` 전체 0(배지 포함)·`#todayWeekFlow` 카드 단독 0 · 라이트 배지 computed 7개 4.5:1 이상(강조 줄 포함) · 라이트 390 펼침 넘침 0·줄 44px↑·2줄 이내·배지 7개 행 안 · 320×568 펼침(기헌 12.25 금) 넘침 0·줄 44px↑·2줄 이내·배지 7개 화면 안·머리 줄 24px 이하·`아침에 …` 보정·본문 요일 불일치 0 · 다크 전환 · 다크 `#view-today` 0·`#todayWeekFlow` 0 · 다크 배지 computed 7개 4.5:1 이상 · 다크 390 펼침 넘침 0·44px↑·2줄 이내·배지 7개 행 안·본문 요일 불일치 0 · 다크 쉬운 말 `#view-today` 0·배지 7개 유지 · 대비 합계 0 |
+| F. 스크린샷·콘솔 (7) | 로컬 스크린샷 6장(`v321-flow-fit-light-390.png`·`v321-today-do-light-390.png`·`v321-today-do-fixed-light-390.png`·`v321-today-do-dark-390.png`·`v321-flow-fit-320.png`·`v321-today-do-320.png`) · 콘솔 오류 0 |
+
+## 56-2. 실측
+
+| 항목 | 값 |
+|---|---|
+| 전수(5명×90일 = 450일) 하루 목록 | 2,239항목(하면 좋은 일 900·피할 일 889·점검 450) · 요일 접두 49(전부 「하면 좋은 일」 첫 항목) · **어긋남 45 보정 → 0** · 같은 요일 4 유지 · 피할 일·점검 접두 0 · 조사 잔여 0·빈 항목 0·쌍공백 0·원문 손실 0 |
+| 전수 450일 「오늘 이야기」 2문단 인용 | 45일 45건 보정 → 인용 요일 어긋남 **0** · 인용 밖 글자 변경 0 · 조사 잔여 0 · 어미(예요/이에요) 정합 위반 0 |
+| 기헌 2026-12-25(금) | 「하면 좋은 일」 ① `아침에 잘한 것을 한 번 기록으로 남기기`(원문 `월요일 아침에 …`) ② `밝고 따뜻한 사람과 시간 보내기` · 「피하면 좋은 일」 `여럿이 모였을 때 생각을 정리하지 않고 내보내기`·`저녁에 내 몫을 말 없이 넘겨짚기` · 이야기 2문단 `… 오늘 하면 좋은 일은 “아침에 잘한 것을 한 번 기록으로 남기기”, “밝고 따뜻한 사람과 시간 보내기”예요. …` |
+| 민지 2026-12-22(화) | 「하면 좋은 일」 ① `아침에 만들어 둔 것 하나를 밖으로 꺼내 보기`(원문 `월요일 아침에 …`) ② `밝고 따뜻한 사람과 시간 보내기` · 이야기 인용 `“아침에 만들어 둔 것 하나를 밖으로 꺼내 보기”` |
+| 민지 2026-12-23(수) 자정 갱신 | `아침에 말로 낸 아이디어 하나를 눈에 보이게 만들기`(원문 `월요일 아침에 …`) · 고정 1 · 이야기 인용 보정 |
+| `fit` 값 분포(450일, `dayFortune().fit.verdict`) | 부합 108 · 부분 부합 53 · 혼재 104 · 견제 39 · 어긋남 130 · 중립 16 (값 없음 0) |
+| 기헌 12.19~12.25 배지 | `부합`·`중립`·`부합`·`부합`·`견제`·`어긋남`·`어긋남` = `data-v319-fit` = 엔진 `fit.verdict` · tone `favor/neutral/favor/favor/mixed/against/against` · 배지 18px 높이 |
+| 줄 크기·높이 | 390 펼침 줄 328×75px(머리 줄 18px, 배지 36~47×18px) · 320 머리 줄 24px 이하 · `.v318-day-advice` 2줄 이내 · 문서·내부·줄 넘침 0 |
+| 대비(4.5:1) | 라이트·다크 `#view-today`·`#todayWeekFlow` 위반 **0** · 배지 computed 7개 모두 4.5:1 이상(Light `favor #17624F`·`mixed #A9431F`·`against #9E3658`·`neutral #574B48` / Dark 토큰) |
+| `%` 숨김 토막 보존 | li 첫 글자 노드의 접두만 벗겨 v3.7/V33 `markExpertExtra` 의 `<data class="v32-hide-easy">` 유지 — verify_v37 77/77(수정 전 76/77로 회귀 발견 → 수정) |
+
+## 56-3. 한계·유의
+
+- **실기기 미검증**: 390×844·320×568 Chromium 뷰포트 에뮬레이션 + Playwright 고정 시계까지. 안드로이드 실기기에서 배지 터치·44px 체감·줄바꿈·다크/라이트 색·읽어 주기는 사용자 확인 필요.
+- **요일 보정은 표시층만**: 엔진 `dayFortune().do/avoid/checks` 원문과 계산 결과·저장/백업 JSON 은 그대로. 표시 글자만 보정하고 원문은 `data-v321-raw`·`data-v321-removed` 에 남깁니다.
+- **부합 배지는 보이는 글자만**: 줄 버튼 `aria-label` 은 v3.20 계약을 그대로 유지해 배지 값을 `aria-label` 에 넣지 않았습니다.
+- **배지 색 의미 묶음**: `혼재`·`견제` = `mixed`(`--gold`), `중립` = `neutral`(`--text-dim`) · 색만으로 구분하지 않고 엔진 verdict 글자를 그대로 적습니다.
+- **li 글자 노드 보존**: li 전체를 `textContent` 로 다시 쓰지 않고 첫 글자 노드의 요일 접두만 벗깁니다 — v3.7/V33 `markExpertExtra` 의 `%`·한자 숨김 토막 유지(쉬운 말만 보기에서 `%` 0).
+- **레퍼런스 노트**: `/workspace/research/saju-today-body-consistency-refs.md` — GOV.UK Design System Dates · GOV.UK style guide · NN/G Consistency & Standards · NN/G 10 Usability Heuristics · 국립국어원 온라인가나다 날짜 표기·요일 띄어쓰기 · WORDWEAVER·Hanguljo · WAI SC 1.4.1 Use of Color · SC 1.4.3 Contrast (Minimum) · SC 2.5.3 Label in Name · WAI G211, 공개 페이지 발췌·결제 0·로그인 0.
+- **기존 테스트 정합**: verify_v17~v320 푸터·카드 버전 문자열과 sw 캐시 이름 `noah-saju-v3.21.0-1`·VERSION `3.21.0`, PRECACHE 기대 125개 갱신(verify_v320 의 v3.20 모듈 VERSION `3.20.0` 단언은 유지). `tests/run_all.sh` 50묶음. 공유 컨테이너 프로세스 한도로 verify_v315·v317·v318 이 일시에 `can't start new thread`/`Target crashed` 로 끊겨 단독 재시도로 통과했고 코드 실패는 없었습니다.
+
+## 56-4. 라이브 검증 (v3.21, 커밋 `41999b0`)
+
+GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인.
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` · `css/v321.css` · `js/saju-v321.js` · `css/v320.css` · `js/saju-v320.js` · `css/v318.css` · `js/saju-v318.js` · `sw.js` HTTP | **200 / 200 / 200 / 200 / 200 / 200 / 200 / 200** |
+| `sw.js` | CACHE_NAME `noah-saju-v3.21.0-1` · VERSION `3.21.0` · PRECACHE 125개(v321.css·saju-v321.js 포함) |
+| 버전·앱 로드 | SajuV321 3.21.0 · SajuV320 3.20.0 · SajuV36.CACHE_NAME 일치 · 푸터 NOAH SAJU v3.21 + `오늘의 운세 본문 요일 보정·하루씩 보기 부합 배지 v3.21` + v3.20 내역 유지 |
+| 오늘(기헌 12.22 화) | `#todayDo` 1개·`data-v321-date` 2026-12-22·고정 0·본문 요일 불일치 0·목록 5항목 = 라이브 엔진 `dayFortune(do/avoid/checks)`+보정 규칙 일치·원문 보관 |
+| 날짜 입력 12.25(금) | 「하면 좋은 일」 `아침에 잘한 것을 한 번 기록으로 남기기`(원문 `월요일 아침에 …` 보관·removed 월요일·고정 1) · 「오늘 이야기」 `“아침에 잘한 것을 한 번 기록으로 남기기”` · 본문 `월요일` 0 · 조사 어색함 0 · 다른 4항목 원문 그대로 · 목록 엔진 일치 |
+| 하루씩 보기 펼침(12.25 중심 창 12.22~12.28) | 7줄·배지 7개 = `data-v319-fit` = 라이브 엔진 `fit.verdict`(부합·견제·어긋남·어긋남·부분 부합·어긋남·혼재) · tone 일치 · 44px↑·2줄 이내·줄 넘침 0 · 읽는 줄 `12.25 (금) … 지금 보는 날` aria v3.20 그대로 |
+| 320×568(12.25 금) | 문서·줄 글자 넘침 0 · `아침에 잘한 것을 …` 보정 · 본문 요일 불일치 0 · 배지 7개 행 안 · 44px↑·2줄 이내 |
+| 다크 | 다크 전환 · `#view-today` 전체 4.5:1 미만 0(배지 포함) |
+| 기록 모드(민지 12.22 화) | `아침에 만들어 둔 것 하나를 밖으로 꺼내 보기`(원문 `월요일 아침에 …`)·고정 1 · 이야기 인용 보정 · 본문 요일 불일치 0 · 배지 7개 · 안내 `기록 「민지」로 오늘의 운세를 보고 있습니다.` |
+| 라이트 | `#view-today` 전체 4.5:1 미만 0(배지 포함) |
+| 콘솔·HTTP | 콘솔 오류 0 · 4xx/5xx 0 |
+| `live_v321_check.py` | **25/25 통과** |
+| 라이브 스크린샷 3장 | `downloads/art/noah-saju-v321-live-do-avoid-light.png` · `noah-saju-v321-live-do-avoid-dark.png` · `noah-saju-v321-live-320.png` |
+
+커밋: `41999b0`(코드) → 라이브 반영 확인. 문서 커밋은 이 장을 더한 뒤 별도로 올림.
