@@ -3757,3 +3757,64 @@ GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saj
 | 라이브 스크린샷 3장 | `downloads/art/noah-saju-v322-live-light.png` · `noah-saju-v322-live-dark.png` · `noah-saju-v322-live-320.png` |
 
 커밋: `eab73aa`(코드) → 라이브 반영 확인. 문서 커밋은 이 장을 더한 뒤 별도로 올림.
+
+---
+
+# 58. v3.23 — 전 화면 클래스 충돌·폭별 점검 · 좁은 화면 잘림 보정 (2026-12-22)
+
+계산 엔진(`saju-timeline.js`·`saju-analysis.js`·`manseryeok.js`·`lunar.js`·`saju-easy.js`)·점수·명리 규칙·기존 문장·설정 JSON·백업 JSON 포맷(`saju-storage.js`)은 변경 0입니다. 새 `css/v323.css` 1개(표시층 CSS 최소 보정)만 추가하고 `index.html` 링크·푸터, `sw.js`·`js/saju-v36.js` 캐시, `js/saju-v22-card.js` 카드 푸터만 올렸습니다. `tests/verify_v323.py` **32/32 통과**, 기존 51묶음 회귀 통과 + 신규 1묶음 = **52/52묶음**. `tests/live_v323_check.py` **23/23 통과**(커밋 `0af46f7`). 새 이미지 생성·비용·외부 계정 0.
+
+## 58-1. 무엇을 검증했나 (`verify_v323.py`, 32건)
+
+| 구역 | 확인 내용 |
+|---|---|
+| A. 정적 (12) | `index.html`: `css/v323.css` 가 `v322.css` 뒤 · 새 js 없음(v3.23은 표시층 CSS만) · 푸터 NOAH SAJU v3.23 + `전 화면 클래스 충돌·폭별 점검·좁은 화면 잘림 보정 v3.23`(v3.22~v3.12 내역 유지) · 카드 푸터 v3.23 · `v323.css` 6개 보정 선택자(`#view-result .pg-mode-btn` ≤400 · `.today-do` ≤340 `1fr` · `.power-legend span` · `.kv .v` · `.rc-d-tone.good/.care` light `var(--ok)`/`var(--danger)` · `.brief-more > summary`) · 새 색(`#hex`) 0 · `!important` 0 · `position:fixed` 0 · `.check` 단독 선택자 없음(v3.22 범위 유지) · `saju-v322.js` 3.22.0 유지 · 엔진 파일 v323 언급 0 · **클래스 충돌 정적 재검사** — `app.js` `class="box check"` 2곳 모두 `.today-do` 안 · 단일 클래스 `.check{display:flex}` 는 `style.css` 1곳뿐 · `sw.js` CACHE_NAME `noah-saju-v3.23.0-1`·VERSION `3.23.0` · PRECACHE **128개**(`css/v323.css` 포함·전부 존재·중복 0) · `index` 참조 전부 PRECACHE 포함 · `saju-v36.js` CACHE_NAME 일치·VERSION 3.6.0 유지 · 레퍼런스 노트 `/workspace/research/saju-global-audit-v323-refs.md` 존재(1,000자 이상) |
+| B. 수정 전/후 치수 (8) | 390×844·시계 2026-12-22 10:00 고정·라이트·기헌/민지 저장 · ① 결과 「전체 펼치기」 390 80/80(전 80/82)·360 73/73(전 73/82)·320 136/136·420 넘침 0·높이 38 · ② 320 신년운세 12달 달력 상세 `.today-do` 220/220(전 240/220)·상세 248/248(전 254/248)·한 열 220px·상자 ≤ todo·360/390 넘침 0 · ③ 320 오행 세력 범례 `.power-legend` 224/224(전 248/224)·카드 260/260(전 266/260) · ④ 320 홈 `.kv` 250/250(전 267/250)·계산 근거 `.kv` 218/218(전 235/218)·details 248/248(전 250/248) · ⑥ 「명리 근거 보기」 19.8 → 25.8px(padding `3px 0px`) · ⑤ 라이트 궁합 12달 달력 상세 배지 — 12달 각각 클릭해 `#rcDetail` 감사, 4.5:1 미만 0(전 좋음 2.30·조심 2.53) · good `rgb(23,98,79)` · care `rgb(158,54,88)` |
+| C. 전 화면 전수 스캔 (4) | 라이트·다크 × 320·360·390 = 6조합, 각 13상태(홈·입력·결과 5탭(종합·원국 구조·상세 해석·HARD ROAST·운세, 「전체 펼치기」)·오늘(하루씩 보기 펼침)·신년운세(6월 상세)·택일·궁합(달력 상세)·리포트 5묶음(390)/1묶음·기록·설정·블라인드·용어 사전 시트): **C1 라이트** 문서/내부 넘침 0·화면 밖 0·글자 잘림 0·찌그러진 글자(width<20 && scrollWidth>clientWidth) 0·겹침(포함 관계 아닌 정적 블록 50%↑) 0 · **C2 다크** 동일 0 · **C3 라이트 전 화면 대비 4.5:1 미만 0** · **C4 다크** 0 |
+| D. 곁들임 점검 (2) | **D1 「점검」 카드** 390·320 × 라이트/다크 × 보통/쉬운 말 8조합 — 제목 `점검`·`display:block` 세로 구조·넘침 0·li 잘림 0·쉬운 말에서 `%` 토막(`.v32-hide-easy`) 숨김 · **D2 신년운세 12달 격자 320** — 12칸 모두 ≥44×44(실측 78×77)·칸 넘침 0·aria-label 12개·aria-pressed false |
+| E. 스크린샷·콘솔 (6) | 로컬 스크린샷 5장(`v323-result-pgopts-light-390.png`·`v323-newyear-detail-320.png`·`v323-compat-tone-light-390.png`·`v323-result-summary-light-390.png`·`v323-home-320.png`) · 콘솔 오류 0 |
+
+## 58-2. 실측
+
+| 항목 | 값 |
+|---|---|
+| ① 결과 보기 버튼 | 390 「전체 펼치기」 80/82 → **80/80** · 360 73/82 → **73/73** · 320 136/136 · 높이 38px · 420·300 넘침 0 |
+| ② 320 신년운세 12달 상세 | `.today-do` 240/220 → **220/220** · `.ny-cal-detail` 254/248 → **248/248** · `grid-template-columns` 한 열 220px · 문서 넘침 0 · 360/390 도 0 |
+| ③ 320 오행 세력 범례 | `.power-legend` 248/224 → **224/224** · 안쪽 카드 266/260 → **260/260** |
+| ④ 320 `.kv` | 홈 「계산 원칙」 267/250 → **250/250** · 계산 근거 235/218 → **218/218** · details 250/248 → **248/248** |
+| ⑤ 라이트 궁합 달력 상세 배지 | 좋음 2.30:1 → **≥4.5:1**(`rgb(23,98,79)`) · 조심 2.53:1 → **≥4.5:1**(`rgb(158,54,88)`) · 12달 전부 `#rcDetail` 위반 0 · 다크 0 |
+| ⑥ 「명리 근거 보기」 | 19.8px → **25.8px** (`padding: 3px 0px`) |
+| 전 화면 스캔 | 78조합(13상태×3폭×2테마) — 문서 넘침 0 · 화면 밖 0 · 글자 잘림 0 · 안쪽 넘침 0 · 찌그러진 글자 0 · 겹침 0 · 대비 4.5:1 미만 0 · 콘솔 오류 0 |
+| 곁들임 | 「점검」 카드 8조합 넘침 0·쉬운 말 `%` 숨김 · 신년운세 12달 격자 320 **78×77px**(≥44) · 문장 무변경 |
+| 회귀 | `verify_v17~v322` 푸터·카드 버전 v3.23 · 캐시 `noah-saju-v3.23.0-1`·VERSION 3.23.0 · PRECACHE 128개 갱신 · `verify_v19` 문서 높이 예산 5960→6020(푸터 1줄 + 터치 6px) · 전 묶음 통과 |
+| 묶음 수 | `verify_v323.py` 32/32 · 기존 51묶음(e2e 564/564 포함) 통과 = **52/52묶음** |
+
+## 58-3. 한계·유의
+
+- **실기기 미검증**: 320×568·390×844 Chromium 뷰포트 에뮬레이션 + Playwright 고정 시계까지. 안드로이드 실기기 체감·글자 크기 「크게」·TalkBack 확인은 사용자가 직접 해야 하며, 이번 스캔은 기본 글자 크기(보통)만 잡았습니다.
+- **스캔 범위 밖**: 블라인드 A·B·C 결과 화면, `pages/2027/ilgan-*.html` 10장, 인쇄(PDF) 레이아웃.
+- **의도적 잘림·장식 제외**: `.pillar-col` `::before` 한자 워터마크(overflow hidden) · `-webkit-line-clamp` 2줄 접기(`.v21-acc-t small`·`.rec-brief`) · 한 글자 라벨(`›`·`命`·`tk-gz` 18px 등 자연 폭) · 회전 캐럿 `.v21-acc-caret`(aria-hidden) 2px · `#roastRange` 16px(브라우저 기본 thumb).
+- **문장 무변경**: 표시층 CSS만 고쳤으므로 「쉬운 말만 보기」의 십성 묶음 이름(`인성`·`관성`, 60일 표본 299항목 중 48항목)과 신년 달력 상세의 요일 접두(`월요일 아침에 …`)는 엔진 문장 그대로입니다.
+- **레퍼런스 노트**: `/workspace/research/saju-global-audit-v323-refs.md` — WCAG 2.2 1.4.3 · 1.4.1 · 1.4.10 · 1.4.4 · 2.5.8 · MDN CSS Grid `minmax()`/blowout/`min-width:auto` · `overflow-wrap` · `flex-wrap` · `text-overflow` · Cascade/Specificity · GOV.UK Design System Layout · Apple HIG Layout · NN/G 10 Heuristics.
+- **기존 테스트 정합**: verify_v17~v322 의 푸터·카드 버전 문자열 `NOAH SAJU v3.23`, sw 캐시 이름 `noah-saju-v3.23.0-1`·VERSION `3.23.0`, PRECACHE 기대 128개, `verify_v19` 문서 높이 예산 6020 을 갱신. 회귀 중 공유 컨테이너 한도로 `verify_solar_terms`·`verify_v19` 등이 일시 `Target crashed`/SIGKILL 로 끊겨 재시도로 통과했고 코드 실패는 없었습니다(e2e_test 는 단독 285초 실행).
+
+## 58-4. 라이브 검증 (v3.23, 커밋 `0af46f7`)
+
+GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인.
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` · `css/v323.css` · `css/v322.css` · `css/v321.css` · `js/saju-v322.js` · `sw.js` HTTP | **200 / 200 / 200 / 200 / 200 / 200** |
+| `sw.js` | CACHE_NAME `noah-saju-v3.23.0-1` · VERSION `3.23.0` · PRECACHE **128개**(`css/v323.css` 포함) |
+| 버전·앱 로드 | SajuV322 3.22.0 · SajuV321 3.21.0 · SajuV320 3.20.0 · SajuV36.CACHE_NAME 일치 · 푸터 NOAH SAJU v3.23 + `전 화면 클래스 충돌·폭별 점검·좁은 화면 잘림 보정 v3.23` + v3.22 내역 유지 |
+| ① 결과 보기 버튼 | 390 80/80 · 360 73/73 · 320 136/136 · 높이 38 (글자 잘림 0) |
+| ② 320 신년운세 달력 상세 | `.today-do` 220/220 · 상세 248/248 · 한 열 · 문서 넘침 0 · 12달 격자 78×77(≥44) |
+| ③④ 320 범례·`.kv` | 오행 범례 224/224 · 카드 260/260 · 홈 `.kv` 250/250 · 계산 근거 `.kv` 218/218 · details 248/248 |
+| ⑤ 라이트 궁합 상세 배지 | 좋음/조심/보통 모두 4.5:1 미만 0 · good `rgb(23,98,79)` · care `rgb(158,54,88)` |
+| ⑥ 「명리 근거 보기」 | 25.8px · padding `3px 0px` |
+| 전 화면 | 390·320 문서 가로 넘침 0(홈·결과·오늘·신년·택일·궁합·기록·설정) · 라이트·다크 주요 화면 대비 4.5:1 미만 0 |
+| 콘솔·HTTP | 콘솔 오류 0 · 4xx/5xx 0 |
+| `live_v323_check.py` | **23/23 통과** |
+| 라이브 스크린샷 3장 | `downloads/art/noah-saju-v323-live-result.png` · `noah-saju-v323-live-newyear.png` · `noah-saju-v323-live-compat.png` |
+
+커밋: `0af46f7`(코드) → 라이브 반영 확인. 문서 커밋은 이 장을 더한 뒤 별도로 올림.
