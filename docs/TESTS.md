@@ -3692,3 +3692,68 @@ GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saj
 | 라이브 스크린샷 3장 | `downloads/art/noah-saju-v321-live-do-avoid-light.png` · `noah-saju-v321-live-do-avoid-dark.png` · `noah-saju-v321-live-320.png` |
 
 커밋: `41999b0`(코드) → 라이브 반영 확인. 문서 커밋은 이 장을 더한 뒤 별도로 올림.
+
+---
+
+# 57. v3.22 — 점검 카드 정렬 · 상단 바 여백 · 「하루씩 보기」 aria 보강 (2026-12-22)
+
+계산 엔진(`saju-timeline.js`)·점수·명리 규칙·기존 문장·설정 JSON·백업 JSON 포맷(`saju-storage.js`)은 변경 0입니다. `tests/verify_v322.py` **44/44 통과**, 기존 50묶음 회귀 통과 + 신규 1묶음 = **51/51묶음**. `tests/live_v322_check.py` **26/26 통과**(커밋 `eab73aa`). 새 이미지 생성·비용·외부 계정 0.
+
+## 57-1. 무엇을 검증했나 (`verify_v322.py`, 44건)
+
+| 구역 | 확인 내용 |
+|---|---|
+| A. 정적 (14) | `css/v322.css`(v321.css 뒤)·`js/saju-v322.js`(v321.js 뒤·app.js 앞) · 푸터 NOAH SAJU v3.22 + `점검 카드 정렬·상단 바·하루씩 보기 aria 보강 v3.22`(v3.21~v3.12 내역 유지) · 카드 푸터 v3.22 · `SajuV322.VERSION '3.22.0'`·`labelWithFit`·`enhanceFlow`·`readFlowAria`·`NH.SajuV322` · 새 명리 계산·점수·저장·무작위 없음 · v321 3.21.0·v320 3.20.0 무수정 · app.js V321.enhanceFlow 뒤 V322.enhanceFlow · saju-v32.js setEasyOnly 의 V320.syncEasy 뒤 V322 · v322.css 점검 카드(display block·cursor default)·상단 바 미디어쿼리(660·560·400)·새 색 없음·fixed/!important 없음 · sw.js CACHE_NAME `noah-saju-v3.22.0-1`·VERSION `3.22.0` · PRECACHE **127개**(v322.css·saju-v322.js·v321·v320 포함·전부 존재·중복 0) · index 참조 전부 PRECACHE 포함 · saju-v36 CACHE_NAME 일치 · 레퍼런스 노트 `/workspace/research/saju-header-card-polish-refs.md` 존재(1,000자 이상) |
+| B. 규칙 (3) | `labelWithFit` 단위 6건 — 오늘·지금 보는 날 앞에 fit 삽입(`12.22 (화), 답답, 부합, 오늘, 지금 보는 날. …`) · 다른 날은 상태 뒤(`12.19 (토), 묶임, 부합. …`) · fit 없으면 그대로 · 빈 라벨 `''` · 이미 값이 있으면 중복으로 넣지 않음 · `부분 부합` 그대로. 합성 카드 `V318.mount → V319.enhance → V320.enhance → V321.enhanceFlow → V322.enhanceFlow`: 7줄 모두 fit 포함 aria(머리 셋째 칸 = fit)·배지 = fit·V320 기본 aria 와 다름(7줄) · 두 번 실행해도 aria·배지 중복 0 · fit 지운 줄은 배지·aria 값 제거되고 원래 aria 복귀(6개) · V320 이 쉬운 말로 aria 를 다시 쓴 뒤에도 fit 유지(`12.19 (토), 묶임, 부합. 정묘일 · 압박/기회 기운 — …`) · 빈 상자 0 |
+| C. 화면 (10) | 390×844·시계 2026-12-22 10:00 고정 · 기헌/민지 기록 저장 후 오늘의 운세: `.today-do` 3상자 모두 `display:block`·제목 아래 목록·제목 왼쪽 = 목록 왼쪽·점검 제목 폭 292px(변경 전 26px 가로 배치)·cursor 기본 · 390 상자·목록 화면 안·간격 6px · 상단 바 390: `.v32-who`·`.brand-sub` 숨김·헤더·문서 넘침 0·브랜드 오른쪽 148.3 ≤ 도구 왼쪽 157.3 · 도구 오른쪽 323.3 ≤ 378 · 하루씩 보기 접힘 7줄 DOM aria 에 fit · 펼침 7줄 aria 머리 `날짜, 상태, fit[, 오늘][, 지금 보는 날].`·12.22 줄 `12.22 (화), 답답, 부합, 오늘, 지금 보는 날. 경오일 · 겁재·편관 — 퇴근길에 내 몫을 말로 분명히 해 두기.`·12.19 줄 `12.19 (토), 묶임, 부합. 정묘일 · 편관·편재 — 아침에 지킬 규칙과 줄일 규칙을 나눠 보기.`·줄 44px↑ · `readFlowAria` 7줄 fit = 배지 = aria 값 · 「쉬운 말만 보기」 켜기: fit 유지 + `12.22 (화), 답답, 부합, 오늘, 지금 보는 날. 경오일 · 경쟁/압박 기운 — …`·원어 십성 0 → 끄기: 원어 복귀 + fit 유지·앞 7줄과 같은 aria · 줄 클릭 12.25(금): 새 창(12.22~12.28) 7줄 aria 에 fit 유지·12.22 줄 `12.22 (화), 답답, 부합, 오늘. …`·12.25 줄 `12.25 (금), 묶임, 어긋남, 지금 보는 날. …` |
+| D. 상단 바 중간 폭 (1) | 360·420·480·560·561·660·661·768 — 헤더·문서 넘침 0 · 브랜드·도구 겹침 0 · 이름은 보일 때 잘림 0(폭 ≥ 글자 폭) · 부제는 보일 때 겹침 0 |
+| E. 대비·넘침·320·다크 (8) | 라이트 `#view-today` 전체 4.5:1 미만 0 · `#todayDo` 3상자 단독 0 · 라이트 390 문서·`#view-today` 넘침 0·점검 상자 `display:block` · 320×568: 상단 바 넘침 0·`.v32-who` 숨김·브랜드·도구 안 겹침·문서·`#view-today` 넘침 0 · 320 점검 카드 세로 정렬(제목 폭 222px = 다른 상자)·7줄 aria fit 유지 · 다크 `#view-today` 0 · `#todayDo` 0 · 다크 390 점검 카드 세로·상단 바 넘침 0·aria fit · 다크 쉬운 말 `#view-today` 0·aria fit · 대비 합계 비활성 제외 0 |
+| F. 스크린샷·콘솔 (6) | 로컬 스크린샷 5장(`v322-check-light-390.png`·`v322-do-light-390.png`·`v322-header-light-390.png`·`v322-check-dark-390.png`·`v322-check-320.png`) · 콘솔 오류 0 |
+
+## 57-2. 실측
+
+| 항목 | 값 |
+|---|---|
+| 점검 카드(390) | 변경 전 `display:flex`·제목 폭 26px·목록 왼쪽 85px → 변경 후 `display:block`·제목 폭 292px(다른 두 상자와 같음)·목록 왼쪽 50px·`b.bottom` 3830.7 ≤ `ul.top` 3836.7(간격 6px)·cursor `default` |
+| 점검 카드(320) | 3상자 `display:block` · 제목 폭 222px · 간격 6px · 문서·`#view-today` 넘침 0 |
+| 상단 바 390 | `.v32-who` `display:none`("기헌 님" 39px → 0, 변경 전 1.5px 잘림) · `.brand-sub` `display:none` · 브랜드 12~148.3px · 도구 157.3~323.3px · 헤더 `scrollWidth` 390 = `clientWidth` 390 |
+| 상단 바 320 | 브랜드 12~144px · 도구 153~292px · 헤더·문서 넘침 0 |
+| 상단 바 중간 폭 | 360(브랜드 12~148·도구 157~325) · 420·480·560(도구 170~392) · 561(도구 263~543·이름 39px) · 660(도구 362~642) · 661(부제 보임·도구 363~643) · 768(도구 470~750) — 전부 넘침 0·겹침 0 |
+| 하루씩 보기 aria(기헌 12.19~12.25) | fit `부합`·`중립`·`부합`·`부합`·`견제`·`어긋남`·`어긋남` = 배지 = `data-v319-fit` = aria 머리 셋째 칸 · 12.22 `12.22 (화), 답답, 부합, 오늘, 지금 보는 날. 경오일 · 겁재·편관 — 퇴근길에 내 몫을 말로 분명히 해 두기.` · 12.19 `12.19 (토), 묶임, 부합. 정묘일 · 편관·편재 — 아침에 지킬 규칙과 줄일 규칙을 나눠 보기.` |
+| 쉬운 말 켜기/끄기 | 켜기 `12.22 (화), 답답, 부합, 오늘, 지금 보는 날. 경오일 · 경쟁/압박 기운 — …`·원어 십성 0 → 끄기 `… 경오일 · 겁재·편관 — …`·fit 유지·앞 7줄과 같은 aria |
+| 줄 클릭 12.25 | 새 창 12.22~12.28 7줄 aria 에 fit(부합·견제·어긋남·어긋남·부분 부합·어긋남·혼재) · 12.22 줄 `12.22 (화), 답답, 부합, 오늘. …` |
+| 대비(4.5:1) | 라이트·다크 `#view-today`·`#todayDo` 위반 **0** · 문서·`#view-today` 넘침 0 · 콘솔 오류 0 |
+| 회귀 | `verify_v17~v321` 푸터·카드 버전 v3.22 · 캐시 `noah-saju-v3.22.0-1`·VERSION 3.22.0 · PRECACHE 127개 · 하루씩 보기 aria 계약(부합 값 포함, 12.19 줄 `12.19 (토), 묶임, 부합. …`, 12.22 줄 `12.22 (화), 답답, 부합, 오늘, 지금 보는 날. …`) 갱신 후 전 묶음 통과 |
+| 묶음 수 | `verify_v322.py` 44/44 · 기존 50묶음 통과 = **51/51묶음** |
+
+## 57-3. 한계·유의
+
+- **실기기 미검증**: 390×844·320×568 Chromium 뷰포트 에뮬레이션 + Playwright 고정 시계까지. 안드로이드 실기기에서 상단 바 체감·점검 카드 줄바꿈·TalkBack 이 `부합`·`어긋남`을 읽는지는 사용자가 직접 확인해야 합니다.
+- **점검 카드 수정 범위**: `css/v322.css` 의 `html[data-theme] .today-do .box.check` 한 곳만 되돌렸습니다. `css/style.css` 의 체크박스 `.check` 는 다른 화면에서 쓰므로 그대로 두었고, 같은 `today-do` 를 쓰는 연간/신년 목록도 같은 규칙으로 함께 세로 정렬됩니다.
+- **좁은 화면 이름 숨김**: 560px 이하 `.v32-who`·660px 이하 `.brand-sub` 를 숨깁니다. 자리가 없는 폭에서 글자가 잘려 보이는 것보다 이름을 숨기는 쪽을 택했고 661px 이상에서는 그대로 보입니다.
+- **aria 는 표시층만**: `data-v319-fit`(엔진 `dayFortune().fit.verdict`)을 읽어 `aria-label` 문자열만 바꿉니다. 계산 결과·점수·저장/백업 JSON 무변경 · 두 번 실행해도 같은 aria(`data-v322-aria-base/out`).
+- **레퍼런스 노트**: `/workspace/research/saju-header-card-polish-refs.md` — WCAG 2.2 2.5.3 Label in Name · 1.3.1 Info and Relationships · 2.4.6 · 2.5.8 · WAI-ARIA APG Button Pattern · MDN aria-label · Specificity · Cascade · flex-shrink · Media queries · GOV.UK Design System Header · Apple HIG Layout · NN/G Consistency and Standards.
+- **기존 테스트 정합**: verify_v17~v321 의 푸터·카드 버전 문자열 `NOAH SAJU v3.22`, sw 캐시 이름 `noah-saju-v3.22.0-1`·VERSION `3.22.0`, PRECACHE 기대 127개, 하루씩 보기 줄 aria 계약(v318·v319·v320·v321 포함)을 갱신했습니다(verify_v321 의 `SajuV321.VERSION '3.21.0'` 단언은 그대로). 회귀에서 공유 컨테이너 프로세스 한도로 몇 묶음이 일시에 `can't start new thread`/`Target crashed` 로 끊겨 단독 재시도로 통과했고 코드 실패는 없었습니다.
+
+## 57-4. 라이브 검증 (v3.22, 커밋 `eab73aa`)
+
+GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인.
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` · `css/v322.css` · `js/saju-v322.js` · `css/v321.css` · `js/saju-v321.js` · `css/v320.css` · `js/saju-v320.js` · `sw.js` HTTP | **200 / 200 / 200 / 200 / 200 / 200 / 200 / 200 / 200** |
+| `sw.js` | CACHE_NAME `noah-saju-v3.22.0-1` · VERSION `3.22.0` · PRECACHE **127개**(v322.css·saju-v322.js 포함) |
+| 버전·앱 로드 | SajuV322 3.22.0 · SajuV321 3.21.0 · SajuV320 3.20.0 · SajuV36.CACHE_NAME 일치 · 푸터 NOAH SAJU v3.22 + `점검 카드 정렬·상단 바·하루씩 보기 aria 보강 v3.22` + v3.21 내역 유지 |
+| 상단 바 390 | `.v32-who`·`.brand-sub` 숨김(잘린 조각 0) · 헤더·문서 넘침 0 · 브랜드 오른쪽 ≤ 도구 왼쪽 - 4 · 도구 오른쪽 ≤ 378 |
+| 점검 카드 | 3상자 `display:block` · 제목(b) 아래 목록(ul) · 점검 제목 폭 = 다른 상자와 같음(≥250) · cursor 기본 |
+| 하루씩 보기 펼침(기헌 12.22 창 12.19~12.25) | 7줄·배지 7개 = `data-v319-fit` = 라이브 엔진 `fit` · 7줄 aria 머리 셋째 칸 = fit · 12.22 줄 `12.22 (화), 답답, 부합, 오늘, 지금 보는 날. …` · 중복 0 |
+| 「쉬운 말만 보기」 | 켜기: fit 유지·12.22 줄 `경오일 · 경쟁/압박 기운`·배지 7개 → 끄기: 원어 복귀·fit 유지·앞 7줄 aria 와 같음 |
+| 320×568 | 상단 바 넘침 0·잘린 조각 0 · 문서·점검 카드 세로 정렬 · 7줄 aria 에 fit |
+| 다크 | `#view-today` 전체 4.5:1 미만 0(점검 카드·배지 포함) · 점검 카드 세로 정렬 · aria fit |
+| 기록 모드(민지 12.22 화) | 민지 기준 7줄 fit = 라이브 엔진 · 7줄 aria 에 fit · 기록 안내 |
+| 라이트 | `#view-today` 전체 4.5:1 미만 0(점검 카드·배지 포함) |
+| 콘솔·HTTP | 콘솔 오류 0 · 4xx/5xx 0 |
+| `live_v322_check.py` | **26/26 통과** |
+| 라이브 스크린샷 3장 | `downloads/art/noah-saju-v322-live-light.png` · `noah-saju-v322-live-dark.png` · `noah-saju-v322-live-320.png` |
+
+커밋: `eab73aa`(코드) → 라이브 반영 확인. 문서 커밋은 이 장을 더한 뒤 별도로 올림.
