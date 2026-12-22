@@ -3874,3 +3874,58 @@ GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saj
 | 라이브 스크린샷 4장 | `downloads/art/noah-saju-v324-live-easy.png` · `noah-saju-v324-live-easy-story.png` · `noah-saju-v324-live-ilgan.png` · `noah-saju-v324-live-blind.png` |
 
 커밋: `b946caf`(코드) → 라이브 반영 확인(약 40초 뒤 `sw.js` `noah-saju-v3.24.0-1`). 문서 커밋은 이 장을 더한 뒤 별도로 올림.
+
+---
+
+# 60. v3.25 — 「쉬운 말만 보기」 읽어 주기(TTS)·aria 일관성 + 테스트 날짜 의존 정리 (2026-12-23)
+
+## 60-1. 무엇을 검증했나 (`verify_v325.py`, 33건)
+
+| 구역 | 확인 내용 |
+|---|---|
+| A. 정적 (12) | `index.html`: `js/saju-v325.js` 가 `saju-v324.js` 뒤·`app.js` 앞 · 푸터 NOAH SAJU v3.25 + `쉬운 말 읽어 주기·aria 일관성·테스트 날짜 정리 v3.25` + v3.24~v3.20 내역 유지 · 카드 푸터 v3.25 · `saju-v325.js` VERSION 3.25.0·PLAIN 5쌍(독립·표현·실속·원칙·배움)·`plainText`/`ttsText`/`applyAttrs`/`restoreAttrs`/`listAttrs`/`syncEasy`/`onViewChange` · 표시층만(계산·점수·저장·`localStorage`·무작위 0) · `saju-v32.js` 훅 3곳(setEasyOnly·onViewChange 의 V324 뒤 V325 · speakStory `ttsText`) · v33·v34·v35·v37 각 읽어 주기 지점에 `ttsText(text)` 1줄 · 엔진 6파일 `v325` 언급 0·`saju-easy` 1.0.0 유지 · `sw.js` CACHE_NAME `noah-saju-v3.25.0-1`·VERSION `3.25.0` · PRECACHE **131개**(`js/saju-v325.js` 포함·전부 존재·중복 0) · `index` 참조 전부 PRECACHE 포함 · `saju-v36.js` CACHE_NAME 일치·VERSION 3.6.0 유지 · 레퍼런스 노트 `/workspace/research/saju-easy-tts-v325-refs.md` 존재(1,000자 이상) · 브라우저에서 `SajuV325` 3.25.0 로드·`PLAIN` 과 `SajuEasy.groupEasy` 4종 일치(`인성`은 `배움`) |
+| E. 날짜 의존 정리 — 정적 (2) | `verify_v313`~`verify_v316`: `T0 = datetime.datetime(2026, 12, 22, 10, 0, 0)` 고정 · `page.clock.set_fixed_time(T0)` · `today_src = T0.date()` · `tests/verify_*.py` 전체에 `datetime.date.today(`·`datetime.datetime.now(`·`datetime.date.now(` 기대값 **0** |
+| B. 읽어 주기(TTS) (8) | 5명(기헌·민지·영훈·수연·도윤) × 8경로(내 사주 이야기·1장·2장·오늘 이야기·2027 내 이야기·우리 사이 이야기·리포트 한눈에·이 날 한눈에) = **40경로** · 시계 2026-12-22 10:00 고정 · `speechSynthesis.speak` 가로채 `utterance.text` 실측 — **B1** 켬: 묶음 이름 **0**(경로별 합계 전부 0 · 끔 126: 내 사주 이야기 30·1장 5·2장 10·오늘 10·신년 25·궁합 40·리포트 5·택일 0 → 0) · **B2** 끔: 5명 모두 원문 복귀(사람별 25·25·24·27·25 · 택일 TTS 원문에 묶음 이름 없음 0) · **B3** 문맥·조사 `배움이 가장 세요`·`원칙 쪽은`·`표현과 실속이`·`일지와 원칙 쪽을`(끄면 인성·관성·식상과 재성) · **B3b** 2장 `가장 센 기운은 배움(30.2%)`·`가장 약한 기운은 원칙(7.1%)`(끄면 인성·관성) · **B4** 경계 단위 6건(`일관성`·`관성적으로` 그대로) · **B5** 화면 문단 ↔ TTS 대조 5명×6경로 빠짐 0 · **B6** 켬에서 쉬운 말 낱말 28·29·30·34·31회 |
+| C. 속성(aria-label·title·alt·placeholder) (4) | 5명 × 8화면(결과 종합·결과 상세·오늘·신년·택일·궁합·기록·블라인드) = **40상태** · **C1** 켬: 속성에 십성 묶음 이름 0(제외 구역 `.v32-term`·`.v32-sheet` 밖) · **C1b** 같은 40상태 화면 글자(제목 포함) 0 · **C2** 합성 속성: `aria-label="인성 풀이와 관성 이야기 · 일관성"`→`배움 풀이와 원칙 이야기 · 일관성`, `title="재성 제목"`→`실속 제목`, `alt="비겁 대체"`→`독립 대체`, `.v32-term` 알약·`.v32-sheet` 원문 유지 · **C3** 끄면 정확히 복원 |
+| D. 복원·회귀 (5) | **D1** 알약: 글자 `배움`·`data-term='인성'`·`aria-label="배움 풀이 보기 (인성)"` 유지(v325 가 덮어쓰지 않음) · **D2** 알약 클릭 → 용어 풀이 시트 원래 용어 `인성` 원문 · **D3** 용어 사전 `인성` 검색 원문 유지·검색칸 placeholder `…대운, 인성, 용신` 원문 · **D4** 끄면 알약 `인성`·`인성 풀이 보기` 복원 · **D5** 켬→끔→켬 반복 TTS 문장 같게 돌아옴(결정적, 켬 0·끔 원문) |
+| F. 스크린샷·콘솔 (1 필드) | 로컬 스크린샷 2장(`v325-easy-story-390.png`·`v325-easy-today-390.png`) · 콘솔 오류 0 |
+
+## 60-2. 실측
+
+| 항목 | 값 |
+|---|---|
+| TTS 십성 묶음 이름 (5명×8경로 40경로) | 끔 **126**(기헌 25·민지 25·영훈 24·수연 27·도윤 25: 이야기 30·1장 5·2장 10·오늘 10·신년 25·궁합 40·리포트 5·택일 0) → 켬 **0** · 쉬운 말 낱말 28·29·30·34·31회 · 경로별 켬 합계 전부 0 |
+| 화면 글자 ↔ TTS 대조 | 5명 × 6경로(이야기·오늘·신년·궁합·리포트·택일) 표시 문단 전부 TTS 안에 그대로 — 한자 가림 차이만 빼고 **빠짐 0** |
+| 속성 이름 (5명×8화면 40상태) | 켬 `aria-label`·`aria-description`·`title`·`alt`·`placeholder` 십성 묶음 이름 **0** · 합성 속성 치환 3종·복원 3종·제외 2종 확인 |
+| 용어 풀이 시트·용어 사전 | 원문 유지(`인성`·placeholder) · 끄면 알약 `인성 풀이 보기` 복원 · 켬→끔→켬 TTS 동일 |
+| 테스트 날짜 정리 | 고친 묶음 **4개**(v313·v314·v315·v316) — `T0 = 2026-12-22 10:00` 고정 시계 · `today_src = T0.date()` · `verify_*.py` 전체 `date.today`/`datetime.now` 0 · 네 묶음 73·78·60·61건 통과 |
+| 회귀 | verify_v11~v324 의 푸터·카드 `NOAH SAJU v3.25` · 캐시 `noah-saju-v3.25.0-1`·VERSION `3.25.0` · PRECACHE 131개 갱신 · `verify_v313~v316` 고정 시계 전환 · 전 묶음 통과 |
+| 묶음 수 | `verify_v325.py` **33/33** · 기존 53묶음(e2e 564/564 포함) 통과 = **54/54묶음** |
+
+## 60-3. 한계·유의
+
+- **실기기 TTS 미청취**: 390×844 Chromium + 고정 시계에서 `speechSynthesis.speak` 로 전달되는 `utterance.text` 를 가로채 검증. 실제 안드로이드 음성 엔진의 발음·억양·TalkBack 읽기 순서는 사용자가 실기기에서 봐야 합니다. `ttsText` 는 어느 기기에서나 같은 문자열을 만듭니다(결정적).
+- **TTS 의 한자·괄호**: 「쉬운 말만 보기」는 화면에서 한자·%(전문 표기)를 `.v32-hide-easy` 로 가리지만 TTS 문장은 원문 문장을 그대로 읽으므로 `辛 신(금)`·`偏財格` 같은 한자 표기가 포함됩니다(기존 동작 · 이번 범위는 십성 묶음 이름). 화면↔TTS 대조도 한자 가림 차이만 빼고 진행했습니다.
+- **`.v32-term` 알약 aria**: v3.24가 정한 `배움 풀이 보기 (인성)`(원래 용어를 괄호에 남겨 풀이 시트로 연결)을 유지 — v325 가 덮어쓰지 않습니다.
+- **속성 실측 0**: 화면의 `aria-label`·`title`·`alt`·`placeholder` 는 v3.24 처리 뒤 이미 십성 묶음 이름 0이었습니다. v3.25 의 속성 치환은 합성 요소로 치환·복원·제외를 직접 확인한 방어층입니다.
+- **날짜 정리 범위**: 실제 벽시계 기대값이 있던 묶음은 v313~v316 4개였고 모두 고정 시계로 바꿨습니다. 그 밖의 오래된 묶음은 날짜를 입력값으로 고정하거나 날짜 무관 문장만 검사합니다.
+- **레퍼런스 노트**: `/workspace/research/saju-easy-tts-v325-refs.md` — WCAG 2.2 2.5.3 Label in Name · 3.1.3 Unusual Words · 4.1.2 Name, Role, Value · ARIA14/G208 · GOV.UK Use clear language · MDN SpeechSynthesisUtterance.text/speak.
+- **기존 테스트 정합**: verify_v17~v324 푸터·카드 `NOAH SAJU v3.25`, sw 캐시 `noah-saju-v3.25.0-1`·VERSION `3.25.0`, PRECACHE 131개. 회귀 중 공유 컨테이너 자원 한도(스레드 256)로 `verify_v11`·`verify_v23`·`verify_v310`·`verify_v17`·`verify_newyear` 등이 일시 `can't start new thread`/`Target crashed` 로 끊겨 재시도로 통과했고 코드 실패는 없었습니다.
+
+## 60-4. 라이브 검증 (v3.25, 커밋 `a0ffd85`)
+
+GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인(4회 폴링 뒤 `sw.js` `noah-saju-v3.25.0-1`).
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` · `js/saju-v325.js` · `js/saju-v324.js` · `js/saju-v32.js`~`v37.js` · `sw.js` HTTP | 전부 **200** |
+| `sw.js` | CACHE_NAME `noah-saju-v3.25.0-1` · VERSION `3.25.0` · PRECACHE **131개**(`js/saju-v325.js`·`js/saju-v324.js` 포함·중복 0) |
+| 버전·앱 로드 | SajuV325 3.25.0 · SajuV324 3.24.0 · SajuV322 3.22.0 · SajuV36.CACHE_NAME 일치 · 푸터 NOAH SAJU v3.25 + `쉬운 말 읽어 주기·aria 일관성·테스트 날짜 정리 v3.25` + v3.24 내역 |
+| 읽어 주기(TTS) | 기헌·민지 × 8경로 — 켬 **0**(쉬운 말 28·29회) · 끔 **25·25** 복귀 · `배움이 가장 세요`·`원칙 쪽은`·`표현과 실속이` · 2장 `가장 센 기운은 배움(30.2%)` · 끄면 `인성이 가장 세요`·`인성(30.2%)` · 표시 문단 ↔ TTS 대조 빠짐 **0** |
+| 속성·알약·사전 | 주요 화면 속성 0 · 합성 속성 치환/복원 · 알약 글자 `배움`·`data-term='인성'`·aria `배움 풀이 보기 (인성)` 유지 · 시트·사전 `인성` 원문 유지 · 끄면 `인성 풀이 보기` 복원 |
+| 전 화면 | 390·320 문서 가로 넘침 0(홈·결과·오늘·신년·택일·궁합·기록·설정) |
+| 콘솔·HTTP | 콘솔 오류 0 · 4xx/5xx 0 |
+| `live_v325_check.py` | **29/29 통과** |
+| 라이브 스크린샷 3장 | `downloads/art/noah-saju-v325-live-easy-story.png`(쉬운 말 이야기 — `원칙`·`표현`·`실속`) · `noah-saju-v325-live-today.png`(`독립`·`원칙`) · `noah-saju-v325-live-newyear.png`(`원칙(7.1%)`) |
+
+커밋: `a0ffd85`(코드) → 라이브 반영 확인. 문서 커밋은 이 장을 더한 뒤 별도로 올림.
