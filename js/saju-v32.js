@@ -33,6 +33,14 @@
   }
   function pct1(v) { return (Math.round(Number(v) * 10) / 10) + '%'; }
   function num(v) { return isFinite(Number(v)) ? Math.round(Number(v) * 10) / 10 : 0; }
+  /* 받침 판정 — saju-v37.js hasJong()과 같은 규칙(끝의 따옴표·공백은 떼고 본다) */
+  function hasJong(word) {
+    var s = String(word == null ? '' : word).replace(/[\u2019\u201d'"\s]+$/, '');
+    if (!s) return false;
+    var c = s.charCodeAt(s.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return false;
+    return ((c - 0xAC00) % 28) !== 0;
+  }
 
   var EL_KO = { 목: '나무', 화: '불', 토: '흙', 금: '쇠', 수: '물' };
   var EL_HANJA = { 목: '木', 화: '火', 토: '土', 금: '金', 수: '水' };
@@ -352,7 +360,7 @@
       if (f.yy) p2 += (f.yy === '음' ? '음(陰) 기운이라 차분하고 안쪽을 살피는 쪽이에요. ' : '양(陽) 기운이라 활발하고 바깥으로 뻗는 쪽이에요. ');
     }
     if (f.monthKo) {
-      p2 += '태어난 달의 ' + T('월지') + ' 자리는 ' + f.monthKo + (f.monthHanja ? '(' + f.monthHanja + ')' : '') + '라서 ' + (f.season || '계절') + ' 기운이 담겨 있어요. ';
+      p2 += '태어난 달의 ' + T('월지') + ' 자리는 ' + f.monthKo + (f.monthHanja ? '(' + f.monthHanja + ')' : '') + (hasJong(f.monthKo) ? '이라서 ' : '라서 ') + (f.season || '계절') + ' 기운이 담겨 있어요. ';
     }
     var stKey = /신강/.test(f.strength) ? '신강' : /신약/.test(f.strength) ? '신약' : '';
     p2 += stKey ? '이 사주를 ' + T(stKey) + ' 쪽으로 보면 — ' + strengthLine(f) : strengthLine(f);
