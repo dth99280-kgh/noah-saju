@@ -1,0 +1,49 @@
+/* ============================================================
+   NOAH SAJU v3.23 — 전 화면 클래스 충돌·폭별 전수 점검 보정
+   ------------------------------------------------------------------
+   v3.22에서 오늘의 운세 「점검」 카드(.today-do .box.check)와 상단 바를
+   고친 뒤, 같은 이름 충돌·좁은 화면 잘림을 전 화면(홈·분석 결과·신년운세·
+   길일/택일·궁합·리포트·기록·설정·오늘·용어 사전)에서 320·360·390px
+   라이트/다크로 다시 재어 찾은 실제 결함만 최소로 고칩니다.
+   계산 엔진·점수·문장 무변경 · 새 색 없음(기존 토큰만) · !important 없음.
+   css/v322.css 뒤에 로드합니다.
+
+   1) 결과 화면 「한 장씩 / 전체 펼치기」 버튼 — 360~390px에서
+      「전체 펼치기」가 글자 폭 82px보다 좁아 오른쪽 글자가 잘렸다
+      (390: 80<82 · 360: 73<82). 400px 이하에서만 좌우 여백을 줄인다.
+   2) 320px 신년운세 12달 달력 상세(.ny-cal-detail) 안의 .today-do —
+      격자 최솟값 240px가 상세 안쪽 220px보다 커 20px 넘쳤다.
+      340px 이하에서 한 열(1fr)로 고정.
+   3) 320px 원국 구조「오행 · 음양 분포」 범례(.power-legend span) —
+      둘째 범례가 248px로 상자 224px을 24px 넘쳤다 → 줄바꿈 허용.
+   4) 320px 홈 「계산 원칙」·결과 「계산 근거」의 .kv — 긴 토큰
+      (korean_lunar_calendar(KASI …)이 1fr 칸을 밀어 17px 넘쳤다 →
+      min-width:0 + overflow-wrap:anywhere.
+   5) 라이트 테마 궁합 12달 달력 상세 배지(.rc-d-tone.good/.care) —
+      2.3:1 / 2.5:1 로 4.5:1 미만 → 라이트 보정 토큰 --ok / --danger.
+   6) 「명리 근거 보기」 접기 버튼(.brief-more > summary) 높이 20px →
+      패딩 3px 0 으로 24px 이상 터치 영역.
+   ============================================================ */
+
+/* 1) 결과 보기 전환 버튼 — 360~390px 글자 잘림 */
+@media (max-width: 400px) {
+  html[data-theme] #view-result .pg-mode-btn { padding: 6px 4px; }
+}
+
+/* 2) 신년운세 12달 달력 상세 안의 하루 카드 격자 — 320px 넘침 */
+@media (max-width: 340px) {
+  html[data-theme] .today-do { grid-template-columns: 1fr; }
+}
+
+/* 3) 오행 세력 범례 — 320px 넘침 */
+html[data-theme] .power-legend span { min-width: 0; overflow-wrap: anywhere; }
+
+/* 4) 계산 원칙 · 계산 근거 표 — 긴 토큰 줄바꿈 */
+html[data-theme] .kv .v { min-width: 0; overflow-wrap: anywhere; }
+
+/* 5) 라이트 테마 궁합 달력 상세 배지 대비 4.5:1 */
+html[data-theme="light"] .rc-d-tone.good { color: var(--ok); }
+html[data-theme="light"] .rc-d-tone.care { color: var(--danger); }
+
+/* 6) 「명리 근거 보기」 접기 버튼 터치 높이 24px 이상 */
+html[data-theme] .brief-more > summary { padding: 3px 0; }
