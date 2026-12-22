@@ -492,6 +492,7 @@
     var st = kind === 'compat' ? lastCompat : lastNy;
     if (!st) return false;
     var text = st.title + '. ' + st.paragraphs.map(function (p) { return p.text; }).join(' ');
+    try { if (NH.SajuV325 && NH.SajuV325.ttsText) text = NH.SajuV325.ttsText(text); } catch (e) { }
     var seq = ++speakSeq;
     try {
       global.speechSynthesis.cancel();

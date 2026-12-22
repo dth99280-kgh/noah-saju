@@ -427,10 +427,12 @@
     if (!canSpeak() || !btn) return false;
     if (btn.getAttribute('aria-pressed') === 'true') { stopSpeak(); return false; }
     if (!lastIntro) return false;
+    var text = lastIntro.text;
+    try { if (NH.SajuV325 && NH.SajuV325.ttsText) text = NH.SajuV325.ttsText(text); } catch (e) { }
     var seq = ++speakSeq;
     try {
       global.speechSynthesis.cancel();
-      var u = new global.SpeechSynthesisUtterance(lastIntro.text);
+      var u = new global.SpeechSynthesisUtterance(text);
       u.lang = 'ko-KR'; u.rate = 1; u.pitch = 1;
       u.onend = function () { if (seq === speakSeq) resetSpeakUI(); };
       u.onerror = function () { if (seq === speakSeq) resetSpeakUI(); };

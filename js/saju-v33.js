@@ -675,6 +675,7 @@
   }
   function speakText(text, btn) {
     if (!canSpeak() || !text) return false;
+    try { if (NH.SajuV325 && NH.SajuV325.ttsText) text = NH.SajuV325.ttsText(text); } catch (e) { }
     var seq = ++speakSeq;
     try {
       global.speechSynthesis.cancel();

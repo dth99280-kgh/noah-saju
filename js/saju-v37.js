@@ -440,6 +440,7 @@
     var st = kind === 'taekil' ? lastTk : lastToday;
     if (!st) return false;
     var text = (kind === 'taekil' ? '이 날 한눈에. ' : '오늘 이야기. ') + st.text;
+    try { if (NH.SajuV325 && NH.SajuV325.ttsText) text = NH.SajuV325.ttsText(text); } catch (e) { }
     var seq = ++speakSeq;
     try {
       global.speechSynthesis.cancel();

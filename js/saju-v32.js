@@ -866,6 +866,7 @@
     var pre = '';
     try { if (NH.SajuV33 && NH.SajuV33.introTextForView) pre = NH.SajuV33.introTextForView(); } catch (e) { pre = ''; }
     var text = (pre ? pre + ' ' : '') + st.paragraphs.map(function (p) { return p.text; }).join(' ');
+    try { if (NH.SajuV325 && NH.SajuV325.ttsText) text = NH.SajuV325.ttsText(text); } catch (e) { }
     try {
       global.speechSynthesis.cancel();
       var u = new global.SpeechSynthesisUtterance(text);
@@ -903,6 +904,7 @@
     try { if (NH.SajuV320 && NH.SajuV320.syncEasy) NH.SajuV320.syncEasy(document); } catch (e) { }
     try { if (NH.SajuV322 && NH.SajuV322.enhanceFlow) NH.SajuV322.enhanceFlow(document); } catch (e) { }
     try { if (NH.SajuV324 && NH.SajuV324.syncEasy) NH.SajuV324.syncEasy(document); } catch (e) { }
+    try { if (NH.SajuV325 && NH.SajuV325.syncEasy) NH.SajuV325.syncEasy(document); } catch (e) { }
     return easyOnly;
   }
   function isEasyOnly() { return easyOnly; }
@@ -1031,6 +1033,7 @@
     try { if (NH.SajuV37 && NH.SajuV37.onViewChange) NH.SajuV37.onViewChange(view); } catch (e) { }
     try { if (NH.SajuV38 && NH.SajuV38.onViewChange) NH.SajuV38.onViewChange(view); } catch (e) { }
     try { if (NH.SajuV324 && NH.SajuV324.onViewChange) NH.SajuV324.onViewChange(view); } catch (e) { }
+    try { if (NH.SajuV325 && NH.SajuV325.onViewChange) NH.SajuV325.onViewChange(view); } catch (e) { }
     if (view === 'home') { ensureGuide(); var b = document.getElementById('v32GuideBack'); if (b && NH.App && NH.App.getLastResult) b.hidden = false; }
   }
 
