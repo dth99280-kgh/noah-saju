@@ -1,0 +1,31 @@
+/* ============================================================
+   NOAH SAJU v3.20 — 「7일 흐름 · 하루씩 보기」 요일 보정 · 「쉬운 말만 보기」 연동
+   ------------------------------------------------------------------
+   1) 요일 보정·쉬운 말 전환 뒤에도 줄 모양(.v318-day-advice · .v319-day-meta ·
+      .v319-day-sep · .v319-day-tip)과 색은 v3.18·v3.19 를 그대로 쓴다 — 새 색 0.
+   2) 「쉬운 말만 보기」가 켜지면 메타가 '경쟁/압박 기운' 처럼 길어지므로
+      아주 좁은 화면에서만 자간을 살짝 조여 2줄 안에 들어오게 한다.
+   3) 줄 글자 안에서 '기운' 같은 토막이 단어 중간에서 끊기지 않게 keep-all 유지.
+   css/v319.css 뒤에 로드한다.
+   ============================================================ */
+
+html[data-theme] .v318-day-advice {
+  word-break: keep-all;
+}
+
+/* 쉬운 말 메타 — 원어 메타(.v319-day-meta)와 같은 굵기·색을 상속하고 자간만 아주 살짝 좁힌다 */
+html[data-theme] .v318-day-row[data-v320-easy="1"] .v319-day-meta {
+  letter-spacing: -0.01em;
+}
+html[data-theme] .v318-day-row[data-v320-easy="1"] .v319-day-tip {
+  letter-spacing: -0.005em;
+}
+
+@media (max-width: 360px) {
+  html[data-theme] .v318-day-row[data-v320-easy="1"] .v319-day-meta {
+    letter-spacing: -0.03em;
+  }
+  html[data-theme] .v318-day-row[data-v320-easy="1"] .v319-day-tip {
+    letter-spacing: -0.01em;
+  }
+}
