@@ -3436,3 +3436,69 @@ GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saj
 | 라이브 스크린샷 3장 | `downloads/art/noah-saju-v317-live-full.png` · `noah-saju-v317-live-short.png` · `noah-saju-v317-live-320.png` |
 
 커밋: `fa1ed4b`(코드) → 라이브 반영 확인. 문서 커밋은 이 장을 더한 뒤 별도로 올림.
+---
+
+# 53. v3.18 — 7일 하루씩 보기 목록 (2026-12-22)
+
+계산 엔진·점수·명리 규칙·기존 문장·설정 JSON·백업 JSON 포맷(`saju-storage.js`)은 변경 0입니다. `tests/verify_v318.py` **76/76 통과**, 기존 46묶음 회귀 통과 + 신규 1묶음 = **47/47묶음**. github 커밋 `2262443`.
+
+## 53-1. 무엇을 검증했나 (`verify_v318.py`, 76건)
+
+| 구역 | 확인 내용 |
+|---|---|
+| A. 정적 (16) | v318.css(v317.css 뒤)·saju-v318.js(v317.js 뒤·app.js 앞) · `#todayWeekFlow` 스트립 바로 뒤·`#todayBody` 앞·`role="region"`·`aria-label="7일 흐름"`·hidden(v3.15 그대로) · 푸터 NOAH SAJU v3.18 + `7일 하루씩 보기 목록 v3.18`(v3.17~v3.12 내역 유지) · 카드 푸터 v3.18 · saju-v318.js VERSION 3.18.0·`TOGGLE_ID 'todayWeekDaysToggle'`·`LIST_ID 'todayWeekDaysList'`·`CLOSED_LABEL '하루씩 보기'`·`OPEN_LABEL '하루씩 접기'`·`adviceFor`·`rowsFor`·`rowsHTML`·`mount`·`applyOpen`·`readState` · 새 명리 계산·점수·확률·저장(localStorage)·export/import·sevenDays 없음 · v3.15 centerLine 재사용 · `addEventListener('click')`·`aria-expanded`·`aria-controls`·`aria-pressed`·`data-v318-date` · saju-v315.js·saju-v316.js·saju-v317.js 무수정(3.15.0·3.16.0·3.17.0·V318 없음) · app.js V318 연결(`V318 = global.NOAH.SajuV318`·`todayFlowDayOpen`·`V318.mount(box`·`model: model`·`open: todayFlowDayOpen`·`onToggle`·`onPick`→`renderTodayBody`) · v318.css `.v318-day-wrap`·`.v318-day-toggle`·`.v318-day-list`·`.v318-day-row`·`.v318-day-row.is-viewing`·`.v318-day-badge`·`.v318-day-dot`·tone 점 색·44px↑·`:focus-visible`·토큰 색·360px 이하·`position:fixed`/`!important` 없음 · sw.js CACHE_NAME `noah-saju-v3.18.0-1`·VERSION `3.18.0` · PRECACHE **119개**(v318.css·saju-v318.js 포함·중복 0·실물 존재) · index.html 참조 전부 포함 · saju-v36 CACHE_NAME 일치·VERSION 3.6.0 · saju-v317 3.17.0·v316 3.16.0·v315 3.15.0·v314 3.14.0·v313 3.13.0 유지·엔진·저장·내보내기·타임라인·신년운세 무변경 |
+| B. 규칙 (11) | SajuV318.VERSION 3.18.0·SajuV317 3.17.0·SajuV316 3.16.0·SajuV315 3.15.0 유지 · id·라벨 상수 · `adviceFor` 4상태 = v3.15 `centerLine` 꼬리 그대로(부딪힘·답답·묶임·무난)·모르는 상태는 무난 조언 · `rowsFor('haahccc', 2026-12-19)` 7줄 — 날짜 12.19~12.25·라벨 `12.19 (토)`~`12.25 (금)`·tone/tag `hyeong hap hap hyeong chung chung chung`·지금 보는 날 3번째만·오늘 3번째만·조언 4상태 일치 · row aria `12.22 (화), 답답, 오늘, 지금 보는 날. 말이나 서류는 한 번 더 읽고 넘기세요.` / `12.19 (토), 답답. …` / `12.24 (목), 부딪힘. …` · isCenter 없으면 가운데·오늘 1번째 → 그 줄만 isToday · null/빈 모델 [] · `rowsHTML` — `<ul id="todayWeekDaysList" hidden>`·`<button type="button" class="v318-day-row">` 7개·aria-pressed true 1/false 6·aria-current date 1·tone 개수·`오늘` 배지·조언 글자 · 합성 카드(v3.15+v3.16+v3.17 mount 뒤 v3.18 mount) — 접힘 기본·버튼 `하루씩 보기`·aria-expanded false·aria-controls `todayWeekDaysList`·aria-label `7일 하루씩 보기`·목록 hidden·7줄·viewing 1·today 1 · v3.17 접히는 부분(`#todayWeekFlowMore`) 안 맨 아래(2문단→눈금→3문단→v318-day-wrap) · 짧게 보기 켜면 토글·목록 함께 숨김(적용 후 visible false) → 끄면 다시 보임·펼침 유지 · 클릭 → 펼침(`하루씩 접기`·aria-expanded true·aria-label `7일 하루씩 접기`·onToggle(true)) → 다시 클릭 → 접힘(onToggle(false)) · `applyOpen(true/false)` · 줄 클릭 → 다른 날(2026-12-24)만 onPick · 지금 보는 날 줄(12-22)은 무시 · 두 번 mount해도 묶음·토글·목록 1·줄 7 · 다시 mount할 때 open:true 반영 · localStorage 안 씀 · mount(null)/빈 모델 false · readState(null) null · v3.18 묶음을 빼면 v3.17 카드 글자 그대로(새 문장 0) |
+| C. 화면 (28) | 390×844·시계 2026-12-22 10:00 고정 · 기본 접힘(버튼 `하루씩 보기`·aria-expanded false·aria-controls·aria-label `7일 하루씩 보기`·44px↑ · 카드 안·목록 안 보임(7줄 DOM)·보이는 터치 = v3.17 토글 + v3.18 토글) · 기본 접힘 390 넘침 0·카드 높이 620 이하(587) · 펼침(`하루씩 접기`·aria-expanded true·aria-label `7일 하루씩 접기`·목록·7줄 보임) · 펼친 7줄 = 스트립 7칸·재계산 — 날짜·라벨·tone·tag·v3.15 조언 그대로(`12.19 (토)`~`12.25 (금)`·`hap hap chung hyeong hap hap hap`) · 오늘 배지 12.22(1개)·aria-current 1 · is-viewing 12.22·aria-pressed true 1/false 6 · aria 12.22·12.19 줄 · 줄 7개 `<button type=button>` 44px↑·글자 넘침 0 · 펼침 390 넘침 0·카드 높이 접힘보다 400px 이상 큼(**1027 vs 587**) · 줄 클릭(12.24 목) → 날짜 카드 `2026-12-24 (목)`·입력 `2026-12-24`·창 `12.21 (월) ~ 12.27 (일)`·펼침 유지·7줄 갱신·가운데 12.24 is-viewing·오늘 배지 12.22(2번째) 1개·aria-current 1 · 「오늘 이야기」 머리 `2026-12-24 (목)`·aria `오늘 이야기 · 2026-12-24 (목)`·날짜 바뀜·3문단 · 줄 클릭 뒤 넘침 0 · 지금 보는 날 줄 다시 눌러도 그대로 · 펼친 채 다음 주 › → 펼침 유지·`12.26 (토) ~ 01.01 (금)`·가운데 12.29·오늘 배지 없음 · ‹ 이전 주 → 오늘 창 복귀·같은 7줄(결정적) · 날짜 칸(어제 12.21) → `12.18 (금) ~ 12.24 (목)`·가운데 12.21·오늘 배지 12.22(4번째)·aria-current 1 · 「오늘로」 → 오늘 창 복귀 · 날짜 입력 `2027-01-06` → `01.03 (일) ~ 01.09 (토)`·가운데 01.06·오늘 배지 없음 · 기록 모드(민지) → 펼침 유지·민지 스트립 기준 tone·조언 재계산 일치·기헌과 다름·안내 `기록 「민지」로 오늘의 운세를 보고 있습니다.`·민지 칩 `1990-03-15 09:30`·`lastResult` 기헌 유지 · 민지 다음 주 → `12.26 (토) ~ 01.01 (금)`·민지 재계산 일치·안내·칩 유지 · 목록 접기 → `하루씩 보기`·aria-expanded false·목록 안 보임·카드 높이 400px 이상 감소 · 「다른 생년월일로 보기」 → 카드 숨김·비움 · 기록에서 기헌 다시 열기 → 접힘 유지·12-22 복귀 · v3.17 「짧게 보기」 → 토글·목록 함께 숨김(첫 문단만·문단 2·3·눈금 숨김·카드 300 이하) → 「전체 보기」 → 펼침 유지(7줄·`하루씩 접기`) · 접은 채로 짧게 보기 왕복 → 접힘 유지 · 키보드 Enter 펼침·Space 접힘·초점 버튼에 남음 · 새로고침 뒤 기본 접힘(저장 안 함) |
+| D. 날짜 바뀜 (4) | 새 컨텍스트·시계 2026-12-22 10:00·기헌 · 펼친 기준선 7줄 `12.19 (토) ~ 12.25 (금)`·오늘 배지 12.22(가운데) · 앱 켜 둔 채 12-23 09:00 + `visibilitychange` → 자동 갱신(`2026-12-23 (수)`·입력 `2026-12-23`·펼침 유지·7줄 `12.20 (일) ~ 12.26 (토)`·오늘 배지 12.23(가운데)·가운데 is-viewing·`#refDate` `2026-12-23`) · 12.26 줄 클릭 후 12-25 00:05 + `visibilitychange` → 고른 날 12.26 유지·7줄 `12.23 (수) ~ 12.29 (화)`·가운데 12.26 is-viewing·오늘 배지 12.25(2번째)만 이동·aria-current 1·`#refDate` `2026-12-25` · 날짜 바뀜 중 콘솔 오류 0 |
+| E. 대비·넘침 (10) | 라이트 카드 단독(목록 펼침) 4.5:1 미만 0 · 라이트 `#view-today` 전체 0 · 라이트 computed(토글·줄 글자·조언·강조 줄·강조 줄 조언·오늘 배지·토글 hover 바탕) 4.5:1 이상 · 라이트 390 펼침 문서·`#view-today` 내부(트랙 제외)·카드 자식·줄 글자 넘침 0·카드 화면 안·줄 7개 44px↑ · 320×568 펼침 넘침 0(문서·내부·카드 자식·줄 글자)·카드·줄 화면 안·줄 7개 44px↑·7줄 보임 · 다크 전환 · 다크 카드 단독 0 · 다크 `#view-today` 0 · 다크 computed 4.5:1 이상 · 대비 합계 0 · 라이트 복귀 |
+| F. 스크린샷·콘솔 (7) | 로컬 스크린샷 5장(`v318-days-closed-390.png`·`v318-days-open-390.png`·`v318-days-open-dark-390.png`·`v318-days-picked-390.png`·`v318-days-open-320.png`) · 콘솔 오류 0 |
+
+## 53-2. 실측
+
+| 항목 | 값 |
+|---|---|
+| 토글 버튼 | 328×44px(390) / 264×44px(320) · `<button type="button" id="todayWeekDaysToggle" aria-controls="todayWeekDaysList">` · `aria-expanded` false(접힘)/true(펼침) · `aria-label` `7일 하루씩 보기`/`7일 하루씩 접기` · 글자 `하루씩 보기`/`하루씩 접기` · `:focus-visible` 2px `--peach-strong` outline offset 2px |
+| 목록 | `<ul id="todayWeekDaysList" aria-label="7일 하루씩 보기 — 날짜를 누르면 그 날의 운세로 바뀝니다" hidden>` — `<li><button type="button" class="v318-day-row">` 7개 · 390에서 328×56px(강조 줄 57px) / 320에서 264×53px(강조 줄 54px) · `hidden` 은 펼칠 때 해제 |
+| 위치 | v3.17 접히는 부분 `#todayWeekFlowMore`(.v317-flow-more) 맨 아래 — 자식 순서 `2문단 → 미니 눈금 → 3문단 → .v318-day-wrap` |
+| 카드 높이 | 390: 접힘 **587px** → 펼침 **1027px**(+440px) · 320: 펼침 **1059px** · v3.17 짧게 보기 253px 유지(하루씩 보기 함께 숨김) |
+| 기헌(1992-04-05 12:00), 오늘 2026-12-22 | 7줄 `12.19 (토) 묶임`·`12.20 (일) 묶임`·`12.21 (월) 부딪힘`·`12.22 (화) 오늘 답답`·`12.23 (수) 묶임`·`12.24 (목) 묶임`·`12.25 (금) 묶임` · 12.22 줄 `is-viewing`+`aria-pressed="true"`+`aria-current="date"`+`오늘` 배지 · aria `12.22 (화), 답답, 오늘, 지금 보는 날. 말이나 서류는 한 번 더 읽고 넘기세요.` · 조언 = v3.15 `centerLine` 꼬리 4문장 그대로 |
+| 줄 클릭(12.24 목) | 날짜 카드 `2026-12-24 (목)`·날짜 입력 `2026-12-24`·창 `12.21 (월) ~ 12.27 (일)`·7줄 갱신(가운데 12.24 is-viewing·오늘 배지 12.22 2번째)·「오늘 이야기 · 2026-12-24 (목)」 · 펼침 유지 |
+| 창 이동(펼침 유지) | 다음 주 › `12.26 (토) ~ 01.01 (금)`(가운데 12.29·오늘 배지 0) → ‹ 이전 주 오늘 창 복귀(같은 7줄) · 날짜 칸(어제 12.21) `12.18 (금) ~ 12.24 (목)`(가운데 12.21·오늘 배지 12.22 4번째) · 「오늘로」 복귀 · 날짜 입력 `2027-01-06` `01.03 (일) ~ 01.09 (토)`(가운데 01.06) |
+| 기록 모드(민지 1990-03-15 09:30) | 민지 스트립 기준 7줄(tone·조언 재계산 일치·기헌과 다름) · 펼침 유지 · 안내 `기록 「민지」로 오늘의 운세를 보고 있습니다.` · 민지 칩 · `lastResult` 기헌 · 다음 주 `12.26 (토) ~ 01.01 (금)`도 민지 기준 |
+| v3.17 공존 | 펼친 채 「짧게 보기」 → 첫 문단만·문단 2·3·눈금·하루씩 보기 토글·목록 함께 숨김 · 카드 253px 유지 → 「전체 보기」 → 펼침 그대로 · 접은 채 짧게 보기 왕복 → 접힘 유지 |
+| 날짜 바뀜(고정 시계) | 펼친 채 12-22 → 12-23 09:00 + `visibilitychange` → `2026-12-23 (수)`·`12.20 (일) ~ 12.26 (토)`·오늘 배지 12.23(가운데)·`#refDate` `2026-12-23` → 12.26 골라 보던 중 12-25 → 고른 날 12.26 유지·오늘 배지 12.25(2번째)만 이동·`#refDate` `2026-12-25` |
+| 대비 (4.5:1) | 라이트·다크 카드 단독·`#view-today` 위반 **0** · computed — 라이트 토글 `#A9431F` vs `#FFFFFF` **5.98** · hover `#FDEDE6` **5.25** · 줄 글자 `#3A3230` vs `#FFFFFF` **12.51** · 조언 `#574B48` vs `#FFFFFF` **8.38** · 강조 줄 `#A9431F` vs `#FDEDE6` **5.25** · 오늘 배지 **5.98** / 다크 토글 `#FFB59C` vs `#2A2338` **8.84** · hover `#3A2630` **8.23** · 줄 글자 `#F5EEEA` vs `#2A2338` **13.11** · 조언 `#D9CEC9` vs `#2A2338` **9.76** · 강조 줄 `#FFB59C` vs `#3A2630` **8.23** · 오늘 배지 **9.70** |
+| 넘침 | 390×844·320×568 문서·`#view-today` 내부(트랙 제외)·카드 자식·줄 글자 넘침 **0** · 줄 7개 44px↑ · 320에서 카드·줄 화면 안 |
+
+## 53-3. 한계·유의
+
+- **실기기 미검증**: 390×844·320×568 Chromium 뷰포트 에뮬레이션 + Playwright 고정 시계까지. 안드로이드 실기기에서 줄 터치·44px 체감·줄바꿈·다크/라이트 색은 사용자 확인 필요.
+- **줄 높이 56px(390)·53px(320)**: 날짜·요일·상태가 첫 줄, v3.15 조언이 둘째 줄로 흐르는 두 줄 카드입니다. 한 줄에 모두 넣으려고 문장을 줄이거나 새로 쓰지 않았습니다(기존 조언 그대로).
+- **조언이 상태별 4문장**: v3.15 `centerLine` 의 상태별 꼬리를 그대로 쓰므로 같은 상태의 날은 같은 조언이 나옵니다(새 문장·개인별 규칙을 만들지 않기 위한 선택).
+- **펼침 상태 저장 안 함**: 화면 메모리(`todayFlowDayOpen`)에만 있어 새로고침·재실행 뒤에는 접힘 기본. 저장/백업 JSON 포맷 유지.
+- **짧게 보기에서는 함께 숨김**: v3.17 「짧게 보기」를 켜면 하루씩 보기 토글도 보이지 않습니다(「전체 보기」를 누른 뒤 펼침). 짧게 보기의 253px 높이를 그대로 지키기 위한 선택.
+- **지금 보는 날 줄은 제자리**: 이미 보고 있는 날 줄을 눌러도 아무 일도 하지 않습니다(스트립 날짜 칸과 같은 규칙).
+- **레퍼런스 노트**: `/workspace/research/saju-day-by-day-list-refs.md` — WebDevSnippets Weather Forecast with Weekly View·Viewpoint Conditions·KNMI Forecast day row·eBay Evo Calendar Accessibility·Curbcut Chip·Material Design 3 Button groups·VA.gov Segmented Button·W3C APG Disclosure·vocab.design Show more toggle·NSW Digital Design System Show more, 공개 페이지 발췌·결제 0·로그인 0.
+- **기존 테스트 정합**: verify_v17~v317 푸터·카드 버전 문자열에 v3.18 허용, verify_v36~v39·verify_v310~v317 캐시 이름 `noah-saju-v3.18.0-1`·VERSION `3.18.0`, PRECACHE 개수 기대 119개, verify_v315·v316·v317의 터치 요소 필터에서 v3.18 토글·줄 제외, verify_v315·v316·v317의 390 카드 높이 상한 560→620(완전 접힘 카드 587px). `tests/run_all.sh` 47묶음. 이번 회귀에서는 공유 컨테이너의 프로세스 한도 때문에 브라우저 묶음 일부가 일시적으로 `Target crashed`·`can't start new thread`로 끊겨 재시도로 통과했고, 코드 실패는 없었습니다.
+
+## 53-4. 라이브 검증 (v3.18, 커밋 `2262443`)
+
+GitHub Pages: `main` push 후 라이브 `https://dth99280-kgh.github.io/noah-saju/` 확인.
+
+| 확인 | 결과 |
+|---|---|
+| `index.html` · `css/v318.css` · `js/saju-v318.js` · `css/v317.css` · `js/saju-v317.js` · `css/v315.css` · `js/saju-v315.js` · `sw.js` HTTP | **200 / 200 / 200 / 200 / 200 / 200 / 200 / 200** |
+| `sw.js` | CACHE_NAME `noah-saju-v3.18.0-1` · VERSION `3.18.0` · PRECACHE 119개(v318.css·saju-v318.js 포함) |
+| 버전·푸터 | VERSION 3.18.0(SajuV317 3.17.0~SajuV32 3.2.0 유지) · 푸터 NOAH SAJU v3.18 + `7일 하루씩 보기 목록 v3.18` + v3.17·v3.16·v3.15 내역 유지 |
+| 기본 접힘 | 버튼 `하루씩 보기`·`aria-expanded="false"`·`aria-controls="todayWeekDaysList"`·`aria-label="7일 하루씩 보기"`·44px↑·목록 안 보임(7줄 DOM) · 390 넘침 0 |
+| 펼침 7줄 | 12.19 (토) 묶임 · 12.20 (일) 묶임 · 12.21 (월) 부딪힘 · 12.22 (화) 오늘 답답 · 12.23 (수) 묶임 · 12.24 (목) 묶임 · 12.25 (금) 묶임 — 라이브 스트립·재계산 일치 · v3.15 조언 그대로 · 오늘 배지 1·지금 보는 날 강조 1·`aria-pressed` true 1·`aria-current="date"` 1 · 줄 7개 `<button type=button>` 44px↑ · 카드 587→1027px(390) · 넘침 0 |
+| 줄 클릭(12.23 수) | 날짜 카드 `2026-12-23 (수)`·날짜 입력 `2026-12-23`·창 `12.20 (일) ~ 12.26 (토)`·7줄 갱신·펼침 유지·가운데 12.23 강조·「오늘 이야기 · 2026-12-23 (수)」 3문단 |
+| 창 이동 | 다음 주 › → 펼침 유지·7줄 다음 창 갱신·가운데 줄 강조·오늘 배지 0 → 「오늘로」 복귀 |
+| 기록 모드(민지) | 펼침 유지 · 민지 스트립 기준 7줄(tone·조언 재계산 일치·기헌과 다름) · 안내·민지 칩·`lastResult` 기헌 유지 |
+| v3.17 공존 | 짧게 보기에서 하루씩 보기 토글·목록 함께 숨김(첫 문단만·카드 300 이하) → 전체 보기 → 펼침 유지 → 목록 접기 접힘 |
+| 대비 | 라이트·다크 카드 단독·`#view-today` 4.5:1 미만 0 · computed 4.5:1 이상 |
+| 넘침·콘솔 | 390×844·320×568 문서·내부·카드 자식·줄 글자 넘침 0 · 줄 7개 44px↑ · 콘솔 오류 0 · 4xx/5xx 0 |
+| `live_v318_check.py` | **40/40 통과** |
+| 라이브 스크린샷 3장 | `downloads/art/noah-saju-v3.18-live-light.png` · `noah-saju-v3.18-live-dark.png` · `noah-saju-v3.18-live-selected.png` |
+
+커밋: `2262443`(코드) → 라이브 반영 확인. 문서 커밋은 이 장을 더한 뒤 별도로 올림.
