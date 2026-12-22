@@ -901,6 +901,7 @@
     try { if (NH.SajuV37 && NH.SajuV37.syncEasyToggle) NH.SajuV37.syncEasyToggle(document); } catch (e) { }
     try { if (NH.SajuV38 && NH.SajuV38.syncEasyToggle) NH.SajuV38.syncEasyToggle(document); } catch (e) { }
     try { if (NH.SajuV320 && NH.SajuV320.syncEasy) NH.SajuV320.syncEasy(document); } catch (e) { }
+    try { if (NH.SajuV322 && NH.SajuV322.enhanceFlow) NH.SajuV322.enhanceFlow(document); } catch (e) { }
     return easyOnly;
   }
   function isEasyOnly() { return easyOnly; }

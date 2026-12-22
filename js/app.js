@@ -49,6 +49,7 @@
   var V319 = global.NOAH.SajuV319;
   var V320 = global.NOAH.SajuV320;
   var V321 = global.NOAH.SajuV321;
+  var V322 = global.NOAH.SajuV322;
   var CC = global.NOAH.SajuCompatCard;
   var lastCompatCal = null;
   var compatType = 'couple';
@@ -2815,6 +2816,10 @@
     /* v3.21: 7줄 머리에 엔진 fit 값(dayFortune().fit.verdict)이 있는 줄만 부합 배지( SajuV321.enhanceFlow ) */
     if (V321 && V321.enhanceFlow) {
       try { V321.enhanceFlow(box); } catch (e) { /* 배지 없이 v3.20 7줄 그대로 */ }
+    }
+    /* v3.22: 줄 aria-label 에도 같은 부합 배지 값을 넣는다( SajuV322.enhanceFlow ) */
+    if (V322 && V322.enhanceFlow) {
+      try { V322.enhanceFlow(box); } catch (e) { /* aria 없이 v3.21 배지 그대로 */ }
     }
     box.setAttribute('aria-label', '7일 흐름 · ' + flow.rangeLabel);
     box.hidden = false;
