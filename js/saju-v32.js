@@ -914,6 +914,7 @@
     try { if (NH.SajuV324 && NH.SajuV324.syncEasy) NH.SajuV324.syncEasy(document); } catch (e) { }
     try { if (NH.SajuV325 && NH.SajuV325.syncEasy) NH.SajuV325.syncEasy(document); } catch (e) { }
     try { if (NH.SajuV327 && NH.SajuV327.syncEasy) NH.SajuV327.syncEasy(document); } catch (e) { }
+    try { if (NH.SajuV328 && NH.SajuV328.syncEasy) NH.SajuV328.syncEasy(document); } catch (e) { }
     return easyOnly;
   }
   function isEasyOnly() { return easyOnly; }
@@ -1044,6 +1045,7 @@
     try { if (NH.SajuV324 && NH.SajuV324.onViewChange) NH.SajuV324.onViewChange(view); } catch (e) { }
     try { if (NH.SajuV325 && NH.SajuV325.onViewChange) NH.SajuV325.onViewChange(view); } catch (e) { }
     try { if (NH.SajuV327 && NH.SajuV327.onViewChange) NH.SajuV327.onViewChange(view); } catch (e) { }
+    try { if (NH.SajuV328 && NH.SajuV328.onViewChange) NH.SajuV328.onViewChange(view); } catch (e) { }
     if (view === 'home') { ensureGuide(); var b = document.getElementById('v32GuideBack'); if (b && NH.App && NH.App.getLastResult) b.hidden = false; }
   }
 

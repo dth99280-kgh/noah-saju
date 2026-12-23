@@ -17,7 +17,7 @@
   var NH = global.NOAH || (global.NOAH = {});
   var VERSION = '3.6.0';
   var SW_PATH = './sw.js';
-  var CACHE_NAME = 'noah-saju-v3.27.0-1';
+  var CACHE_NAME = 'noah-saju-v3.28.0-1';
 
   function isSupportedContext() {
     if (typeof window === 'undefined' || !window.navigator || !('serviceWorker' in window.navigator)) return false;

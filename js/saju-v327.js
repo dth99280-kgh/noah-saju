@@ -41,8 +41,8 @@
   var ROOT_SEL = '#view-result, #topicReport';
   /* 건드리지 않는 곳 — 용어 시트·이미 풀이 알약·이미 감춘 표기·근거 접기·입력칸·코드 */
   var SKIP = '.v32-sheet, .v32-term, .v32-hide-easy, .v32-story-why, script, style, noscript, textarea, option, input, select';
-  /* 알약을 감쌀 곳 — 「내 사주 이야기」와 「이 장 한눈에 · 이 리포트 한눈에」 */
-  var DECOR_ZONE = '.v32-story, .v33-intro';
+  /* 알약을 감쌀 곳 — 「내 사주 이야기」 · 「이 장 한눈에 · 이 리포트 한눈에」 · 리포트 목차(.v14-learn, v3.28 추가) */
+  var DECOR_ZONE = '.v32-story, .v33-intro, .v14-learn';
   var DECOR_SKIP = 'button, a, summary, label, script, style, noscript, textarea, option, input, select, .v32-sheet, .v32-term, .v32-hide-easy, .v32-story-why';
 
   /* ---------- 용어 사전 낱말 경계 (v3.3 buildTermRe 와 같은 규칙) ---------- */

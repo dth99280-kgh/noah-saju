@@ -1,0 +1,43 @@
+/* NOAH SAJU — v3.28 표 안 용어 밑줄 탭 (사주팔자 표 · 운세 표)
+ * ------------------------------------------------------------------
+ *  v3.3 의 풀이 알약(button.v32-term · 44px)은 좁은 표(사주팔자 네 칸 · 운세 표 td)에 넣으면
+ *  열·줄 높이가 무너진다(실측: 390 사주팔자 카드 930→1020px · 운세 표 줄 42→63px).
+ *  그래서 표 안에서는 글자는 그대로 두고 점선 밑줄만 긋는 가벼운 탭 button.v328-tblterm 을 쓴다.
+ *   · 글자·색·글꼴·줄간격은 자리를 차지하던 기존 글자 그대로 상속받는다(새 색 0).
+ *   · 누를 수 있는 영역은 ::before 로 위아래 9px·양옆 6px 넓혀 손가락으로 짚기 쉽게 한다.
+ *     (::before 는 레이아웃을 차지하지 않아 표 크기가 1px도 변하지 않는다.)
+ *   · 점선 색은 v3.2·v3.3 풀이 알약과 같은 var(--lav).
+ */
+html[data-theme] button.v328-tblterm {
+  position: relative;
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-bottom: 1.5px dotted var(--lav);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  text-align: left;
+  word-break: keep-all;
+  border-radius: 4px;
+  -webkit-tap-highlight-color: transparent;
+}
+html[data-theme] button.v328-tblterm::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  right: -6px;
+  top: -9px;
+  bottom: -9px;
+}
+html[data-theme] button.v328-tblterm:hover { border-bottom-color: var(--peach); }
+html[data-theme] button.v328-tblterm:focus-visible { outline: 2px solid var(--lav-strong); outline-offset: 1px; }
+
+@media print {
+  html[data-theme] button.v328-tblterm { border-bottom: 0; }
+}
