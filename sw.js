@@ -11,8 +11,8 @@
  */
 'use strict';
 
-var VERSION = '3.29.0';
-var CACHE_NAME = 'noah-saju-v3.29.0-1';
+var VERSION = '3.30.0';
+var CACHE_NAME = 'noah-saju-v3.30.0-1';
 var CACHE_PREFIX = 'noah-saju-';
 
 /* 앱 셸 — 첫 방문 때 한 번에 받아 둔다(약 3.5MB: HTML·CSS 46·JS 63·데이터·캐릭터 8·아이콘 4·일간 페이지 10 = 135개). */
@@ -66,6 +66,7 @@ var PRECACHE = [
   './css/v324.css',
   './css/v328.css',
   './css/v329.css',
+  './css/v330.css',
   './js/app.js',
   './js/character.js',
   './js/lunar.js',
@@ -131,6 +132,7 @@ var PRECACHE = [
   './js/saju-v327.js',
   './js/saju-v328.js',
   './js/saju-v329.js',
+  './js/saju-v330.js',
   './data/lunar-table.js',
   './assets/characters/assi-advice.webp',
   './assets/characters/assi-analyze.webp',

@@ -1,0 +1,29 @@
+/* NOAH SAJU — v3.30 기둥 머리글·원국 구조 표 밑줄 탭 레이아웃 보정
+ * ------------------------------------------------------------------
+ *  v3.28 의 button.v328-tblterm 은 글자 그대로 위에 점선 밑줄(border-bottom 1.5px)과
+ *  ::before 히트 확장(위아래 9px·양옆 6px)만 더합니다.
+ *  · 기둥 머리글(data-v330="pillar")은 2글자(시주·일주·월주·년주)가 11.2px 글자라 상자 폭이 약 24px —
+ *    양옆 3px 여백을 주어 30px 로 넓히고 ::before 를 양옆 8px·위 5px·아래 4px 로 잡아
+ *    히트 영역을 약 46×29px 로 만듭니다(최소 24px 충족).
+ *    바로 아래 십성 탭(.god button)의 ::before(위로 9px)가 이 버튼 아래쪽과 겹치므로,
+ *    기둥 머리글 자리(.pillar-col .pos)만 z-index:2 를 주어 겹치는 안쪽도 머리글이 받게 하고
+ *    아래로는 4px 만 넓혀 십성 탭 글자 상자를 가리지 않습니다(실측: 십성 탭 자기 버튼 유지).
+ *  · 원국 구조 표 칸(data-v330="won")과 기둥 머리글 모두 inline-block 이라 border-bottom 1.5px 만큼
+ *    줄 높이가 1~1.5px 늘어납니다. margin-bottom:-1.5px 로 상쇄해 표 높이·사주팔자 카드 높이를
+ *    v3.29 그대로 둡니다(실측: 사주팔자 932.34px 그대로 · 원국 구조 표 6개 모두 높이 그대로).
+ *  새 색·새 글자 모양 0 · !important 0 · fixed 0.
+ */
+html[data-theme] .pillar-col .pos { z-index: 2; }
+html[data-theme] button.v328-tblterm[data-v330="pillar"] {
+  padding: 0 3px;
+  margin-bottom: -1.5px;
+}
+html[data-theme] .pillar-col .pos button.v328-tblterm::before {
+  left: -8px;
+  right: -8px;
+  top: -5px;
+  bottom: -4px;
+}
+html[data-theme] button.v328-tblterm[data-v330="won"] {
+  margin-bottom: -1.5px;
+}
