@@ -42,6 +42,9 @@
   var RANGE_TILDE = /(\d+)\s*~\s*(\d+)\s*(세|월|문단)/g;
   var KO_SLASH = /([가-힣])\s*\/\s*([가-힣])/g;
   var VS_WORD = /\s+vs\.?\s+/gi;
+  /* v3.27: 화면이 「쉬운 말만 보기」에서 감추는 괄호 속 한글 전문 용어 — 소리로도 읽지 않는다 */
+  var KO_PAREN_DROP = /\((토왕|일지)\)/g;
+  var GANJI_AFTER = /(대운|일지|월지|세운|일진)\([가-힣]{2}\)/g;
 
   function hasHanja(s) { return /[\u4e00-\u9fff]/.test(s); }
   function hasJong(word) {
@@ -59,6 +62,10 @@
     if (hasHanja(s)) {
       s = s.replace(HANJA_PAREN, '').replace(HANJA_DOT, '').replace(HANJA_ANY, '');
       s = s.replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
+    }
+    if (s.indexOf('(토왕)') >= 0 || s.indexOf('(일지)') >= 0 || /(대운|일지|월지|세운|일진)\([가-힣]{2}\)/.test(s)) {
+      s = s.replace(KO_PAREN_DROP, '').replace(GANJI_AFTER, '$1');
+      s = s.replace(/\s+/g, ' ').replace(/\s+([,.!?])/g, '$1').trim();
     }
     if (s.indexOf('%') >= 0) {
       s = s.replace(PCT_POINT, '$1퍼센트포인트').replace(PCT, '$1퍼센트');
