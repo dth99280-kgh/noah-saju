@@ -1,0 +1,25 @@
+/* NOAH SAJU — v3.29 십이운성 칸·칩 밑줄 탭 레이아웃 보정
+ * ------------------------------------------------------------------
+ *  v3.28 의 button.v328-tblterm::before(위아래 9px · 양옆 6px)는 두 글자 이상 낱말에 맞춰 있어,
+ *  십이운성의 한 글자 이름(쇠·병·사·묘·절·태·양)은 양옆으로 23px 남짓이라 최소 24px 에 조금 못 미칩니다.
+ *  그래서 십이운성 칸 탭(data-v329="stage")만 양옆 5px 안쪽 여백을 주어 버튼 상자 자체를 21px 폭으로 넓히고,
+ *  ::before 를 양옆 10px 로 넓혀 한 글자도 약 41px 폭이 같은 버튼에 잡히게 합니다.
+ *  · button 은 브라우저가 inline-block 으로 다뤄 border-bottom(1.5px) 만큼 줄 높이가 1px 씩 늘어납니다
+ *    (실측: 사주팔자 카드 932.34→934.34px · 십이운성 줄 18.7→19.7 · 칩 줄 30.91→31.91).
+ *    margin-bottom:-1.5px 로 그 1px 을 상쇄해 표 높이·칩 줄 높이를 v3.28 그대로 둡니다(932.34 그대로).
+ *  · 위로는 1px 만 (바로 위 십성 밑줄 탭의 글자 상자와 2px 간격을 지킴) · 아래로 8px.
+ *  새 색·새 글자 모양 0 · !important 0 · fixed 0.
+ */
+html[data-theme] button.v328-tblterm[data-v329="stage"] {
+  padding: 0 5px;
+  margin-bottom: -1.5px;
+}
+html[data-theme] .pillar-col .stage button.v328-tblterm::before {
+  left: -10px;
+  right: -10px;
+  top: -1px;
+  bottom: -8px;
+}
+html[data-theme] .chip button.v328-tblterm {
+  margin-bottom: -1.5px;
+}
